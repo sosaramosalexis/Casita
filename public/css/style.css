@@ -2455,6 +2455,7 @@ button:focus-visible, a:focus-visible {
 
 
 /* One shared completion menu for every finished mini-game. */
+.discovery-dock[hidden]{display:none!important}
 .casita-completion-menu{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:16px;background:rgba(36,47,65,.36);backdrop-filter:blur(3px)}
 .casita-completion-card{width:min(560px,94vw);padding:clamp(18px,4vmin,32px);border:5px solid var(--ink);border-radius:30px 24px 32px 22px;background:#fff4d6;color:var(--ink);box-shadow:0 9px 0 var(--shadow),0 18px 48px #14192333;text-align:center;animation:completion-pop .28s ease-out both}
 .casita-completion-card h2{margin:0;font:clamp(2rem,5vmin,3rem) var(--title)}
