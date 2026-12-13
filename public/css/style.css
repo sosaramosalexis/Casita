@@ -1573,3 +1573,31 @@ button:focus-visible, a:focus-visible {
   .shape-piece { gap:.2em; }
   .shape-piece span:last-child { font-size:clamp(.9rem,3.5vmin,1.2rem); }
 }
+
+
+/* Herd reunion: the flying animal joins the family instead of disappearing. */
+.herd-family-animals .herd-welcoming,
+.herd-family-animals .herd-just-arrived {
+  transform-origin: 50% 82%;
+  animation: herd-happy-wiggle .72s ease-in-out 2;
+}
+.herd-family-animals .herd-just-arrived {
+  animation: herd-arrival-bounce .68s cubic-bezier(.2,.85,.3,1.2) both,
+             herd-happy-wiggle .72s ease-in-out 2 .68s;
+}
+@keyframes herd-happy-wiggle {
+  0%,100% { transform: rotate(0deg) translateY(0) scale(1); }
+  18% { transform: rotate(-9deg) translateY(-5px) scale(1.06); }
+  38% { transform: rotate(8deg) translateY(-2px) scale(1.08); }
+  58% { transform: rotate(-6deg) translateY(-4px) scale(1.04); }
+  78% { transform: rotate(5deg) translateY(-1px) scale(1.03); }
+}
+@keyframes herd-arrival-bounce {
+  0% { transform: scale(.55) translateY(-16px); opacity:.55; }
+  65% { transform: scale(1.16) translateY(3px); opacity:1; }
+  100% { transform: scale(1) translateY(0); opacity:1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .herd-family-animals .herd-welcoming,
+  .herd-family-animals .herd-just-arrived { animation:none; }
+}
