@@ -23,7 +23,7 @@ Working name: **La Casita** ("the little house"). Rename freely — it's only in
 | **Painting** — full-screen canvas with crayon, brush, fill bucket, colors, undo and clear | ✅ |
 | Nonverbal audio throughout; no spoken voice or Old MacDonald song | ✅ |
 | Sticker album (persists locally) | ✅ |
-| Firefly pointer for the Magic Remote | ✅ |
+| Magic Remote / native browser pointer support | ✅ |
 | 10-foot TV layout (4K-aware, everything scales with the screen) | ✅ |
 | Parent page (`#/padre`): language, volume, reset | ✅ |
 | Bible Bay | 🚧 planned |
@@ -93,8 +93,8 @@ forward the port on the router).
 
 1. Open the TV's **web browser**.
 2. Go to `http://<PC-LAN-IP>:8000/tv` (the URL the server prints).
-3. Point the **Magic Remote** at the screen. The cursor is replaced by a glowing
-   firefly; click with the wheel/OK button.
+3. Use the **Magic Remote** pointer and click with the wheel/OK button. Casita
+   uses the browser's native pointer; no custom firefly cursor is required.
 4. The page needs one click ("Toca para empezar") before audio is allowed. This
    is a browser autoplay rule, not a bug.
 
@@ -107,6 +107,36 @@ screen, so the same page fills a 1080p laptop and a 75" 4K TV correctly.
 > Later upgrade: package the app as a real webOS `.ipk` (Developer Mode /
 > webosbrew) so it gets an icon on the TV home screen and runs fullscreen
 > without browser chrome. This is deliberately deferred.
+
+### GitHub workflow
+
+The working copy on the home server is the Git clone at `/home/asosa/casita`.
+The `casita.service` systemd unit runs `server.js` from this same directory on
+port 8000. Treat this directory as the single working copy; do not maintain a
+second active clone.
+
+Pull committed changes from GitHub and restart the service:
+
+```bash
+cd /home/asosa/casita
+git pull --ff-only
+sudo systemctl restart casita
+```
+
+After making and testing local changes, commit and push them:
+
+```bash
+cd /home/asosa/casita
+git status
+git add -A
+git commit -m "Describe the change"
+git push
+```
+
+Avoid running `git reset --hard` on the working directory unless you have
+explicitly decided to discard local changes. Check `git status` before pulling
+or switching versions. The original pre-migration folder is kept separately as
+a backup and is not the active server directory.
 
 ### Keep the server running
 
@@ -161,7 +191,6 @@ casita/
 │   │   ├── audio.js           # animal calls + musical feedback
 │   │   ├── content.js         # fetches animals.json, numbers, helpers
 │   │   ├── store.js           # localStorage: language, stickers, volume
-│   │   ├── pointer.js         # firefly cursor
 │   │   └── views/
 │   │       ├── home.js        # the four doors
 │   │       ├── piano.js       # keys, modes, echo game
@@ -315,10 +344,9 @@ These came out of long conversations and are the heart of the thing:
   requests, hold-to-open parent page), and `node spot.js` checks ES+EN labels,
   a full album, and localStorage persistence. If `node_modules` is missing,
   `cd tools/preview && npm i playwright && npx playwright install chromium`.
-- **Known subtlety:** the LG Magic Remote still renders its own system cursor if
-  the browser doesn't report a fine pointer; the firefly is hidden in that case
-  and the native cursor is used. Don't "fix" this by forcing `cursor:none` on
-  coarse pointers.
+- **Pointer behavior:** Casita no longer includes the experimental Firefly
+  pointer. Keep the browser / LG Magic Remote's native pointer available; do not
+  hide the system cursor on coarse pointers.
 
 ---
 
