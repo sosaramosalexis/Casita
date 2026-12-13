@@ -1700,3 +1700,93 @@ button:focus-visible, a:focus-visible {
   .scene-cover.reacting .cover-art,
   .isla-animal.revealed { animation:none; }
 }
+
+
+/* Hide and Seek polish: keep the scenery soft, without sticker-like outlines. */
+.scene-cover .cover-art {
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+.scene-cover .cover-art::after { display:none !important; }
+
+/* Difficulty controls and gentle miss feedback. */
+.isla-view .habitat-header { align-items:center; }
+.isla-tools {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px 12px;
+}
+.isla-difficulty {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:4px;
+  border:2px solid #344b7b55;
+  border-radius:999px;
+  background:#fff7e6dd;
+}
+.difficulty-btn {
+  min-height:2.35rem;
+  padding:.3em .8em;
+  border:2px solid transparent;
+  border-radius:999px;
+  background:transparent;
+  color:var(--ink);
+  font:inherit;
+  font-size:clamp(.82rem,1.55vmin,1.05rem);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.difficulty-btn.on {
+  border-color:#344b7b;
+  background:#f5d84b;
+  box-shadow:0 2px 0 #344b7b33;
+}
+.isla-misses {
+  min-width:8.5em;
+  text-align:center;
+  font-size:clamp(.78rem,1.5vmin,1rem);
+  color:var(--ink);
+  opacity:.78;
+}
+.isla-gameover {
+  position:absolute;
+  inset:0;
+  z-index:10;
+  display:grid;
+  place-items:center;
+  padding:16px;
+  background:#26334c66;
+  animation:hide-overlay-in .22s ease both;
+}
+.isla-gameover-card {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  max-width:min(90%,420px);
+  padding:clamp(20px,4vmin,34px);
+  border:3px solid #344b7b;
+  border-radius:24px 19px 26px 20px;
+  background:
+    repeating-linear-gradient(4deg,transparent 0 13px,#9b754411 14px 16px),
+    #fff2d7;
+  box-shadow:0 8px 0 #344b7b55;
+  text-align:center;
+}
+.isla-gameover-card strong {
+  font:clamp(1.7rem,4vmin,2.6rem) var(--title);
+}
+.isla-gameover-card span { font-size:clamp(.95rem,2vmin,1.2rem); }
+.isla-gameover-card .big-btn { min-height:3rem; }
+@keyframes hide-overlay-in { from { opacity:0; } to { opacity:1; } }
+@media (max-width:650px), (orientation:portrait) {
+  .isla-view .habitat-header { gap:6px; }
+  .isla-view .habitat-tabs { gap:4px; }
+  .isla-tools { width:100%; gap:6px; }
+  .difficulty-btn { min-height:2.1rem; padding:.25em .65em; }
+  .isla-misses { min-width:auto; }
+}
