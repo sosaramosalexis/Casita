@@ -48,7 +48,7 @@ export const HABITATS = [
     { id: "arbusto", kind: "bush", es: "arbusto", en: "bush", x: 91, y: 84 },
   ] },
   { id: "oceano", es: "El océano", en: "Ocean", animals: ["ballena", "delfin", "gaviota"], covers: [
-    { id: "islote", kind: "tree", es: "islote", en: "islet", x: 12, y: 54 },
+    { id: "islote", kind: "rocks", es: "islote", en: "islet", x: 12, y: 54 },
     { id: "ola", kind: "wave", es: "ola", en: "wave", x: 33, y: 74 },
     { id: "coral", kind: "coral", es: "coral", en: "coral", x: 55, y: 82 },
     { id: "roca", kind: "rocks", es: "roca", en: "rock", x: 78, y: 70 },
