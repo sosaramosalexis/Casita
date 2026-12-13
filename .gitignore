@@ -1,0 +1,6 @@
+tools/tmp/
+tools/preview/node_modules/
+node_modules/
+.env
+.env.*
+*.log
