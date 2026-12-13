@@ -4,7 +4,7 @@ import * as audio from "../audio.js";
 import { store } from "../store.js";
 import { NUM_ES, NUM_EN, t, confetti } from "../content.js";
 
-export function counting(app, content) {
+export function counting(app, content, options) {
   let disposed = false;
   const timers = [];
   function later(fn, ms) {
@@ -19,6 +19,7 @@ export function counting(app, content) {
 
   const el = document.createElement("section");
   el.className = "view count-view";
+  if (options && options.world === "music") el.classList.add("world-music-active");
 
   const numberWord = function (n) {
     return store.lang() === "en" ? NUM_EN[n] : NUM_ES[n];
