@@ -2080,3 +2080,28 @@ button:focus-visible, a:focus-visible {
   .home-featured-adventure { margin-bottom:4px; }
 }
 @media (prefers-reduced-motion:reduce) { .home-category { transition:none; } }
+
+
+/* Musical Meadow — ninth Animal Island biome and music-world activity dressing. */
+.isla-scene[data-habitat="pradera"] {
+  background:
+    radial-gradient(ellipse at 18% 18%,#fff8c9 0 4%,transparent 4.5%),
+    radial-gradient(ellipse at 78% 26%,#fff8c9 0 3%,transparent 3.5%),
+    linear-gradient(180deg,#b8dff0 0 48%,#a9ce75 49% 72%,#7fb45d 73% 100%);
+}
+.isla-scene[data-habitat="pradera"]::before {
+  content:"♪  ♫  ♪";position:absolute;z-index:1;top:9%;left:12%;right:12%;
+  display:flex;justify-content:space-around;color:#fff6c9;
+  font:clamp(1.6rem,4vmin,3rem) var(--title);text-shadow:2px 3px 0 #8a75a7;
+  opacity:.9;pointer-events:none;
+}
+.isla-scene[data-habitat="pradera"] .scene-flora { filter:hue-rotate(18deg) saturate(1.12); }
+.world-music-active { position:relative; }
+.world-music-active::before {
+  content:"♪   ♫   ♪";position:absolute;z-index:0;top:0;left:0;right:0;
+  height:1.7em;text-align:center;color:#9b79b5;
+  font:clamp(1.5rem,3.5vmin,2.5rem) var(--title);opacity:.62;pointer-events:none;
+}
+.world-music-active .stage,.world-music-active .count-field {
+  background-image:radial-gradient(ellipse at 15% 18%,#fff5b9 0 3%,transparent 3.5%),radial-gradient(ellipse at 85% 22%,#e8d7f3 0 4%,transparent 4.5%);
+}
