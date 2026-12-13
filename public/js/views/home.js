@@ -6,6 +6,7 @@ export function home(app) {
   const el = document.createElement("section");
   el.className = "view home";
   el.innerHTML =
+    '<div class="home-featured-adventure"><button class="adventure-launch" data-go="#/aventuras"><span class="adventure-launch-art" aria-hidden="true">🌈 🏡 🌳</span><span><strong>' + t("Aventuras de Casita", "Casita Adventures") + '</strong><small>' + t("¡explora todos nuestros mundos!", "explore all our worlds!") + '</small></span><span aria-hidden="true">→</span></button></div>' +
     '<div class="portals">' +
       '<button class="portal" data-go="#/piano" style="--tilt:-1.6deg">' +
         '<img src="img/objects/piano" decoding="async" alt="">' +
@@ -47,7 +48,7 @@ export function home(app) {
   app.appendChild(el);
 
   function onClick(e) {
-    const p = e.target.closest(".portal");
+    const p = e.target.closest(".portal, .adventure-launch");
     if (!p) return;
     location.hash = p.getAttribute("data-go");
   }
