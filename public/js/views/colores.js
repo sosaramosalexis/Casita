@@ -59,6 +59,7 @@ export function colores(app) {
     matched = new Set();
     const count = colorCount();
     colors = shuffle(COLORS).slice(0, count);
+    baskets.style.gridTemplateColumns = "repeat(" + count + ", minmax(0, 1fr))";
     items = [];
     colors.forEach(function (color, ci) {
       const amount = round < 2 ? 2 : (round < 4 ? (ci === 0 ? 2 : 1) : 2);
