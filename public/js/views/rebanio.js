@@ -4,10 +4,12 @@ import { store } from "../store.js";
 import { t, shuffle, confetti } from "../content.js";
 import { HABITATS } from "./isla.js";
 
-export function rebanio(app, content) {
+export function rebanio(app, content, options) {
   const timers = new Set();
   let disposed = false, round = 0, rescued = 0, selected = false;
-  let habitatIndex = -1, habitat = null, target = null, straysCount = 1, familyCount = 4;
+  const requestedHabitat = options && options.habitat;
+  const requestedIndex = HABITATS.findIndex(function (h) { return h.id === requestedHabitat; });
+  let habitatIndex = requestedIndex >= 0 ? requestedIndex - 1 : -1, habitat = null, target = null, straysCount = 1, familyCount = 4;
   function later(fn, ms) {
     const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms);
     timers.add(id); return id;
