@@ -7,7 +7,7 @@ import { t, confetti } from "../content.js";
 export function wanted(app, content) {
   const animals=(content.animals||[]).filter(a=>a&&a.id);
   const roster=animals.slice().sort(()=>Math.random()-.5).slice(0,4);
-  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0;
+  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0,revealTimer=0,phase="reveal";
   let target=null,faces=[],W=0,H=0,dpr=1,images=new Map(),best=0;
   const root=document.createElement("section");
   root.className="view wanted-view wanted-arcade";
@@ -45,6 +45,15 @@ export function wanted(app, content) {
     ctx.setTransform(dpr,0,0,dpr,0,0);
     if(faces.length)faces.forEach(f=>{f.x=Math.min(W-f.r,Math.max(f.r,f.x));f.y=Math.min(H-f.r,Math.max(f.r,f.y));});
   }
+
+  function showReveal(first=false){
+    phase="reveal";clearTimeout(revealTimer);
+    let intro=root.querySelector(".wanted-reveal");
+    if(!intro){intro=document.createElement("div");intro.className="wanted-reveal";root.appendChild(intro);}
+    intro.innerHTML='<div class="wanted-reveal-card"><span class="wanted-reveal-kicker">'+t("SE BUSCA","WANTED")+'</span><div class="wanted-reveal-portrait"><img draggable="false" src="img/animals/'+target.id+'.svg"></div><strong>'+name(target)+'</strong><small>'+(first?t("¡MEMORIZA SU CARA!","MEMORIZE THIS FACE!"):t("¡NUEVO OBJETIVO!","NEW TARGET!"))+'</small><b>'+t("PREPÁRATE","GET READY")+'</b></div>';
+    intro.classList.remove("is-leaving");
+    revealTimer=setTimeout(()=>{if(disposed||ended)return;intro.classList.add("is-leaving");setTimeout(()=>{intro.remove();phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");},220);},first?2200:1050);
+  }
   function newRound(){
     if(disposed||ended)return;
     target=roster[Math.floor(Math.random()*roster.length)];
@@ -67,7 +76,8 @@ export function wanted(app, content) {
     $("#wTarget").src="img/animals/"+target.id+".svg";
     $("#wTargetName").textContent=name(target);
     $("#wLevel").textContent=String(level).padStart(2,"0");
-    $("#wMessage").textContent=t("¡Encuéntralo!","Find him!");
+    $("#wMessage").textContent=t("¡Prepárate!","Get ready!");
+    showReveal(level===1&&score===0);
   }
   function drawFace(f){
     const img=load(f.animal);
@@ -109,7 +119,7 @@ export function wanted(app, content) {
     raf=requestAnimationFrame(frame);
   }
   function finish(){
-    if(ended)return;ended=true;clearInterval(timer);cancelAnimationFrame(raf);
+    if(ended)return;ended=true;phase="ended";clearTimeout(revealTimer);clearInterval(timer);cancelAnimationFrame(raf);
     // Mark the target's true location, even if its face is partially obscured.
     const f=faces.find(x=>x.wanted);
     if(f){ctx.save();ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,Math.PI*2);ctx.strokeStyle="#f0a52c";ctx.lineWidth=5;ctx.stroke();ctx.restore();}
@@ -119,14 +129,14 @@ export function wanted(app, content) {
     panel.innerHTML='<div class="wanted-gameover-panel"><strong>GAME OVER</strong><span>'+t("PUNTUACIÓN","SCORE")+'</span><b>'+String(score).padStart(4,"0")+'</b><button type="button">'+t("JUGAR OTRA VEZ","PLAY AGAIN")+'</button></div>';
     root.appendChild(panel);
     panel.querySelector("button").addEventListener("click",()=>{
-      panel.remove();ended=false;score=0;seconds=10;level=1;last=0;
+      panel.remove();ended=false;phase="reveal";score=0;seconds=10;level=1;last=0;
       $("#wScore").textContent="0000";$("#wTime").textContent="10";
       newRound();timer=setInterval(()=>{if(disposed||ended)return;seconds=Math.max(0,seconds-1);$("#wTime").textContent=seconds;if(seconds<=0)finish();},1000);
       raf=requestAnimationFrame(frame);
     });
   }
   function hit(x,y){
-    if(ended)return;
+    if(ended||phase!=="hunt")return;
     // Test the wanted face first. The DS game accepts a tap on its position
     // even when another portrait is drawn over it.
     const wanted=faces.find(f=>f.wanted);
@@ -159,10 +169,10 @@ export function wanted(app, content) {
   resize();window.addEventListener("resize",resize);
   newRound();
   timer=setInterval(()=>{
-    if(disposed||ended)return;
+    if(disposed||ended||phase!=="hunt")return;
     seconds=Math.max(0,seconds-1);$("#wTime").textContent=seconds;
     if(seconds<=0)finish();
   },1000);
   raf=requestAnimationFrame(frame);
-  return {cleanup(){disposed=true;clearInterval(timer);cancelAnimationFrame(raf);window.removeEventListener("resize",resize);canvas.removeEventListener("pointerdown",pointer);}};
+  return {cleanup(){disposed=true;clearTimeout(revealTimer);clearInterval(timer);cancelAnimationFrame(raf);window.removeEventListener("resize",resize);canvas.removeEventListener("pointerdown",pointer);}};
 }
