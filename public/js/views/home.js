@@ -18,7 +18,8 @@ const CATEGORIES = [
     name: ["Jugar", "Games"],
     note: ["explora y juega con animales", "explore and play with animals"],
     activities: [
-      ["🏝️", ["Isla Animal", "Animal Island"], ["busca animalitos", "find the animals"], "#/isla"],
+      ["🐾", ["Conocer animales", "Meet the animals"], ["míralos y escucha sus sonidos", "look at them and hear their sounds"], "#/animales"],
+      ["🏝️", ["¡Te encontré!", "Hide and Seek"], ["busca animalitos", "find the animals"], "#/isla"],
       ["🐑", ["¡Reúne al rebaño!", "Gather the Herd"], ["devuelve cada animal a su familia", "bring animals back to family"], "#/rebanio"]
     ]
   },
