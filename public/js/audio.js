@@ -118,8 +118,6 @@ export async function playAnimalSoundAsync(id) {
 
 /** Soft neutral chime for other activities that explicitly need fallback feedback.
  *  Mundo Animal does not substitute a chime for a missing animal recording. */
-
- *  It is deliberately musical, never a fake animal call. */
 export function playMissingSound() {
   playTone(659.25, 0, 0.16, 0.11);
   playTone(987.77, 0.1, 0.24, 0.11);
