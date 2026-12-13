@@ -15,11 +15,13 @@ const WORLDS = [
     { route:"#/rebanio?habitat=oceano", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales a reunirse", descEn:"Help the animals reunite", icon:"🐳" }
   ]},
   { id:"garden", es:"El jardín", en:"The Garden", noteEs:"Colores, formas y creatividad", noteEn:"Colors, shapes and creativity", art:"garden", activities:[
-    { route:"#/colores", es:"La canasta de colores", en:"Color Basket", descEs:"Ordena cada cosa por color", descEn:"Sort everything by color", icon:"🧺" },
-    { route:"#/formas", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
-    { route:"#/pintar", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
+    { route:"#/colores?world=garden", es:"La canasta de colores", en:"Color Basket", descEs:"Ordena cada cosa por color", descEn:"Sort everything by color", icon:"🧺" },
+    { route:"#/formas?world=garden", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
+    { route:"#/pintar?world=garden", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
   ]},
   { id:"music", es:"La pradera musical", en:"Musical Meadow", noteEs:"Un lugar donde la música despierta a todos", noteEn:"A place where music wakes everyone up", art:"music", activities:[
+    { route:"#/isla?habitat=pradera", es:"Isla Animal", en:"Animal Island", descEs:"Descubre los animales músicos", descEn:"Meet the musical meadow animals", icon:"🐦" },
+    { route:"#/rebanio?habitat=pradera", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Reúne a los animalitos cantores", descEn:"Bring the singing animals together", icon:"🐸" },
     { route:"#/piano?world=music", es:"El piano", en:"The Piano", descEs:"Los animales cantan", descEn:"The animals sing", icon:"🎹" },
     { route:"#/contar?world=music", es:"Contar", en:"Count", descEs:"Cuenta del 1 al 10", descEn:"Count from 1 to 10", icon:"🔢" }
   ]}
