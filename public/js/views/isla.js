@@ -2,7 +2,7 @@
 
 import * as audio from "../audio.js";
 import { store } from "../store.js";
-import { t } from "../content.js";
+import { t, confetti } from "../content.js";
 
 export const HABITATS = [
   { id: "granja", es: "La granja", en: "Farm", animals: ["vaca", "cerdo", "perro", "oveja", "gallina", "pato"], covers: [
@@ -233,6 +233,7 @@ export function isla(app, content) {
     caption.textContent = store.lang() === "en" ? a.en + "! " + a.factEn : a.es + "! " + a.factEs;
     if (!audio.playAnimalSound(a.id)) audio.playMissingSound();
     if (caughtCount === selected.animals.length) {
+      confetti();
       later(function () {
         caption.textContent = t("¡Los encontraste todos!", "You found them all!");
         later(paint, 1700);
