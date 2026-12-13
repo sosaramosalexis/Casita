@@ -2232,3 +2232,74 @@ button:focus-visible, a:focus-visible {
   .animal-world-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .animal-world-card img { height:62px; }
 }
+
+
+/* Discovery suggestions live below the activity, never over the play area. */
+#app { flex-direction: column; }
+.discovery-dock {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  transform: none;
+  align-self: center;
+  flex: 0 0 auto;
+  width: min(100%, 760px);
+  max-width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(4px, .7vmin, 9px);
+  margin: .25rem auto 0;
+  padding: .25rem;
+}
+.discovery-dock-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 115px;
+  min-width: 72px;
+  font-size: clamp(.78rem, 1.35vmin, 1rem);
+}
+.discovery-dock-item,
+.discovery-dock-world {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 43px;
+  padding: .18rem .3rem;
+}
+.discovery-dock-item > span { font-size: 1.15rem; }
+.discovery-dock-item small,
+.discovery-dock-world { font-size: clamp(.62rem, 1.05vmin, .82rem); }
+.discovery-dock.is-suggesting { animation: discovery-nudge-flow .7s ease-out 1; }
+@keyframes discovery-nudge-flow {
+  0% { transform: scale(.97); }
+  55% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+@media (max-width: 700px) {
+  #app:has(.discovery-dock) { padding-bottom: .4rem; }
+  .discovery-dock {
+    position: relative;
+    inset: auto;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    margin-top: .2rem;
+    gap: 3px;
+  }
+  .discovery-dock-title {
+    display: none;
+  }
+  .discovery-dock-item,
+  .discovery-dock-world {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+  }
+  .discovery-dock-item > span { font-size: 1rem; }
+  .discovery-dock-item small,
+  .discovery-dock-world { font-size: .64rem; }
+  .discovery-dock.is-suggesting { animation: discovery-nudge-flow .7s ease-out 1; }
+}
