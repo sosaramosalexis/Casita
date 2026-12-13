@@ -2471,3 +2471,18 @@ button:focus-visible, a:focus-visible {
 .casita-completion-open .count-finish-choices,.casita-completion-open .discovery-dock{display:none!important}
 @keyframes completion-pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:420px){.casita-completion-menu{padding:12px}.casita-completion-card{padding:18px 13px;border-width:4px}.casita-completion-option{min-height:125px;border-width:3px}}
+
+/* Wanted! portrait target and crowded tap-to-find field. */
+.wanted-view{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.5vh,16px);overflow:auto;padding:8px 10px 18px}
+.wanted-status{width:min(680px,100%);display:flex;justify-content:space-around;text-align:center;background:#fff1cb;border:3px solid var(--ink);border-radius:18px;padding:7px}
+.wanted-status>div{display:flex;flex-direction:column;gap:2px}.wanted-status small{font-size:.68rem;font-weight:800}.wanted-status strong{font:1.5rem var(--title)}
+.wanted-clock strong{color:#bd4939}
+.wanted-target-card{width:min(210px,38vw);display:flex;flex-direction:column;align-items:center;gap:5px;background:#fff4d6;border:4px solid var(--ink);border-radius:18px;padding:8px;box-shadow:0 4px 0 var(--shadow)}
+.wanted-target-label{font:1.1rem var(--title);letter-spacing:.08em}.wanted-target-card img{width:clamp(68px,12vw,112px);height:clamp(68px,12vw,112px);object-fit:contain}.wanted-target-card strong{font:1.15rem var(--title)}
+.wanted-instruction{font:1.05rem var(--title);text-align:center}
+.wanted-crowd{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.2vw,12px);padding:10px;background:#d8e9bd;border:4px solid var(--ink);border-radius:22px}
+.wanted-face{min-width:0;aspect-ratio:1;border:3px solid #6b7551;border-radius:14px;background:#fff4d6;display:grid;place-items:center;padding:3px;cursor:pointer;box-shadow:0 3px 0 #52633c55}
+.wanted-face img{width:100%;height:100%;object-fit:contain;pointer-events:none}.wanted-face:active{transform:scale(.94)}.wanted-face.wanted-correct{background:#b8e69d;border-color:#3f8b54}.wanted-face.wanted-wrong{animation:wanted-shake .22s}
+.wanted-feedback{min-height:1.5em;font:1rem var(--title);text-align:center}
+@keyframes wanted-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(max-width:520px){.wanted-crowd{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px}.wanted-face{border-width:2px;border-radius:10px}.wanted-target-card{width:150px}.wanted-status strong{font-size:1.2rem}}
