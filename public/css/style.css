@@ -64,47 +64,6 @@ button { font: inherit; color: inherit; }
   mix-blend-mode: multiply;
 }
 
-/* ---------- custom firefly pointer (Magic Remote) ---------- */
-
-#firefly { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; width: 0; height: 0; display: none; }
-@media (hover: hover) and (pointer: fine) {
-  body.custom-cursor, body.custom-cursor * { cursor: none !important; }
-  body.custom-cursor #firefly { display: block; }
-}
-#firefly .core, #firefly .trail {
-  position: absolute;
-  left: 0; top: 0;
-  border-radius: 50%;
-  transform: translate3d(-50%, -50%, 0);
-  will-change: transform;
-}
-#firefly .core {
-  width: clamp(22px, 2.4vmin, 56px); height: clamp(22px, 2.4vmin, 56px);
-  background: radial-gradient(circle at 50% 45%, #fff 0 26%, #ffe680 52%, rgba(255, 214, 64, 0.35) 74%, rgba(255, 214, 64, 0) 78%);
-  box-shadow: 0 0 2.1vmin 0.9vmin rgba(255, 220, 100, 0.55);
-  transition: width 0.12s ease, height 0.12s ease, box-shadow 0.12s ease;
-}
-#firefly .core.hot {
-  width: clamp(34px, 3.8vmin, 88px); height: clamp(34px, 3.8vmin, 88px);
-  box-shadow: 0 0 3.2vmin 1.6vmin rgba(255, 220, 100, 0.65);
-}
-#firefly .trail {
-  background: radial-gradient(circle, rgba(255, 226, 130, 0.9) 0 30%, rgba(255, 226, 130, 0) 70%);
-}
-#firefly .t1 { width: clamp(12px, 1.5vmin, 34px); height: clamp(12px, 1.5vmin, 34px); }
-#firefly .t2 { width: clamp(9px, 1.05vmin, 24px); height: clamp(9px, 1.05vmin, 24px); opacity: 0.7; }
-#firefly .t3 { width: clamp(6px, 0.7vmin, 15px); height: clamp(6px, 0.7vmin, 15px); opacity: 0.45; }
-#firefly .t4 { width: clamp(4px, 0.4vmin, 9px); height: clamp(4px, 0.4vmin, 9px); opacity: 0.25; }
-
-/* what the firefly is aiming at */
-.key.is-hot { box-shadow: 0 0 0 5px #fff, 0 0 34px 12px rgba(255, 220, 90, 0.85); filter: brightness(1.06); }
-.count-animal.is-hot { transform: scale(1.07) rotate(var(--r, 0deg)); }
-.slot.got.is-hot { transform: translateY(-4px) rotate(0deg); box-shadow: 0 11px 0 var(--shadow); }
-.round-btn.is-hot, .big-btn.is-hot, .chip.is-hot {
-  box-shadow: 0 0 0 4px #fff, 0 0 26px 9px rgba(255, 220, 90, 0.75);
-  filter: brightness(1.06);
-}
-
 /* ---------- splash ---------- */
 
 .splash {
