@@ -67,6 +67,22 @@ export function rebanio(app, content) {
     waiting.classList.add("herd-reunited");
     lost.classList.add("herd-returning");
     prompt.textContent=t("¡Muy bien! ¡Ya está con su familia!","Wonderful! Back together with the family!");
+
+    // Animate each selected stray along the path and into the waiting family.
+    const destination=waiting.getBoundingClientRect();
+    const destinationX=destination.left+destination.width/2;
+    const destinationY=destination.top+destination.height/2;
+    lost.querySelectorAll(".herd-stray").forEach(animal=>{
+      const start=animal.getBoundingClientRect();
+      const dx=destinationX-(start.left+start.width/2);
+      const dy=destinationY-(start.top+start.height/2);
+      animal.style.transition="transform 720ms cubic-bezier(.2,.75,.25,1), opacity 620ms ease";
+      animal.style.zIndex="8";
+      animal.style.transform="translate("+dx+"px,"+dy+"px) scale(.48)";
+      animal.style.opacity=".12";
+    });
+    waiting.querySelectorAll(".herd-member").forEach(member=>member.classList.add("herd-welcoming"));
+
     audio.playTone(523.25,0,.22,.13); audio.playTone(659.25,.12,.24,.13); audio.playTone(783.99,.24,.3,.13);
     rescued++; updateProgress(); if(rescued%3===0)confetti();
     later(()=>{again.hidden=false;again.textContent=t("Siguiente lugar","Next biome");},850);
