@@ -235,6 +235,7 @@ export function piano(app, content, options) {
     }
     if (ecoInput.length === ecoSeq.length) {
       ecoInput = [];
+      window.dispatchEvent(new CustomEvent("casita:activity-complete"));
       window.dispatchEvent(new CustomEvent("casita:confetti"));
       later(function () { if (mode === "eco") startEco(Math.min(ecoLen + 1, 5)); }, 1500);
     }
