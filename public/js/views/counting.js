@@ -77,6 +77,7 @@ export function counting(app, content, options) {
         [261.63, 329.63, 392].forEach(function (freq) {
           audio.playTone(freq, 0, 0.5);
         });
+        window.dispatchEvent(new CustomEvent("casita:activity-complete"));
         confetti();
         later(function () { againBtn.hidden = false; }, 700);
       }, 380);
