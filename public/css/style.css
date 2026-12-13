@@ -2105,3 +2105,20 @@ button:focus-visible, a:focus-visible {
 .world-music-active .stage,.world-music-active .count-field {
   background-image:radial-gradient(ellipse at 15% 18%,#fff5b9 0 3%,transparent 3.5%),radial-gradient(ellipse at 85% 22%,#e8d7f3 0 4%,transparent 4.5%);
 }
+
+
+/* Garden World — soft flower-garden paper details carried into its activities. */
+.world-garden-active { position:relative; }
+.world-garden-active::before {
+  content:"✿   ❀   ✿";position:absolute;z-index:0;top:0;left:0;right:0;
+  height:1.7em;text-align:center;color:#83a75b;
+  font:clamp(1.4rem,3.2vmin,2.3rem) var(--title);opacity:.7;pointer-events:none;
+}
+.world-garden-active .color-play-area,
+.world-garden-active .shape-stage,
+.world-garden-active .paint-canvas-wrap {
+  background-image:
+    radial-gradient(ellipse at 12% 18%,#f4c9d1 0 3%,transparent 3.5%),
+    radial-gradient(ellipse at 88% 22%,#f4d77f 0 3%,transparent 3.5%),
+    repeating-linear-gradient(5deg,transparent 0 13px,#9b754410 14px 16px);
+}
