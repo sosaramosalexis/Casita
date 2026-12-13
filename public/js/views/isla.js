@@ -61,10 +61,18 @@ export const HABITATS = [
     { id: "rocas", kind: "rocks", es: "rocas", en: "rocks", x: 82, y: 66 },
     { id: "arbusto", kind: "bush", es: "arbusto", en: "bush", x: 93, y: 84 },
   ] },
+  { id: "pradera", es: "La pradera musical", en: "Musical Meadow", animals: ["pajaro", "coqui", "buho", "mono"], covers: [
+    { id: "arbol-cantor", kind: "tree", es: "árbol cantor", en: "singing tree", x: 17, y: 58 },
+    { id: "flores-nota", kind: "flowers", es: "flores musicales", en: "musical flowers", x: 39, y: 79 },
+    { id: "rocas-ritmo", kind: "rocks", es: "piedras del ritmo", en: "rhythm rocks", x: 62, y: 78 },
+    { id: "arbusto-coro", kind: "bush", es: "arbusto del coro", en: "chorus bush", x: 84, y: 70 },
+    { id: "pino-campana", kind: "pine", es: "pino campanita", en: "bell pine", x: 93, y: 53 },
+  ] },
 ];
 
-export function isla(app, content) {
-  let selected = HABITATS[0];
+export function isla(app, content, options) {
+  const requestedHabitat = options && options.habitat;
+  let selected = HABITATS.find(function (h) { return h.id === requestedHabitat; }) || HABITATS[0];
   let disposed = false;
   let caughtCount = 0;
   let misses = 0;
