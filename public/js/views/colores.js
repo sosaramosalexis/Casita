@@ -17,7 +17,7 @@ const OBJECTS = [
   { id:"kite", es:"Cometa", en:"Kite", art:"kite" }
 ];
 
-export function colores(app) {
+export function colores(app, options) {
   let disposed = false;
   let round = 0;
   let colors = [];
@@ -32,6 +32,7 @@ export function colores(app) {
 
   const el = document.createElement("section");
   el.className = "view colors-view";
+  if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
     '<div class="colors-heading">' +
       '<div class="colors-prompt" id="colorsPrompt"></div>' +
