@@ -122,10 +122,9 @@ export function rebanio(app, content) {
     },1050);
   }
   function onClick(e){
-    const stray=e.target.closest('[data-side="lost"]');
-    const family=e.target.closest('[data-side="family"]');
-    if(stray){selectStray();return;}
-    if(family)reunite();
+    // The whole illustrated paper panels are touch targets, not just their contents.
+    if(lost.contains(e.target)){selectStray();return;}
+    if(waiting.contains(e.target))reunite();
   }
   scene.addEventListener("click",onClick);
   again.addEventListener("click",newRound);
