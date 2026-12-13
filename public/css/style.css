@@ -2303,3 +2303,19 @@ button:focus-visible, a:focus-visible {
   .discovery-dock-world { font-size: .64rem; }
   .discovery-dock.is-suggesting { animation: discovery-nudge-flow .7s ease-out 1; }
 }
+
+
+/* Mundo Animal: keep the full library visible and the selected lesson readable. */
+.animal-world { overflow-y:auto; min-height:0; }
+.animal-world-layout { min-height:0; }
+.animal-profile-copy { gap:clamp(8px,1.1vmin,13px); }
+.animal-profile-fact,.animal-profile-home { background:repeating-linear-gradient(3deg,#f4ead4 0 11px,#eadfc9 12px 13px); }
+.animal-sound-button:disabled { opacity:.72; cursor:wait; }
+@media (max-width:760px) {
+  .animal-world { overflow-y:auto; }
+  .animal-world-layout { display:flex; flex-direction:column; flex:0 0 auto; }
+  .animal-world-grid { flex:0 0 auto; max-height:43vh; grid-auto-rows:minmax(88px,auto); overflow-y:auto; }
+  .animal-world-profile { flex:0 0 auto; max-height:none; overflow:visible; }
+  .animal-profile-art { min-height:105px; }
+  .animal-profile-art img { width:112px; height:112px; }
+}
