@@ -1,12 +1,13 @@
-/* Bring every stray back to its own animal family. */
+/* A family waits in its biome for the stray animal to come home. */
 import * as audio from "../audio.js";
 import { store } from "../store.js";
 import { t, shuffle, confetti } from "../content.js";
+import { HABITATS } from "./isla.js";
 
 export function rebanio(app, content) {
-  const animals = (content.animals || []).filter(a => a && a.id);
-  let round = 0, rescued = 0, selected = false, disposed = false;
   const timers = new Set();
+  let disposed = false, round = 0, rescued = 0, selected = false;
+  let habitatIndex = -1, habitat = null, target = null, straysCount = 1, familyCount = 4;
   function later(fn, ms) {
     const id = setTimeout(() => { timers.delete(id); if (!disposed) fn(); }, ms);
     timers.add(id); return id;
@@ -14,65 +15,70 @@ export function rebanio(app, content) {
   const el = document.createElement("section");
   el.className = "view herd-view";
   el.innerHTML =
-    '<div class="herd-instructions" id="herdPrompt"></div>' +
-    '<div class="herd-stray-zone"><div class="herd-zone-label" id="strayLabel"></div><div class="herd-strays" id="strays"></div></div>' +
-    '<div class="herd-arrow" aria-hidden="true">↓</div>' +
-    '<div class="herd-families" id="families"></div>' +
+    '<div class="herd-heading"><div class="herd-biome" id="biomeName"></div><div class="herd-instructions" id="herdPrompt"></div></div>' +
+    '<div class="isla-scene herd-scene" id="herdScene">' +
+      '<div class="scene-sun"></div><div class="scene-flora" id="herdFlora"></div><div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>' +
+      '<div class="herd-waiting" id="waiting"></div><div class="herd-lost" id="lost"></div>' +
+      '<div class="herd-path" aria-hidden="true">〰　〰　〰</div>' +
+    '</div>' +
     '<div class="herd-footer"><span id="herdProgress" aria-live="polite"></span><button class="big-btn" id="herdAgain" hidden></button></div>';
   app.appendChild(el);
-  const prompt=el.querySelector("#herdPrompt"), strayLabel=el.querySelector("#strayLabel");
-  const strays=el.querySelector("#strays"), families=el.querySelector("#families");
+  const scene=el.querySelector("#herdScene"), flora=el.querySelector("#herdFlora");
+  const biomeName=el.querySelector("#biomeName"), prompt=el.querySelector("#herdPrompt");
+  const waiting=el.querySelector("#waiting"), lost=el.querySelector("#lost");
   const progress=el.querySelector("#herdProgress"), again=el.querySelector("#herdAgain");
-  let target=null, groupSize=1, choices=[];
   const name=a=>store.lang()==="en"?a.en:a.es;
-  function progressText(){ progress.textContent=t("Familias reunidas: ","Families reunited: ")+rescued; }
+  const label=h=>store.lang()==="en"?h.en:h.es;
+  function updateProgress(){progress.textContent=t("Familias reunidas: ","Families reunited: ")+rescued;}
+  function nextBiome(){
+    habitatIndex=(habitatIndex+1)%HABITATS.length;
+    habitat=HABITATS[habitatIndex];
+    const available=shuffle(habitat.animals.map(id=>content.byId[id]).filter(Boolean));
+    if(!available.length) return false;
+    target=available[0];
+    return true;
+  }
+  function animalButtons(count,side){
+    return Array.from({length:count},(_,i)=>'<button class="herd-animal '+(side==="lost"?"herd-stray":"herd-member")+'" data-side="'+side+'" aria-label="'+name(target)+'"><img src="img/animals/'+target.id+'" alt="" draggable="false"></button>').join("");
+  }
   function newRound(){
     selected=false; again.hidden=true;
-    if(animals.length<3){prompt.textContent=t("Necesitamos más animalitos para jugar.","We need more animals to play.");return;}
-    const pool=shuffle(animals);
-    target=pool[0]; choices=[target,pool[1],pool[2]];
-    groupSize=round>1 && Math.random()<0.38? (Math.random()<0.5?2:3):1;
-    prompt.textContent=t("¡Unos animalitos se alejaron! Toca para elegirlos.","Some little animals wandered away! Tap to select them.");
-    strayLabel.textContent=t("Animalitos perdidos","Stray animals");
-    strays.innerHTML=Array.from({length:groupSize},(_,i)=>'<button class="stray-animal" data-stray="'+i+'" aria-label="'+name(target)+'"><img src="img/animals/'+target.id+'" alt="" draggable="false"><span>'+name(target)+'</span></button>').join("");
-    families.innerHTML=shuffle(choices).map(a=>'<button class="family-card" data-family="'+a.id+'"><span class="family-name">'+name(a)+'</span><span class="family-animals">'+Array.from({length:3},()=>'<img src="img/animals/'+a.id+'" alt="" draggable="false">').join("")+'</span><span class="family-hint">'+t("Su familia","Their family")+'</span></button>').join("");
-    progressText();
+    if(!nextBiome()){prompt.textContent=t("No hay animales disponibles en este lugar.","No animals are available in this biome.");return;}
+    round++;
+    straysCount=round>2 && Math.random()<0.38?(Math.random()<0.5?2:3):1;
+    familyCount=3+Math.floor(Math.random()*3);
+    scene.dataset.habitat=habitat.id;
+    flora.className="scene-flora flora-"+habitat.id;
+    biomeName.textContent=label(habitat);
+    prompt.textContent=t("¡Un animalito se quedó atrás! Ayúdalo a volver con su familia.","One little animal was left behind! Help it return to its family.");
+    waiting.innerHTML='<div class="herd-label">'+t("Su familia lo espera","Its family is waiting")+'</div><div class="herd-family-animals">'+animalButtons(familyCount,"family")+'</div><button class="herd-home" data-side="family">'+t("Toca aquí para reunirlos","Tap here to reunite them")+'</button>';
+    lost.innerHTML='<div class="herd-label">'+t("Se quedó atrás","Left behind")+'</div><div class="herd-lost-animals">'+animalButtons(straysCount,"lost")+'</div>';
+    updateProgress();
   }
-  function chooseStray(){
-    if(selected)return;
+  function selectStray(){
+    if(selected || !again.hidden)return;
     selected=true;
-    strays.classList.add("is-selected");
-    Array.from(strays.children).forEach(b=>b.classList.add("chosen"));
-    prompt.textContent=t("¡Muy bien! Ahora toca a su familia.","Great! Now tap their family.");
-    audio.playTone(523.25,0,0.16,0.1);
+    lost.classList.add("herd-selected");
+    prompt.textContent=t("¡Lo encontraste! Ahora toca donde está su familia.","You found them! Now tap where their family is waiting.");
+    audio.playTone(523.25,0,.16,.1);
   }
-  function chooseFamily(button){
-    if(!selected || again.hidden===false)return;
-    if(button.dataset.family!==target.id){
-      button.classList.remove("wrong"); void button.offsetWidth; button.classList.add("wrong");
-      prompt.textContent=t("¡Busquemos a su propia familia!","Let's find their own family!");
-      audio.playTone(220,0,0.16,0.08);
-      later(()=>button.classList.remove("wrong"),500);
-      return;
-    }
-    button.classList.add("reunited");
-    strays.classList.add("returning");
-    families.querySelectorAll(".family-card").forEach(b=>{if(b!==button)b.disabled=true;});
-    prompt.textContent=t("¡Lo logramos! ¡Ya están con su familia!","We did it! They're back with their family!");
-    audio.playTone(523.25,0,0.22,0.13); audio.playTone(659.25,0.12,0.24,0.13); audio.playTone(783.99,0.24,0.3,0.13);
-    rescued++; round++; progressText();
-    if(rescued%3===0) confetti();
-    later(()=>{again.hidden=false;again.textContent=t("Otra familia","Next family");},700);
+  function reunite(){
+    if(!selected || !again.hidden)return;
+    waiting.classList.add("herd-reunited");
+    lost.classList.add("herd-returning");
+    prompt.textContent=t("¡Muy bien! ¡Ya está con su familia!","Wonderful! Back together with the family!");
+    audio.playTone(523.25,0,.22,.13); audio.playTone(659.25,.12,.24,.13); audio.playTone(783.99,.24,.3,.13);
+    rescued++; updateProgress(); if(rescued%3===0)confetti();
+    later(()=>{again.hidden=false;again.textContent=t("Siguiente lugar","Next biome");},850);
   }
   function onClick(e){
-    const stray=e.target.closest("[data-stray]");
-    const family=e.target.closest("[data-family]");
-    if(stray){chooseStray();return;}
-    if(family)chooseFamily(family);
+    const stray=e.target.closest('[data-side="lost"]');
+    const family=e.target.closest('[data-side="family"]');
+    if(stray){selectStray();return;}
+    if(family)reunite();
   }
-  strays.addEventListener("click",onClick);
-  families.addEventListener("click",onClick);
+  scene.addEventListener("click",onClick);
   again.addEventListener("click",newRound);
   newRound();
-  return {cleanup(){disposed=true;timers.forEach(clearTimeout);timers.clear();strays.removeEventListener("click",onClick);families.removeEventListener("click",onClick);again.removeEventListener("click",newRound);}};
+  return {cleanup(){disposed=true;timers.forEach(clearTimeout);timers.clear();scene.removeEventListener("click",onClick);again.removeEventListener("click",newRound);}};
 }
