@@ -1,12 +1,20 @@
-/* Shape House — match big, friendly shapes by tapping. */
+/* Shape House — explore a shuffled collection of familiar shapes. */
 import * as audio from "../audio.js";
-import { t, confetti } from "../content.js";
+import { t, confetti, shuffle } from "../content.js";
 
 const SHAPES = [
   { id: "circle", es: "Círculo", en: "Circle", freq: 523.25 },
   { id: "star", es: "Estrella", en: "Star", freq: 659.25 },
   { id: "square", es: "Cuadrado", en: "Square", freq: 587.33 },
-  { id: "triangle", es: "Triángulo", en: "Triangle", freq: 698.46 }
+  { id: "triangle", es: "Triángulo", en: "Triangle", freq: 698.46 },
+  { id: "rectangle", es: "Rectángulo", en: "Rectangle", freq: 783.99 },
+  { id: "oval", es: "Óvalo", en: "Oval", freq: 880.00 },
+  { id: "diamond", es: "Rombo", en: "Diamond", freq: 987.77 },
+  { id: "heart", es: "Corazón", en: "Heart", freq: 1046.50 },
+  { id: "pentagon", es: "Pentágono", en: "Pentagon", freq: 1174.66 },
+  { id: "hexagon", es: "Hexágono", en: "Hexagon", freq: 1318.51 },
+  { id: "crescent", es: "Luna creciente", en: "Crescent", freq: 1396.91 },
+  { id: "octagon", es: "Octágono", en: "Octagon", freq: 1567.98 }
 ];
 
 export function formas(app) {
@@ -14,10 +22,16 @@ export function formas(app) {
   let round = 0;
   let matched = new Set();
   let selected = null;
+  let deck = [];
   const timers = [];
   function later(fn, ms) {
     const id = setTimeout(function () { if (!disposed) fn(); }, ms);
     timers.push(id);
+  }
+
+  function nextPair() {
+    if (deck.length < 2) deck = shuffle(SHAPES);
+    return deck.splice(0, 2);
   }
 
   const el = document.createElement("section");
@@ -42,15 +56,6 @@ export function formas(app) {
   const progress = el.querySelector("#shapeProgress");
   const again = el.querySelector("#shapeAgain");
 
-  function currentPair() {
-    if (round < 3) return SHAPES.slice(0, 2);
-    const pool = SHAPES.slice(0, Math.min(4, 2 + Math.floor((round - 1) / 2)));
-    const first = pool[(round - 3) % pool.length];
-    let second = pool[(round + 1) % pool.length];
-    if (first.id === second.id) second = pool[(round + 2) % pool.length];
-    return [first, second];
-  }
-
   function shapeMarkup(shape, target) {
     return '<span class="shape-art shape-' + shape.id + (target ? ' is-target' : '') + '" aria-hidden="true"></span>';
   }
@@ -58,14 +63,16 @@ export function formas(app) {
   function renderRound() {
     matched = new Set();
     selected = null;
-    const pair = currentPair();
+    const pair = nextPair();
+    const houseOrder = shuffle(pair);
+    const trayOrder = shuffle(pair);
     prompt.textContent = t("¡Vamos a jugar con las formas!", "Let's play with shapes!");
-    progress.textContent = t("Formas: ", "Shapes: ") + (round + 1);
-    windows.innerHTML = pair.map(function (shape) {
+    progress.textContent = t("Ronda: ", "Round: ") + (round + 1) + " · " + t("12 formas", "12 shapes");
+    windows.innerHTML = houseOrder.map(function (shape) {
       return '<button class="shape-slot" data-shape="' + shape.id + '" aria-label="' + t(shape.es, shape.en) + '">' +
         shapeMarkup(shape, true) + '<span class="shape-slot-label">' + t(shape.es, shape.en) + '</span></button>';
     }).join("");
-    tray.innerHTML = pair.map(function (shape) {
+    tray.innerHTML = trayOrder.map(function (shape) {
       return '<button class="shape-piece" data-shape="' + shape.id + '">' +
         shapeMarkup(shape, false) + '<span>' + t(shape.es, shape.en) + '</span></button>';
     }).join("");
@@ -77,14 +84,21 @@ export function formas(app) {
     matched.add(id);
     const slot = windows.querySelector('[data-shape="' + id + '"]');
     const piece = tray.querySelector('[data-shape="' + id + '"]');
-    if (slot) slot.classList.add("filled");
+    if (slot) {
+      slot.classList.add("filled");
+      slot.classList.remove("hint");
+    }
     if (piece) {
       piece.classList.add("placed");
       piece.disabled = true;
+      piece.classList.remove("selected");
     }
     const shape = SHAPES.find(function (item) { return item.id === id; });
     if (shape) audio.playTone(shape.freq, 0, 0.28, 0.17);
     selected = null;
+    tray.querySelectorAll(".shape-piece").forEach(function (node) {
+      node.classList.remove("selected");
+    });
     if (matched.size === 2) {
       prompt.textContent = t("¡Todas las formas encontraron su lugar!", "Every shape found its place!");
       [523.25, 659.25, 783.99].forEach(function (freq, i) {
@@ -106,22 +120,19 @@ export function formas(app) {
       tray.querySelectorAll(".shape-piece").forEach(function (node) {
         node.classList.toggle("selected", node.dataset.shape === selected);
       });
+      windows.querySelectorAll(".shape-slot").forEach(function (node) {
+        node.classList.toggle("hint", node.dataset.shape === selected);
+      });
       const shape = SHAPES.find(function (item) { return item.id === selected; });
       if (shape) prompt.textContent = t("Busca el " + shape.es.toLowerCase(), "Find the " + shape.en.toLowerCase());
-      const matching = windows.querySelector('[data-shape="' + selected + '"]');
-      if (matching) matching.classList.add("hint");
       return;
     }
     if (slot && !matched.has(slot.dataset.shape)) {
       const id = slot.dataset.shape;
-      /* Tapping the matching opening also works, so the game never gets stuck
-         if a toddler skips the tray and explores the house directly. */
+      /* Tapping the opening itself is also accepted for little hands. */
       if (!selected || selected === id) celebrate(id);
       else {
         selected = id;
-        tray.querySelectorAll(".shape-piece").forEach(function (node) {
-          node.classList.toggle("selected", node.dataset.shape === id);
-        });
         celebrate(id);
       }
     }
