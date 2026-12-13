@@ -2542,3 +2542,16 @@ button:focus-visible, a:focus-visible {
 .wanted-gameover-panel span{font:700 .7rem system-ui;letter-spacing:.16em}
 .wanted-gameover-panel b{font:900 2rem ui-monospace,monospace}
 .wanted-gameover-panel button{margin-top:8px;padding:11px 20px;border:2px solid #f5edcf;background:#d7b85e;color:#1d2c1e;font:900 .85rem system-ui;letter-spacing:.08em;cursor:pointer}
+
+
+/* Wanted! target reveal — arcade intro before the timed search. */
+.wanted-reveal{position:absolute;z-index:80;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#65794b 0%,#1c2c20 78%);opacity:1;transition:opacity .22s ease,transform .22s ease}
+.wanted-reveal.is-leaving{opacity:0;transform:scale(1.06);pointer-events:none}
+.wanted-reveal-card{width:min(310px,84vw);display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 20px 18px;background:#eee2bf;border:5px solid #4a3928;box-shadow:8px 9px 0 #10190f, inset 0 0 0 2px #b99d6d;color:#30291f;text-align:center;transform:rotate(-1deg);animation:wanted-reveal-pop .38s cubic-bezier(.2,.9,.25,1.2) both}
+.wanted-reveal-kicker{font:900 1rem Impact,system-ui;letter-spacing:.22em;color:#a33b2e}
+.wanted-reveal-portrait{width:clamp(105px,23vh,170px);height:clamp(105px,23vh,170px);display:grid;place-items:center;background:#d7c89e;border:4px solid #57442e;box-shadow:inset 0 0 0 3px #f7edcf}
+.wanted-reveal-portrait img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(2px 3px 0 #594b3544)}
+.wanted-reveal-card>strong{font:900 clamp(1.25rem,4vh,1.8rem) Impact,system-ui;text-transform:uppercase;letter-spacing:.06em}
+.wanted-reveal-card>small{font:800 .72rem system-ui;letter-spacing:.13em;color:#66563c}
+.wanted-reveal-card>b{margin-top:4px;padding:6px 14px;background:#293c2c;color:#f5edcf;font:900 .78rem system-ui;letter-spacing:.18em}
+@keyframes wanted-reveal-pop{from{opacity:0;transform:translateY(20px) scale(.75) rotate(5deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(-1deg)}}
