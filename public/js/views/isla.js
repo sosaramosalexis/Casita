@@ -297,6 +297,7 @@ export function isla(app, content, options) {
     caption.textContent = store.lang() === "en" ? a.en + "! " + a.factEn : a.es + "! " + a.factEs;
     if (!audio.playAnimalSound(a.id)) audio.playMissingSound();
     if (caughtCount === selected.animals.length) {
+      window.dispatchEvent(new CustomEvent("casita:activity-complete"));
       confetti();
       later(function () {
         caption.textContent = t("¡Los encontraste todos!", "You found them all!");
