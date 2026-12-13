@@ -1,93 +1,27 @@
-/* The playroom: simple category doors, then a small choice of activities. */
-
+/* Casita home: explore a little world; categories remain an optional shortcut. */
 import { t } from "../content.js";
-
-const CATEGORIES = [
-  {
-    id: "learning", art: "🔤", tilt: "-1.2deg", color: "learning",
-    name: ["Aprender", "Learning"],
-    note: ["números, formas y colores", "numbers, shapes and colors"],
-    activities: [
-      ["🔢", ["Contar", "Count"], ["del 1 al 10", "from 1 to 10"], "#/contar"],
-      ["⭐", ["La casita de las formas", "Shape House"], ["círculos, estrellas y más", "circles, stars and more"], "#/formas"],
-      ["🧺", ["La canasta de colores", "Color Basket"], ["ordena por color", "sort by color"], "#/colores"]
-    ]
-  },
-  {
-    id: "games", art: "🐾", tilt: "1deg", color: "games",
-    name: ["Jugar", "Games"],
-    note: ["explora y juega con animales", "explore and play with animals"],
-    activities: [
-      ["🐾", ["Conocer animales", "Meet the animals"], ["míralos y escucha sus sonidos", "look at them and hear their sounds"], "#/animales"],
-      ["🏝️", ["¡Te encontré!", "Hide and Seek"], ["busca animalitos", "find the animals"], "#/isla"],
-      ["🐑", ["¡Reúne al rebaño!", "Gather the Herd"], ["devuelve cada animal a su familia", "bring animals back to family"], "#/rebanio"]
-    ]
-  },
-  {
-    id: "creativity", art: "🎨", tilt: "-.7deg", color: "creativity",
-    name: ["Crear", "Creativity"],
-    note: ["dibuja y colorea", "draw and color"],
-    activities: [
-      ["🖍️", ["Pintar", "Paint"], ["colores para crear", "colors to create"], "#/pintar"]
-    ]
-  },
-  {
-    id: "music", art: "🎹", tilt: "1.3deg", color: "music",
-    name: ["Música", "Music"],
-    note: ["ritmo y sonidos", "rhythm and sounds"],
-    activities: [
-      ["🎹", ["El piano", "The Piano"], ["los animales cantan", "the animals sing"], "#/piano"]
-    ]
-  }
+const WORLDS=[
+{id:"farm",art:"🐮",cls:"farm",name:["La granja","The Farm"],note:["animales y familias","animals and families"],activities:[["🐾",["Conocer animales","Meet the animals"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=granja"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=granja"],["🐑",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=granja"]]},
+{id:"forest",art:"🦊",cls:"forest",name:["El bosque","The Forest"],note:["sorpresas entre los árboles","surprises among the trees"],activities:[["🐾",["Conocer animales","Meet the animals"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=bosque"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=bosque"],["🐺",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=bosque"]]},
+{id:"ocean",art:"🐬",cls:"ocean",name:["El océano","The Ocean"],note:["aventuras bajo las olas","adventures under the waves"],activities:[["🐾",["Conocer animales","Meet the animals"],["mira y escucha","look and listen"],"#/animales?habitat=oceano"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=oceano"],["🐳",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=oceano"]]},
+{id:"garden",art:"🌻",cls:"garden",name:["El jardín","The Garden"],note:["colores, formas y creatividad","colors, shapes and creativity"],activities:[["🧺",["La canasta de colores","Color Basket"],["ordena por color","sort by color"],"#/colores?world=garden"],["⭐",["La casita de las formas","Shape House"],["encuentra cada espacio","find each shape's place"],"#/formas?world=garden"],["🎨",["¡A pintar!","Let's Paint!"],["dibuja y colorea","draw and color"],"#/pintar?world=garden"],["🐦",["Conocer animales","Meet the animals"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=jardin"]]},
+{id:"meadow",art:"🎵",cls:"meadow",name:["La pradera musical","Musical Meadow"],note:["sonidos, ritmo y números","sounds, rhythm and numbers"],activities:[["🎹",["El piano","The Piano"],["los animales cantan","the animals sing"],"#/piano?world=music"],["🔢",["Contar","Count"],["del 1 al 10","from 1 to 10"],"#/contar?world=music"],["🐸",["Conocer animales","Meet the animals"],["escucha sus sonidos","listen to their sounds"],"#/animales?habitat=pradera"]]}
 ];
-
-export function home(app) {
-  const el = document.createElement("section");
-  el.className = "view home";
-  let selected = null;
-
-  function render() {
-    const category = CATEGORIES.find(function (item) { return item.id === selected; });
-    const adventure =
-      '<div class="home-featured-adventure"><button class="adventure-launch" data-go="#/aventuras">' +
-        '<span class="adventure-launch-art" aria-hidden="true">🌈 🏡 🌳</span>' +
-        '<span><strong>' + t("Aventuras de Casita", "Casita Adventures") + '</strong>' +
-        '<small>' + t("¡explora todos nuestros mundos!", "explore all our worlds!") + '</small></span>' +
-        '<span aria-hidden="true">→</span></button></div>';
-
-    if (category) {
-      el.innerHTML = adventure +
-        '<div class="home-category-detail">' +
-          '<button class="home-category-back" data-home-back>← ' + t("Todas las categorías", "All categories") + '</button>' +
-          '<header class="home-category-heading"><span>' + category.art + '</span><div><h2>' + t(category.name[0], category.name[1]) + '</h2><p>' + t(category.note[0], category.note[1]) + '</p></div></header>' +
-          '<div class="home-activities">' + category.activities.map(function (activity) {
-            return '<button class="home-activity" data-go="' + activity[3] + '">' +
-              '<span class="home-activity-art" aria-hidden="true">' + activity[0] + '</span>' +
-              '<span class="home-activity-copy"><strong>' + t(activity[1][0], activity[1][1]) + '</strong><small>' + t(activity[2][0], activity[2][1]) + '</small></span>' +
-              '<span class="home-activity-arrow" aria-hidden="true">→</span></button>';
-          }).join("") + '</div></div>';
-    } else {
-      el.innerHTML = adventure +
-        '<div class="home-category-grid">' + CATEGORIES.map(function (item) {
-          return '<button class="home-category ' + item.color + '" data-category="' + item.id + '" style="--category-tilt:' + item.tilt + '">' +
-            '<span class="home-category-art" aria-hidden="true">' + item.art + '</span>' +
-            '<strong>' + t(item.name[0], item.name[1]) + '</strong>' +
-            '<small>' + t(item.note[0], item.note[1]) + '</small><span class="home-category-open">' + t("¡Vamos!", "Let's go!") + ' →</span></button>';
-        }).join("") + '</div>';
-    }
-  }
-
-  function onClick(e) {
-    const go = e.target.closest("[data-go]");
-    if (go) { location.hash = go.getAttribute("data-go"); return; }
-    const back = e.target.closest("[data-home-back]");
-    if (back) { selected = null; render(); return; }
-    const button = e.target.closest("[data-category]");
-    if (button) { selected = button.getAttribute("data-category"); render(); }
-  }
-
-  render();
-  el.addEventListener("click", onClick);
-  app.appendChild(el);
-  return { cleanup: function () { el.removeEventListener("click", onClick); } };
+const CATEGORIES=[
+{id:"learning",art:"🔤",name:["Aprender","Learning"],note:["números, formas y colores","numbers, shapes and colors"],items:[["🔢",["Contar","Count"],["del 1 al 10","from 1 to 10"],"#/contar"],["⭐",["La casita de las formas","Shape House"],["círculos, estrellas y más","circles, stars and more"],"#/formas"],["🧺",["La canasta de colores","Color Basket"],["ordena por color","sort by color"],"#/colores"]]},
+{id:"games",art:"🐾",name:["Jugar","Games"],note:["explora y juega con animales","explore and play with animals"],items:[["🐾",["Conocer animales","Meet the animals"],["míralos y escucha sus sonidos","look and listen"],"#/animales"],["🏝️",["¡Te encontré!","Hide and Seek"],["busca animalitos","find the animals"],"#/isla"],["🐑",["¡Reúne al rebaño!","Gather the Herd"],["devuelve cada animal a su familia","bring animals back"],"#/rebanio"]]},
+{id:"creativity",art:"🎨",name:["Crear","Creativity"],note:["dibuja y colorea","draw and color"],items:[["🖍️",["Pintar","Paint"],["colores para crear","colors to create"],"#/pintar"]]},
+{id:"music",art:"🎹",name:["Música","Music"],note:["ritmo y sonidos","rhythm and sounds"],items:[["🎹",["El piano","The Piano"],["los animales cantan","the animals sing"],"#/piano"]]}
+];
+export function home(app){
+const el=document.createElement("section");el.className="view home";let worldId=null,catId=null,categories=false;
+function activities(items){return '<div class="home-activities">'+items.map(a=>'<button class="home-activity" data-go="'+a[3]+'"><span class="home-activity-art">'+a[0]+'</span><span class="home-activity-copy"><strong>'+t(a[1][0],a[1][1])+'</strong><small>'+t(a[2][0],a[2][1])+'</small></span><span class="home-activity-arrow">→</span></button>').join("")+'</div>'}
+function render(){
+if(worldId){const w=WORLDS.find(x=>x.id===worldId);el.innerHTML='<div class="home-world-detail"><button class="home-category-back" data-back-world>← '+t("Volver al mundo","Back to the world")+'</button><header class="home-world-heading"><span>'+w.art+'</span><div><h2>'+t(w.name[0],w.name[1])+'</h2><p>'+t(w.note[0],w.note[1])+'</p></div></header>'+activities(w.activities)+'</div>';return}
+if(catId){const c=CATEGORIES.find(x=>x.id===catId);el.innerHTML='<div class="home-category-detail"><button class="home-category-back" data-back-cat>← '+t("Volver","Back")+'</button><header class="home-category-heading"><span>'+c.art+'</span><div><h2>'+t(c.name[0],c.name[1])+'</h2><p>'+t(c.note[0],c.note[1])+'</p></div></header>'+activities(c.items)+'</div>';return}
+if(categories){el.innerHTML='<div class="home-secondary-nav"><button class="home-category-back" data-back-cats>← '+t("Volver al mundo","Back to the world")+'</button><h2>'+t("Explorar por categorías","Explore by category")+'</h2><div class="home-category-grid">'+CATEGORIES.map(c=>'<button class="home-category '+c.id+'" data-cat="'+c.id+'"><span class="home-category-art">'+c.art+'</span><strong>'+t(c.name[0],c.name[1])+'</strong><small>'+t(c.note[0],c.note[1])+'</small><span class="home-category-open">'+t("¡Vamos!","Let’s go!")+' →</span></button>').join("")+'</div></div>';return}
+el.innerHTML='<div class="home-world-intro"><h2>'+t("¡Vamos a explorar!","Let’s explore!")+'</h2><p>'+t("Toca un lugar para descubrir qué hay allí.","Tap a place to see what’s there.")+'</p></div><div class="home-world-map">'+WORLDS.map(w=>'<button class="home-world-door '+w.cls+'" data-world="'+w.id+'"><span class="home-world-art">'+w.art+'</span><strong>'+t(w.name[0],w.name[1])+'</strong><small>'+t(w.note[0],w.note[1])+'</small><span class="home-world-go">'+t("¡Vamos!","Let’s go!")+' →</span></button>').join("")+'</div><div class="home-world-bottom"><button class="home-categories-link" data-categories>'+t("Ver categorías","Browse by category")+' ↗</button></div>';
+}
+function click(e){let b=e.target.closest("[data-go]");if(b){location.hash=b.dataset.go;return}b=e.target.closest("[data-world]");if(b){worldId=b.dataset.world;render();return}if(e.target.closest("[data-back-world]")){worldId=null;render();return}b=e.target.closest("[data-cat]");if(b){catId=b.dataset.cat;render();return}if(e.target.closest("[data-back-cat]")){catId=null;render();return}if(e.target.closest("[data-categories]")){categories=true;render();return}if(e.target.closest("[data-back-cats]")){categories=false;render()}}
+render();el.addEventListener("click",click);app.appendChild(el);return{cleanup:()=>el.removeEventListener("click",click)};
 }
