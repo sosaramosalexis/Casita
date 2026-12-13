@@ -2452,3 +2452,21 @@ button:focus-visible, a:focus-visible {
   .count-finish-choices { gap: 8px; }
   .count-choice { min-height: 104px; border-width: 3px; border-radius: 17px; }
 }
+
+
+/* One shared completion menu for every finished mini-game. */
+.casita-completion-menu{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:16px;background:rgba(36,47,65,.36);backdrop-filter:blur(3px)}
+.casita-completion-card{width:min(560px,94vw);padding:clamp(18px,4vmin,32px);border:5px solid var(--ink);border-radius:30px 24px 32px 22px;background:#fff4d6;color:var(--ink);box-shadow:0 9px 0 var(--shadow),0 18px 48px #14192333;text-align:center;animation:completion-pop .28s ease-out both}
+.casita-completion-card h2{margin:0;font:clamp(2rem,5vmin,3rem) var(--title)}
+.casita-completion-card>p{margin:5px 0 18px;font-size:clamp(.95rem,2vmin,1.2rem)}
+.casita-completion-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vmin,18px)}
+.casita-completion-option{min-height:clamp(125px,20vmin,175px);padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:4px solid var(--ink);border-radius:22px 17px 24px 18px;color:var(--ink);background:#f5d84b;box-shadow:0 6px 0 var(--shadow);cursor:pointer;font-family:var(--title)}
+.casita-completion-option.completion-next{background:#d9edbf}
+.casita-completion-option>span{font-size:clamp(2.2rem,5vmin,3.4rem);line-height:1}
+.casita-completion-option strong{font-size:clamp(1.05rem,2.6vmin,1.55rem)}
+.casita-completion-option small{font:clamp(.72rem,1.6vmin,.95rem) var(--body)}
+.casita-completion-option:active,.casita-completion-home:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+.casita-completion-home{margin-top:17px;padding:9px 18px;border:2px solid var(--ink);border-radius:16px;background:#fffdf5;color:var(--ink);font:1rem var(--title);cursor:pointer}
+.casita-completion-open .count-finish-choices,.casita-completion-open .discovery-dock{display:none!important}
+@keyframes completion-pop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:420px){.casita-completion-menu{padding:12px}.casita-completion-card{padding:18px 13px;border-width:4px}.casita-completion-option{min-height:125px;border-width:3px}}
