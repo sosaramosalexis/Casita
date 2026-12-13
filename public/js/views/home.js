@@ -9,7 +9,7 @@ const WORLDS=[
 ];
 const CATEGORIES=[
 {id:"learning",art:"🔤",name:["Aprender","Learning"],note:["números, formas y colores","numbers, shapes and colors"],items:[["🔢",["Contar","Count"],["del 1 al 10","from 1 to 10"],"#/contar"],["⭐",["Formas","Shapes"],["círculos, estrellas y más","circles, stars and more"],"#/formas"],["🧺",["La canasta de colores","Color Basket"],["ordena por color","sort by color"],"#/colores"]]},
-{id:"games",art:"🐾",name:["Jugar","Games"],note:["explora y juega con animales","explore and play with animals"],items:[["🐾",["Mundo Animal","Animal World"],["míralos y escucha sus sonidos","look and listen"],"#/animales"],["🏝️",["¡Te encontré!","Hide and Seek"],["busca animalitos","find the animals"],"#/isla"],["🐑",["¡Reúne al rebaño!","Gather the Herd"],["devuelve cada animal a su familia","bring animals back"],"#/rebanio"]]},
+{id:"games",art:"🐾",name:["Jugar","Games"],note:["explora y juega con animales","explore and play with animals"],items:[["🐾",["Mundo Animal","Animal World"],["míralos y escucha sus sonidos","look and listen"],"#/animales"],["🏝️",["¡Te encontré!","Hide and Seek"],["busca animalitos","find the animals"],"#/isla"],["🐑",["¡Reúne al rebaño!","Gather the Herd"],["devuelve cada animal a su familia","bring animals back"],"#/rebanio"],["🔎",["¡Se busca!","Wanted!"],["encuentra al animal","find the animal"],"#/wanted"]]},
 {id:"creativity",art:"🎨",name:["Crear","Creativity"],note:["dibuja y colorea","draw and color"],items:[["🖍️",["Pintar","Paint"],["colores para crear","colors to create"],"#/pintar"]]},
 {id:"music",art:"🎹",name:["Música","Music"],note:["ritmo y sonidos","rhythm and sounds"],items:[["🎹",["El piano","The Piano"],["los animales cantan","the animals sing"],"#/piano"]]}
 ];
