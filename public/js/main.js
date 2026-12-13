@@ -36,10 +36,10 @@ const routes = {
   "#/contar": { view: function (node, data, params) { return counting(node, data, { world: params.get("world") }); }, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
   "#/isla": { view: function (node, data, params) { return isla(node, data, { habitat: params.get("habitat") }); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
   "#/rebanio": { view: function (node, data, params) { return rebanio(node, data, { habitat: params.get("habitat") }); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
-  "#/formas": { view: formas, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
-  "#/colores": { view: colores, title: ["La canasta de colores", "Color Basket"], sub: ["¡cada cosa en su color!", "everything in its color!"] },
+  "#/formas": { view: function (node, data, params) { return formas(node, data, { world: params.get("world") }); }, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
+  "#/colores": { view: function (node, data, params) { return colores(node, data, { world: params.get("world") }); }, title: ["La canasta de colores", "Color Basket"], sub: ["¡cada cosa en su color!", "everything in its color!"] },
   "#/aventuras": { view: aventuras, title: ["Aventuras de Casita", "Casita Adventures"], sub: ["¡elige tu próximo destino!", "choose your next destination!"] },
-  "#/pintar": { view: painting, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
+  "#/pintar": { view: function (node, data, params) { return painting(node, data, { world: params.get("world") }); }, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
   "#/album": { view: album, title: ["Mi álbum", "My album"], sub: ["los animales que conoces", "the animals you know"] },
   "#/padre": { view: padre, title: ["Para papá", "For dad"], sub: ["ajustes y contenido", "settings and content"] },
 };
