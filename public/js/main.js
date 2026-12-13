@@ -14,6 +14,7 @@ import { painting } from "./views/painting.js";
 import { rebanio } from "./views/rebanio.js";
 import { formas } from "./views/formas.js";
 import { colores } from "./views/colores.js";
+import { aventuras } from "./views/aventuras.js";
 
 const app = document.getElementById("app");
 const shell = document.getElementById("shell");
@@ -37,6 +38,7 @@ const routes = {
   "#/rebanio": { view: function (node) { return rebanio(node, content); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
   "#/formas": { view: formas, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
   "#/colores": { view: colores, title: ["La canasta de colores", "Color Basket"], sub: ["¡cada cosa en su color!", "everything in its color!"] },
+  "#/aventuras": { view: aventuras, title: ["Aventuras de Casita", "Casita Adventures"], sub: ["¡elige tu próximo destino!", "choose your next destination!"] },
   "#/pintar": { view: painting, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
   "#/album": { view: album, title: ["Mi álbum", "My album"], sub: ["los animales que conoces", "the animals you know"] },
   "#/padre": { view: padre, title: ["Para papá", "For dad"], sub: ["ajustes y contenido", "settings and content"] },
