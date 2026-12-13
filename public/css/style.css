@@ -709,34 +709,194 @@ body.tv .slot:not(.got) img { filter: none; }
 
 
 /* ---------- biome-based family reunion ---------- */
-.herd-view { align-items:stretch; justify-content:space-between; gap:clamp(5px,1vmin,12px); }
-.herd-heading { text-align:center; }
-.herd-biome { display:inline-block; border-radius:999px; padding:.18em .9em; background:#fff0bf; font-weight:800; font-size:clamp(.85rem,1.7vmin,1.25rem); }
-.herd-instructions { font-family:var(--title); font-size:clamp(1.1rem,2.8vmin,2.35rem); text-align:center; margin-top:.2em; }
-.herd-scene { width:100%; min-height:0; flex:1; display:block; }
-.herd-waiting,.herd-lost { position:absolute; z-index:5; top:35%; transform:translate(-50%,-50%); width:40%; min-height:42%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35em; border:3px solid #ffffffaa; border-radius:24px; background:#ffffffa8; padding:.45em; }
-.herd-waiting { left:72%; }
+.herd-view {
+  align-items:stretch;
+  justify-content:space-between;
+  gap:clamp(5px,1vmin,12px);
+  min-width:0;
+}
+.herd-heading { flex:0 0 auto; text-align:center; }
+.herd-biome {
+  display:inline-block;
+  border-radius:999px;
+  padding:.18em .9em;
+  background:#fff0bf;
+  font-weight:800;
+  font-size:clamp(.85rem,1.7vmin,1.25rem);
+}
+.herd-instructions {
+  font-family:var(--title);
+  font-size:clamp(1.1rem,2.8vmin,2.35rem);
+  text-align:center;
+  margin-top:.2em;
+}
+.herd-scene {
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  min-width:0;
+  min-height:230px;
+  flex:1 1 0;
+  display:block;
+}
+.herd-waiting,.herd-lost {
+  position:absolute;
+  z-index:5;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:42%;
+  max-width:460px;
+  max-height:86%;
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(3px,.7vmin,9px);
+  border:3px solid #ffffffd9;
+  border-radius:clamp(14px,2.2vmin,24px);
+  background:#ffffffc9;
+  padding:clamp(5px,1vmin,13px);
+  overflow:hidden;
+}
+.herd-waiting { left:75%; }
 .herd-lost { left:25%; }
-.herd-label { font-weight:900; text-align:center; font-size:clamp(.8rem,1.8vmin,1.3rem); color:#354b35; }
-.herd-family-animals,.herd-lost-animals { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(0px,.5vmin,6px); width:100%; }
-.herd-animal { border:0; background:transparent; padding:0; cursor:pointer; }
-.herd-animal img { display:block; width:clamp(48px,8vmin,100px); height:clamp(48px,8vmin,100px); object-fit:contain; }
-.herd-stray img { width:clamp(65px,11vmin,125px); height:clamp(65px,11vmin,125px); }
-.herd-home { border:2px solid #477b49; border-radius:999px; background:#e2f3d7; padding:.35em .75em; font-size:clamp(.7rem,1.4vmin,1rem); font-weight:800; cursor:pointer; }
-.herd-path { position:absolute; z-index:3; left:38%; top:52%; width:25%; text-align:center; color:#fff9d5; font-size:clamp(1rem,3vmin,2.4rem); text-shadow:0 2px 4px #526b45; pointer-events:none; }
+.herd-label {
+  flex:0 0 auto;
+  font-weight:900;
+  text-align:center;
+  font-size:clamp(.75rem,1.7vmin,1.25rem);
+  line-height:1.1;
+  color:#354b35;
+}
+.herd-family-animals {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  justify-items:center;
+  gap:clamp(0px,.5vmin,6px);
+  width:100%;
+  min-width:0;
+  min-height:0;
+}
+.herd-lost-animals {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:center;
+  justify-items:center;
+  gap:clamp(0px,.5vmin,6px);
+  width:100%;
+  min-width:0;
+}
+.herd-animal {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  border:0;
+  border-radius:14px;
+  background:transparent;
+  padding:0;
+  cursor:pointer;
+}
+.herd-animal img {
+  display:block;
+  width:clamp(36px,7.2vmin,86px);
+  height:clamp(36px,7.2vmin,86px);
+  max-width:100%;
+  object-fit:contain;
+}
+.herd-stray img {
+  width:clamp(48px,9vmin,104px);
+  height:clamp(48px,9vmin,104px);
+}
+.herd-home {
+  flex:0 0 auto;
+  max-width:100%;
+  border:2px solid #477b49;
+  border-radius:999px;
+  background:#e2f3d7;
+  padding:.35em .7em;
+  font-size:clamp(.68rem,1.35vmin,.98rem);
+  line-height:1.1;
+  font-weight:800;
+  white-space:normal;
+  cursor:pointer;
+}
+.herd-path {
+  position:absolute;
+  z-index:3;
+  left:38%;
+  top:52%;
+  width:25%;
+  text-align:center;
+  color:#fff9d5;
+  font-size:clamp(1rem,3vmin,2.4rem);
+  text-shadow:0 2px 4px #526b45;
+  pointer-events:none;
+}
 .herd-selected .herd-stray { animation:pulse .7s ease-in-out infinite; }
 .herd-selected .herd-stray img { filter:drop-shadow(0 0 8px #ffd85a); }
-.herd-reunited { background:#dff2cfcc; border-color:#fff; animation:pop .4s ease; }
+.herd-reunited {
+  background:#dff2cfed;
+  border-color:#fff;
+  box-shadow:0 0 0 5px #dff2cf66;
+}
 .herd-returning .herd-stray { pointer-events:none; }
 .herd-member.herd-welcoming { animation:pop .55s ease; }
-.herd-footer { display:flex; align-items:center; justify-content:space-between; min-height:2.8rem; gap:1em; }
+.herd-flight-layer {
+  position:absolute;
+  inset:0;
+  z-index:12;
+  overflow:hidden;
+  pointer-events:none;
+}
+.herd-flight-animal {
+  position:absolute;
+  z-index:1;
+  display:block;
+  object-fit:contain;
+  pointer-events:none;
+  opacity:1;
+  filter:drop-shadow(0 5px 3px #354b3544);
+  transition:
+    left .95s cubic-bezier(.2,.72,.25,1),
+    top .95s cubic-bezier(.2,.72,.25,1),
+    transform .95s cubic-bezier(.2,.72,.25,1),
+    opacity .95s ease;
+  will-change:left,top,transform,opacity;
+}
+.herd-flight-animal.herd-flight-started {
+  transform:scale(.62) rotate(9deg);
+  opacity:.22;
+}
+.herd-footer {
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:2.8rem;
+  gap:1em;
+}
 .herd-footer #herdProgress { font-size:clamp(.85rem,1.7vmin,1.2rem); opacity:.7; }
 .herd-footer .big-btn { min-height:2.7rem; padding:.35em 1.2em; }
 @media (max-width:600px), (orientation:portrait) {
- .herd-waiting,.herd-lost { width:46%; top:40%; min-height:40%; padding:.2em; }
- .herd-waiting { left:74%; }
- .herd-lost { left:25%; }
- .herd-animal img { width:clamp(35px,8vmin,75px); height:clamp(35px,8vmin,75px); }
- .herd-stray img { width:clamp(55px,11vmin,100px); height:clamp(55px,11vmin,100px); }
- .herd-path { left:36%; width:28%; }
+  .herd-scene { min-height:210px; }
+  .herd-waiting,.herd-lost {
+    width:46%;
+    max-height:88%;
+    padding:4px;
+    gap:4px;
+  }
+  .herd-waiting { left:75%; }
+  .herd-lost { left:25%; }
+  .herd-family-animals { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .herd-animal img { width:clamp(32px,8vmin,68px); height:clamp(32px,8vmin,68px); }
+  .herd-stray img { width:clamp(42px,10vmin,78px); height:clamp(42px,10vmin,78px); }
+  .herd-path { left:36%; width:28%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .herd-flight-animal { transition-duration:.01ms; }
 }
