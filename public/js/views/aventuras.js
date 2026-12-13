@@ -49,7 +49,7 @@ export function aventuras(app) {
   const activitiesEl = el.querySelector("#adventureActivities");
 
   worldsEl.innerHTML = WORLDS.map(function (world, index) {
-    return '<button class="adventure-world world-' + world.art + '" data-world="' + world.id + '" style="--world-tilt:' + (index % 2 ? "1.2deg" : "-1deg") + '">' +
+    return '<button type="button" class="adventure-world world-' + world.art + '" data-world="' + world.id + '" style="--world-tilt:' + (index % 2 ? "1.2deg" : "-1deg") + '">' +
       '<span class="world-art" aria-hidden="true">' + ({farm:"🐓",forest:"🌳",ocean:"🐚",garden:"🌻",music:"🎵"}[world.id]) + '</span>' +
       '<span class="world-name">' + t(world.es, world.en) + '</span>' +
       '<span class="world-note">' + t(world.noteEs, world.noteEn) + '</span>' +
@@ -60,38 +60,43 @@ export function aventuras(app) {
     const world = WORLDS.find(function (item) { return item.id === id; });
     if (!world) return;
     worldsEl.hidden = true;
-    activitiesEl.hidden = false;
     activitiesEl.innerHTML =
-      '<button class="adventure-back" type="button" id="adventureBack">← ' + t("Todos los lugares", "All places") + '</button>' +
+      '<button type="button" class="adventure-back" data-adventure-back>← ' + t("Todos los lugares", "All places") + '</button>' +
       '<div class="adventure-selected world-' + world.art + '">' +
         '<div class="selected-world-art" aria-hidden="true">' + ({farm:"🐓",forest:"🌳",ocean:"🐚",garden:"🌻",music:"🎵"}[world.id]) + '</div>' +
         '<div><h2>' + t(world.es, world.en) + '</h2><p>' + t(world.noteEs, world.noteEn) + '</p></div>' +
       '</div>' +
       '<div class="adventure-doors">' + world.activities.map(function (activity) {
-        return '<button class="adventure-door" data-go="' + activity.route + '">' +
+        return '<button type="button" class="adventure-door" data-go="' + activity.route + '">' +
           '<span class="door-icon" aria-hidden="true">' + activity.icon + '</span>' +
           '<span class="door-copy"><strong>' + t(activity.es, activity.en) + '</strong><small>' + t(activity.descEs, activity.descEn) + '</small></span>' +
           '<span class="door-arrow" aria-hidden="true">→</span></button>';
       }).join("") + '</div>';
-    activitiesEl.querySelectorAll("[data-go]").forEach(function (button) {
-      button.addEventListener("click", function () { location.hash = button.dataset.go; });
-    });
-    el.querySelector("#adventureBack").addEventListener("click", function () {
-      activitiesEl.hidden = true;
-      activitiesEl.innerHTML = "";
-      worldsEl.hidden = false;
-    });
+    activitiesEl.hidden = false;
   }
 
-  const worldButtons = Array.from(worldsEl.querySelectorAll("[data-world]"));
-  const worldHandlers = new Map();
-  worldButtons.forEach(function (button) {
-    const handler = function () { showWorld(button.dataset.world); };
-    worldHandlers.set(button, handler);
-    button.addEventListener("click", handler);
-  });
+  function showMap() {
+    activitiesEl.hidden = true;
+    activitiesEl.innerHTML = "";
+    worldsEl.hidden = false;
+  }
 
-  return { cleanup:function () {
-    worldHandlers.forEach(function (handler, button) { button.removeEventListener("click", handler); });
-  }};
+  function handleClick(event) {
+    const worldButton = event.target.closest("[data-world]");
+    if (worldButton && el.contains(worldButton)) {
+      showWorld(worldButton.dataset.world);
+      return;
+    }
+    const activityButton = event.target.closest("[data-go]");
+    if (activityButton && activitiesEl.contains(activityButton)) {
+      const destination = activityButton.getAttribute("data-go");
+      if (destination) location.hash = destination;
+      return;
+    }
+    const backButton = event.target.closest("[data-adventure-back]");
+    if (backButton && activitiesEl.contains(backButton)) showMap();
+  }
+
+  el.addEventListener("click", handleClick);
+  return { cleanup: function () { el.removeEventListener("click", handleClick); } };
 }
