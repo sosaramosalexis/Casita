@@ -131,7 +131,7 @@ export function wanted(app, content) {
     panel.querySelector("button").addEventListener("click",()=>{
       panel.remove();ended=false;phase="reveal";score=0;seconds=10;level=1;last=0;
       $("#wScore").textContent="0000";$("#wTime").textContent="10";
-      newRound();timer=setInterval(()=>{if(disposed||ended)return;seconds=Math.max(0,seconds-1);$("#wTime").textContent=seconds;if(seconds<=0)finish();},1000);
+      newRound();timer=setInterval(()=>{if(disposed||ended||phase!=="hunt")return;seconds=Math.max(0,seconds-1);$("#wTime").textContent=seconds;if(seconds<=0)finish();},1000);
       raf=requestAnimationFrame(frame);
     });
   }
