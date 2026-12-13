@@ -99,7 +99,26 @@ export function playAnimalSound(id) {
   return true;
 }
 
-/** Soft neutral chime for an animal whose recording is not bundled yet.
+/** Load a local animal recording on demand, then play the real clip. */
+export async function playAnimalSoundAsync(id) {
+  if (!ctx) unlock();
+  if (!ctx || !master) return false;
+  const key = "/animal-sounds/" + id;
+  if (!buffers.has(key)) {
+    try {
+      const buffer = await fetchBuffer("audio/animal-sounds/" + id + ".mp3");
+      buffers.set(key, buffer);
+    } catch (e) {
+      return false;
+    }
+  }
+  playClip("", "animal-sounds", id, { gentle: true });
+  return true;
+}
+
+/** Soft neutral chime for other activities that explicitly need fallback feedback.
+ *  Mundo Animal does not substitute a chime for a missing animal recording. */
+
  *  It is deliberately musical, never a fake animal call. */
 export function playMissingSound() {
   playTone(659.25, 0, 0.16, 0.11);
