@@ -1,4 +1,4 @@
-/* The playroom: four big crayon doors. */
+/* The playroom: big crayon doors for every game. */
 
 import { t } from "../content.js";
 
@@ -21,6 +21,11 @@ export function home(app) {
         '<img src="img/animals/pajaro" decoding="async" alt="">' +
         '<span class="label">' + t("Isla Animal", "Animal Island") + "</span>" +
         '<span class="sub">' + t("busca animalitos", "find the animals") + "</span>" +
+      "</button>" +
+      '<button class="portal" data-go="#/rebanio" style="--tilt:1.4deg">' +
+        '<img src="img/animals/oveja" decoding="async" alt="">' +
+        '<span class="label">' + t("¡Reúne al rebaño!", "Gather the Herd") + "</span>" +
+        '<span class="sub">' + t("devuelve cada animal a su familia", "bring animals back to family") + "</span>" +
       "</button>" +
       '<button class="portal" data-go="#/pintar" style="--tilt:-1deg">' +
         '<img src="img/objects/paint" decoding="async" alt="">' +
