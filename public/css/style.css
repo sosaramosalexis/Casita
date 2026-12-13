@@ -1123,3 +1123,388 @@ body.tv .slot:not(.got) img { filter: none; }
 @media (prefers-reduced-motion:reduce) {
   .shape-slot.filled .shape-art { animation:none; }
 }
+
+
+/* ============================================================
+   CASITA ART DIRECTION — hand-drawn crayon playroom
+   Keep animal artwork untouched. All surrounding interface,
+   scenery framing, controls and learning objects share this look.
+   ============================================================ */
+
+:root {
+  --ink: #293c63;
+  --paper: #fff0cf;
+  --paper-light: #fff8e8;
+  --paper-dark: #ead5a8;
+  --red: #e85d5a;
+  --orange: #ef9b43;
+  --yellow: #f6dc42;
+  --green: #65b96c;
+  --blue: #6db8df;
+  --purple: #9474d1;
+  --pink: #e98eaf;
+  --shadow: rgba(45, 55, 91, .2);
+  --title: "Caveat Brush", "Comic Sans MS", cursive;
+  --body: "Patrick Hand", "Trebuchet MS", sans-serif;
+}
+
+html, body {
+  background-color: #f4e8c9;
+  background-image:
+    radial-gradient(ellipse at 14% 14%, #fff9e6 0 10%, transparent 34%),
+    radial-gradient(ellipse at 88% 8%, #d9eff0 0 8%, transparent 31%),
+    repeating-linear-gradient(7deg, #8f704008 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(97deg, #fff8e31c 0 3px, transparent 3px 11px),
+    linear-gradient(145deg, #f7edda, #e9d9b8);
+}
+#grain { opacity: .19; mix-blend-mode: multiply; background-size: 180px 180px; }
+
+#shell { isolation: isolate; }
+#shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .42;
+  background:
+    radial-gradient(ellipse at 8% 17%, transparent 0 34px, #5daed0 35px 38px, transparent 40px),
+    radial-gradient(ellipse at 92% 20%, transparent 0 28px, #e8a0b4 29px 32px, transparent 34px),
+    radial-gradient(ellipse at 82% 88%, transparent 0 40px, #e7c947 41px 44px, transparent 46px),
+    repeating-linear-gradient(172deg, transparent 0 58px, #6ab7d31a 59px 62px, transparent 63px 118px);
+}
+
+/* The opening screen becomes a crayon sky and paper floor. */
+.splash {
+  background:
+    radial-gradient(circle at 17% 16%, #fff9d8 0 4%, transparent 4.3%),
+    radial-gradient(circle at 82% 13%, #fff9d8 0 3%, transparent 3.3%),
+    repeating-linear-gradient(4deg, transparent 0 16px, #ffffff18 17px 19px),
+    linear-gradient(#8ed0e8 0%, #b9e2e8 67%, #f2d77c 67.5%, #e5bf63 100%);
+}
+.splash::before {
+  content: "☁";
+  position: absolute;
+  top: 3%;
+  left: 7%;
+  color: #fff8e6;
+  font: clamp(4rem, 12vmin, 10rem)/1 var(--title);
+  text-shadow: 3px 4px 0 #5d9fbd, -2px -1px 0 #5d9fbd;
+  transform: rotate(-8deg);
+  opacity: .92;
+}
+.splash::after {
+  content: "☀";
+  position: absolute;
+  top: 3%;
+  right: 9%;
+  color: #f8df39;
+  font: clamp(4rem, 10vmin, 8rem)/1 var(--title);
+  -webkit-text-stroke: 2px #d5b82d;
+  transform: rotate(12deg);
+}
+.logo {
+  color: #fff8e7;
+  -webkit-text-stroke: 2px #344b7b;
+  text-shadow: 4px 5px 0 #8e6cc4, 7px 8px 0 #344b7b66;
+  z-index: 1;
+}
+.tagline {
+  color: #29466d;
+  background: #fff5d9d9;
+  border: 2px dashed #587ca1;
+  border-radius: 48% 52% 46% 54%;
+  padding: .2em .8em;
+  letter-spacing: .02em;
+  opacity: 1;
+  z-index: 1;
+}
+.start-btn {
+  position: relative;
+  z-index: 1;
+  color: #fff9e8;
+  border: 4px solid #344b7b;
+  border-radius: 24px 18px 26px 20px;
+  background:
+    repeating-linear-gradient(8deg, transparent 0 9px, #fff4 10px 12px),
+    linear-gradient(145deg, #f8df43, #efad36);
+  box-shadow: 0 7px 0 #9d7139, 0 10px 0 #344b7b55;
+  text-shadow: 1px 2px 0 #9a7136;
+  transform: rotate(-2deg);
+}
+.start-btn:active { transform: rotate(-2deg) translateY(5px); }
+
+/* Hand-drawn signboard header and paper-cut controls. */
+#topbar {
+  position: relative;
+  margin: .35rem 1.2rem 0;
+  padding: .7rem 1.1rem .55rem;
+  border: 3px solid #344b7b;
+  border-radius: 18px 24px 17px 22px;
+  background:
+    repeating-linear-gradient(2deg, transparent 0 13px, #a7794820 14px 16px),
+    linear-gradient(110deg, #fff4d9, #f7e5bd);
+  box-shadow: 0 5px 0 #344b7b35, inset 0 2px 0 #fff;
+}
+#topbar::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px dashed #a77c5577;
+  border-radius: 13px 18px 12px 17px;
+  pointer-events: none;
+}
+#viewTitle {
+  color: #314b7b;
+  text-shadow: 1px 2px 0 #fff7df;
+  transform: rotate(-1deg);
+}
+#viewSub { color: #795d47; opacity: .82; }
+.round-btn, .lang-switch {
+  border: 3px solid #344b7b;
+  border-radius: 15px 19px 14px 18px;
+  background:
+    repeating-linear-gradient(8deg, transparent 0 10px, #92734a0c 11px 12px),
+    #fff5db;
+  box-shadow: 0 4px 0 #344b7b44;
+}
+.round-btn.back { border-radius: 50% 44% 51% 47%; background-color: #f5d65a; }
+.lang-switch { overflow: hidden; }
+.lang-switch button { color: #344b7b; }
+.lang-switch button.on { background: #f5d84b; box-shadow: inset 0 -3px 0 #d3a92c66; }
+.lang-switch button + button { border-left: 2px dashed #344b7b55; }
+.round-btn .star { color: #f4d13d; -webkit-text-stroke: 1.5px #344b7b; }
+.dad-link { color: #344b7b; }
+
+/* Menu portals: illustrated paper activity boards, each with a lively tilt. */
+#app { padding-top: .65rem; }
+.home { isolation: isolate; }
+.portal {
+  border: 4px solid #344b7b;
+  border-radius: 18px 26px 20px 24px;
+  background:
+    repeating-linear-gradient(5deg, transparent 0 15px, #a77b4b10 16px 18px),
+    repeating-linear-gradient(95deg, #ffffff14 0 3px, transparent 4px 13px),
+    #fff1cf;
+  box-shadow: 0 7px 0 #344b7b44, 0 12px 0 #a77b4b22;
+}
+.portal::after {
+  inset: 7px;
+  border: 2px dashed #a56e5477;
+  border-radius: 13px 20px 15px 18px;
+}
+.portal:nth-child(4n+1) { background-color: #fff0c7; }
+.portal:nth-child(4n+2) { background-color: #e5f2d6; }
+.portal:nth-child(4n+3) { background-color: #e1f1f6; }
+.portal:nth-child(4n+4) { background-color: #f8e0e5; }
+.portal .label { color: #344b7b; text-shadow: 1px 2px 0 #fff8e6; }
+.portal .sub { color: #735c4a; opacity: .9; }
+.portal .ribbon { border: 2px dashed #fff3; box-shadow: 0 3px 0 #344b7b33; }
+.portal:hover, .portal.is-hot { box-shadow: 0 10px 0 #344b7b44, 0 15px 0 #a77b4b22; }
+
+/* Shared paper surfaces and hand-painted button language. */
+.card, .family-card, .habitat-tab, .habitat-count, .mode-row button,
+.bank-btn, .paint-toolbar, .paint-tool, .paint-action, .paint-paper,
+.count-group, .slot, .key, .shape-piece, .shape-slot {
+  border-color: #344b7b;
+  border-radius: 17px 22px 16px 20px;
+  background-image:
+    repeating-linear-gradient(6deg, transparent 0 12px, #a77b4b0c 13px 15px),
+    repeating-linear-gradient(96deg, #ffffff13 0 2px, transparent 3px 12px);
+  box-shadow: 0 5px 0 #344b7b35, inset 0 2px 0 #fff9;
+}
+.card, .count-group, .paint-paper {
+  background-color: #fff2d6;
+  border-style: solid;
+}
+.card { border-width: 3px; }
+.big-btn, .shape-home, .herd-home {
+  border: 3px solid #344b7b;
+  border-radius: 17px 23px 16px 20px;
+  background:
+    repeating-linear-gradient(8deg, transparent 0 9px, #ffffff30 10px 12px),
+    linear-gradient(145deg, #8bcf78, #55a95e);
+  color: #fffbea;
+  text-shadow: 1px 2px 0 #386c49;
+  box-shadow: 0 5px 0 #344b7b44;
+}
+.big-btn:active { transform: translateY(4px) rotate(-1deg); box-shadow: 0 1px 0 #344b7b44; }
+.chip {
+  border: 2px solid #344b7b;
+  border-radius: 12px 16px 11px 15px;
+  background: #fff1ce;
+  box-shadow: 0 3px 0 #344b7b33;
+}
+.danger { background-color: #f8d3c8; }
+
+/* Piano: colored wax keys with a hand-drawn, uneven edge. */
+.mode-row button, .bank-btn {
+  border-width: 3px;
+  color: #344b7b;
+  background-color: #fff0cf;
+  box-shadow: 0 4px 0 #344b7b44, inset 0 2px 0 #fff9;
+}
+.mode-row button.on, .bank-btn.on {
+  background-color: #f5d94b;
+  box-shadow: 0 5px 0 #9d793b66, inset 0 2px 0 #fff9;
+}
+.key {
+  border: 3px solid #344b7b;
+  border-radius: 12px 17px 10px 15px;
+  box-shadow: 0 5px 0 #344b7b55, inset 0 2px 0 #ffffffa8;
+}
+.key:nth-child(3n+1) { transform: rotate(-.45deg); }
+.key:nth-child(3n+2) { transform: rotate(.35deg); }
+.key.pressed { box-shadow: 0 1px 0 #344b7b55; }
+.key .es { color: #344b7b; }
+
+/* Counting and album: paper mats, sticker-book frames, crayon counters. */
+.count-head, .album-head { color: #344b7b; }
+.count-prompt, .album-title { text-shadow: 1px 2px 0 #fff6dc; }
+.count-sub, .album-count { color: #735c4a; opacity: .85; }
+.count-group {
+  border: 3px dashed #668c78;
+  background-color: #fff4d9b8;
+}
+.num {
+  border: 3px solid #344b7b;
+  border-radius: 43% 55% 48% 52%;
+  color: #344b7b;
+  background-color: #fff1cb;
+  box-shadow: 0 3px 0 #344b7b33;
+}
+.num.on { background-color: #f5d84b; box-shadow: 0 5px 0 #9d793b66; }
+.slot {
+  border: 3px dashed #7187a2;
+  background-color: #fff5dfb8;
+}
+.slot.got {
+  border: 3px solid #344b7b;
+  background-color: var(--c, #fff4d8);
+  box-shadow: 0 5px 0 #344b7b44;
+}
+
+/* Animal Island: preserve animal images; make the world around them feel drawn. */
+.habitat-tab {
+  border: 3px solid #344b7b;
+  border-radius: 13px 18px 12px 17px;
+  background-color: #fff0ce;
+  box-shadow: 0 3px 0 #344b7b33;
+}
+.habitat-tab.on { background-color: #f5d84b; }
+.habitat-count { border: 3px solid #344b7b; background-color: #fff0ce; }
+.habitat-count strong { background: #f5d84b; color: #344b7b; }
+.isla-scene {
+  border: 4px solid #344b7b;
+  border-radius: 19px 25px 18px 23px;
+  box-shadow: 0 6px 0 #344b7b44, inset 0 0 0 4px #fff5;
+}
+.isla-scene::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 5;
+  border: 2px dashed #fff9;
+  border-radius: 14px 19px 13px 18px;
+  pointer-events: none;
+}
+.scene-sun {
+  background:
+    repeating-linear-gradient(35deg, transparent 0 7px, #e2b82b44 8px 10px),
+    #f7df42;
+  border: 3px solid #d5ad32;
+  box-shadow: 0 0 0 7px #f7df4244;
+}
+.scene-hill { filter: saturate(.9); }
+.scene-cover .cover-art {
+  filter: drop-shadow(2px 3px 0 #344b7b55);
+}
+.isla-animal span {
+  border: 2px dashed #6c7c9a;
+  border-radius: 8px 12px 7px 10px;
+  background: #fff4dceF;
+  color: #344b7b;
+}
+
+/* Family reunion zones become illustrated paper labels over the biome. */
+.herd-waiting, .herd-lost {
+  border: 3px dashed #344b7b;
+  border-radius: 15px 21px 14px 19px;
+  background:
+    repeating-linear-gradient(7deg, transparent 0 11px, #9b754018 12px 14px),
+    #fff2d9eF;
+  box-shadow: 0 5px 0 #344b7b44;
+}
+.herd-label { color: #344b7b; font-family: var(--title); }
+.herd-home { background-color: #b8dc91; color: #344b7b; text-shadow: none; }
+.herd-biome {
+  border: 2px dashed #344b7b;
+  border-radius: 10px 14px 9px 13px;
+  background: #f7df74;
+  color: #344b7b;
+  transform: rotate(-1deg);
+}
+.herd-instructions { color: #344b7b; text-shadow: 1px 2px 0 #fff5d9; }
+.herd-path { color: #fff8dc; text-shadow: 2px 2px 0 #344b7b; }
+
+/* Shape House retains its matching mechanics, but becomes a child's drawing. */
+.shape-house {
+  border: 4px solid #344b7b;
+  border-radius: 17px 23px 15px 20px;
+  background:
+    repeating-linear-gradient(5deg, transparent 0 12px, #9c75451a 13px 15px),
+    linear-gradient(155deg, #fff1ce, #eacb91);
+  box-shadow: 0 7px 0 #344b7b44, inset 0 3px 0 #fff9;
+}
+.shape-roof {
+  background:
+    repeating-linear-gradient(168deg, transparent 0 8px, #8c3e3a44 9px 11px),
+    linear-gradient(145deg, #f18b72, #d9564f);
+  filter: drop-shadow(2px 4px 0 #344b7b55);
+}
+.shape-slot, .shape-piece {
+  border: 3px dashed #344b7b;
+  border-radius: 13px 18px 12px 17px;
+  background-color: #fff4d8;
+  box-shadow: 0 4px 0 #344b7b33, inset 0 2px 0 #fff9;
+}
+.shape-piece.selected { background-color: #f9e27c; }
+.shape-slot.filled { border: 3px solid #54885c; background-color: #dcefc9; }
+
+/* Painting tools: crayon box controls, leaving the drawing canvas untouched. */
+.paint-toolbar {
+  border: 3px solid #344b7b;
+  border-radius: 15px 20px 14px 18px;
+  background:
+    repeating-linear-gradient(4deg, transparent 0 11px, #9b754414 12px 14px),
+    #fff0d2ed;
+  box-shadow: 0 5px 0 #344b7b44;
+}
+.paint-tool, .paint-action {
+  border: 3px solid #344b7b;
+  border-radius: 12px 16px 11px 15px;
+  background-color: #fff3d7;
+  box-shadow: 0 4px 0 #344b7b44;
+}
+.paint-tool.on { background-color: #f5d84b; }
+.paint-action.clear { background-color: #f8d4c9; }
+.paint-color {
+  border: 3px solid #344b7b;
+  box-shadow: 0 3px 0 #344b7b44;
+}
+.paint-color.on { outline-color: #fff2d6; }
+
+/* Focus states remain obvious for keyboard and remote-control navigation. */
+button:focus-visible, a:focus-visible {
+  outline: 4px dashed #e05a50;
+  outline-offset: 4px;
+}
+@media (max-width: 900px), (orientation: portrait) {
+  #topbar { margin: .25rem .45rem 0; padding: .45rem .65rem; }
+  #app { padding-left: .7rem; padding-right: .7rem; }
+  .splash::before { top: 1%; left: 2%; }
+  .splash::after { top: 1%; right: 2%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portal, .start-btn, .round-btn, .big-btn { transition: none; }
+}
