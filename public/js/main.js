@@ -32,10 +32,10 @@ let cleanup = null;
 
 const routes = {
   "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
-  "#/piano": { view: piano, title: ["El piano", "The piano"], sub: ["los animales cantan", "the animals sing"] },
-  "#/contar": { view: counting, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
-  "#/isla": { view: function (node) { return isla(node, content); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
-  "#/rebanio": { view: function (node) { return rebanio(node, content); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
+  "#/piano": { view: function (node, data, params) { return piano(node, data, { world: params.get("world") }); }, title: ["El piano", "The piano"], sub: ["los animales cantan", "the animals sing"] },
+  "#/contar": { view: function (node, data, params) { return counting(node, data, { world: params.get("world") }); }, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
+  "#/isla": { view: function (node, data, params) { return isla(node, data, { habitat: params.get("habitat") }); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
+  "#/rebanio": { view: function (node, data, params) { return rebanio(node, data, { habitat: params.get("habitat") }); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
   "#/formas": { view: formas, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
   "#/colores": { view: colores, title: ["La canasta de colores", "Color Basket"], sub: ["¡cada cosa en su color!", "everything in its color!"] },
   "#/aventuras": { view: aventuras, title: ["Aventuras de Casita", "Casita Adventures"], sub: ["¡elige tu próximo destino!", "choose your next destination!"] },
@@ -60,7 +60,9 @@ function updateStickers() {
 function render() {
   if (!content) return;
   document.body.classList.toggle("painting-active", location.hash === "#/pintar");
-  const route = routes[location.hash] || routes[""];
+  const hashParts = location.hash.split("?");
+  const route = routes[hashParts[0]] || routes[""];
+  const params = new URLSearchParams(hashParts[1] || "");
 
   if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
   audio.silence();
@@ -73,7 +75,7 @@ function render() {
   albumBtn.style.visibility = location.hash === "#/album" ? "hidden" : "visible";
 
   try {
-    const r = route.view(app, content);
+    const r = route.view(app, content, params);
     cleanup = typeof r === "function" ? r : (r && r.cleanup) || null;
   } catch (e) {
     console.error(e);
