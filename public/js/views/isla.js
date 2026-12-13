@@ -67,6 +67,9 @@ export function isla(app, content) {
   let selected = HABITATS[0];
   let disposed = false;
   let caughtCount = 0;
+  let misses = 0;
+  let gameOver = false;
+  let difficulty = "easy";
   let runTimer = null;
   const timers = new Set();
   const spots = [[14, 48], [35, 30], [57, 48], [79, 36], [88, 58], [28, 59]];
@@ -85,7 +88,12 @@ export function isla(app, content) {
       HABITATS.map(function (h) {
         return '<button class="habitat-tab" data-habitat="' + h.id + '">' + t(h.es, h.en) + "</button>";
       }).join("") +
-    '</div><div class="habitat-count" role="status" aria-live="polite"><span aria-hidden="true">🐾</span><strong id="animalCountNumber"></strong><span id="animalCountLabel"></span></div></div>' +
+    '</div><div class="isla-tools"><div class="isla-difficulty" role="group" aria-label="' + t("Dificultad", "Difficulty") + '">' +
+      '<button class="difficulty-btn on" data-difficulty="easy">' + t("Fácil", "Easy") + '</button>' +
+      '<button class="difficulty-btn" data-difficulty="medium">' + t("Medio", "Medium") + '</button>' +
+      '<button class="difficulty-btn" data-difficulty="hard">' + t("Difícil", "Hard") + '</button>' +
+    '</div><div class="habitat-count" role="status" aria-live="polite"><span aria-hidden="true">🐾</span><strong id="animalCountNumber"></strong><span id="animalCountLabel"></span></div>' +
+    '<div class="isla-misses" id="missCount" role="status" aria-live="polite"></div></div></div>' +
     '<div class="isla-scene" id="scene">' +
       '<div class="scene-sun"></div><div class="scene-flora" id="flora"></div><div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>' +
       '<div class="scene-covers" id="covers"></div>' +
@@ -101,15 +109,21 @@ export function isla(app, content) {
   const caption = el.querySelector("#caption");
   const animalCountNumber = el.querySelector("#animalCountNumber");
   const animalCountLabel = el.querySelector("#animalCountLabel");
+  const missCount = el.querySelector("#missCount");
+  const difficultyButtons = Array.prototype.slice.call(el.querySelectorAll(".difficulty-btn"));
   const tabs = Array.prototype.slice.call(el.querySelectorAll(".habitat-tab"));
 
   function paint() {
     timers.forEach(clearTimeout);
     timers.clear();
     runTimer = null;
+    gameOver = false;
+    misses = 0;
+    scene.querySelector(".isla-gameover")?.remove();
     scene.dataset.habitat = selected.id;
     caughtCount = 0;
     updateCatchCount();
+    updateMissCount();
     flora.className = "scene-flora flora-" + selected.id;
     coversEl.innerHTML = selected.covers.map(function (cover) {
       const label = store.lang() === "en" ? cover.en : cover.es;
@@ -125,6 +139,7 @@ export function isla(app, content) {
         '<img src="img/animals/' + id + '" alt="" draggable="false" decoding="async"><span>' + name + '</span><b class="catch-pop" aria-hidden="true"></b></button>';
     }).join("");
     tabs.forEach(function (b) { b.classList.toggle("on", b.dataset.habitat === selected.id); });
+    difficultyButtons.forEach(function (b) { b.classList.toggle("on", b.dataset.difficulty === difficulty); });
     scheduleRun();
   }
 
@@ -133,8 +148,17 @@ export function isla(app, content) {
     animalCountLabel.textContent = t("capturados", "caught");
   }
 
+  function updateMissCount() {
+    if (difficulty === "easy") {
+      missCount.textContent = t("Sin límite de errores", "No miss limit");
+    } else {
+      const limit = difficulty === "hard" ? 2 : 4;
+      missCount.textContent = t("Errores: " + misses + " / " + limit, "Misses: " + misses + " / " + limit);
+    }
+  }
+
   function scheduleRun() {
-    if (runTimer || disposed) return;
+    if (runTimer || disposed || gameOver) return;
     runTimer = later(function () {
       runTimer = null;
       const hiddenCount = Array.prototype.filter.call(animalLayer.children, function (animal) {
@@ -175,7 +199,20 @@ export function isla(app, content) {
     }, 1800 + Math.random() * 1200);
   }
 
+  function showGameOver() {
+    gameOver = true;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    runTimer = null;
+    const panel = document.createElement("div");
+    panel.className = "isla-gameover";
+    panel.innerHTML = '<div class="isla-gameover-card"><strong>' + t("¡Vamos otra vez!", "Let’s try again!") + '</strong><span>' + t("Podemos encontrar a los animales juntos.", "We can find the animals together.") + '</span><button type="button" class="big-btn" data-retry>' + t("Intentar de nuevo", "Try again") + '</button></div>';
+    scene.appendChild(panel);
+    caption.textContent = t("¡No te preocupes! Podemos volver a jugar.", "No worries! We can play again.");
+  }
+
   function revealCover(coverButton) {
+    if (gameOver) return;
     const cover = selected.covers.find(function (item) { return item.id === coverButton.dataset.cover; });
     if (!cover) return;
     const hidden = Array.prototype.find.call(animalLayer.children, function (animal) {
@@ -185,7 +222,15 @@ export function isla(app, content) {
     // Each hiding place has its own little physical reaction when touched.
     later(function () { coverButton.classList.remove("rustle", "reacting"); }, 720);
     if (!hidden) {
-      caption.textContent = t("¡Vamos a mirar aquí!", "Let's look over here!");
+      if (difficulty !== "easy") {
+        misses++;
+        updateMissCount();
+        const limit = difficulty === "hard" ? 2 : 4;
+        caption.textContent = t("¡Casi! Vamos a buscar en otro lugar.", "¡Almost! Let’s look somewhere else.");
+        if (misses >= limit) showGameOver();
+      } else {
+        caption.textContent = t("¡Vamos a mirar aquí!", "Let’s look over here!");
+      }
       return;
     }
     const taunt = coverButton.querySelector(".cover-taunt");
@@ -208,6 +253,16 @@ export function isla(app, content) {
   }
 
   function onClick(e) {
+    const retry = e.target.closest("[data-retry]");
+    if (retry) { paint(); return; }
+    const difficultyButton = e.target.closest(".difficulty-btn");
+    if (difficultyButton) {
+      difficulty = difficultyButton.dataset.difficulty;
+      audio.silence();
+      caption.textContent = t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
+      paint();
+      return;
+    }
     const cover = e.target.closest(".scene-cover");
     if (cover) { revealCover(cover); return; }
     const tab = e.target.closest(".habitat-tab");
@@ -219,7 +274,7 @@ export function isla(app, content) {
       return;
     }
     const button = e.target.closest(".isla-animal");
-    if (!button) return;
+    if (!button || gameOver) return;
     const a = content.byId[button.dataset.id];
     if (!a) return;
     button.classList.remove("caught");
