@@ -113,7 +113,7 @@ export function isla(app, content) {
     flora.className = "scene-flora flora-" + selected.id;
     coversEl.innerHTML = selected.covers.map(function (cover) {
       const label = store.lang() === "en" ? cover.en : cover.es;
-      return '<button class="scene-cover cover-' + cover.kind + '" data-cover="' + cover.id + '" aria-label="' + label + '" style="--x:' + cover.x + '%;--y:' + cover.y + '%">' +
+      return '<button class="scene-cover cover-' + cover.kind + '" data-cover="' + cover.id + '" data-kind="' + cover.kind + '" aria-label="' + label + '" style="--x:' + cover.x + '%;--y:' + cover.y + '%">' +
         '<span class="cover-art" aria-hidden="true"></span><b class="cover-taunt" aria-hidden="true"></b></button>';
     }).join("");
     animalLayer.innerHTML = selected.animals.map(function (id, i) {
@@ -181,10 +181,11 @@ export function isla(app, content) {
     const hidden = Array.prototype.find.call(animalLayer.children, function (animal) {
       return animal.dataset.cover === cover.id && !animal.classList.contains("captured");
     });
-    coverButton.classList.add("rustle");
+    coverButton.classList.add("rustle", "reacting");
+    // Each hiding place has its own little physical reaction when touched.
+    later(function () { coverButton.classList.remove("rustle", "reacting"); }, 720);
     if (!hidden) {
-      caption.textContent = t("¡No hay nadie ahí!", "No one is hiding there!");
-      later(function () { coverButton.classList.remove("rustle"); }, 550);
+      caption.textContent = t("¡Vamos a mirar aquí!", "Let's look over here!");
       return;
     }
     const taunt = coverButton.querySelector(".cover-taunt");
@@ -197,7 +198,7 @@ export function isla(app, content) {
     taunt.classList.remove("show");
     void taunt.offsetWidth;
     taunt.classList.add("show");
-    caption.textContent = t("¡Lo encontraste! ¡Presiona OK para atraparlo!", "There it is! Press OK to catch it!");
+    caption.textContent = t("¡Ahí está! ¡Toca al animal para atraparlo!", "There it is! Tap the animal to catch it!");
     later(function () {
       coverButton.classList.remove("rustle");
       taunt.classList.remove("show");
