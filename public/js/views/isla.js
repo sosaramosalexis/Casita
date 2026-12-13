@@ -4,7 +4,7 @@ import * as audio from "../audio.js";
 import { store } from "../store.js";
 import { t } from "../content.js";
 
-const HABITATS = [
+export const HABITATS = [
   { id: "granja", es: "La granja", en: "Farm", animals: ["vaca", "cerdo", "perro", "oveja", "gallina", "pato"], covers: [
     { id: "seto", kind: "bush", es: "arbusto", en: "bush", x: 24, y: 72 },
     { id: "heno", kind: "hay", es: "heno", en: "haystack", x: 75, y: 69 },
