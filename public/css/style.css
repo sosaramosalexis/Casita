@@ -2134,3 +2134,25 @@ button:focus-visible, a:focus-visible {
 }
 .world-garden-active .shapes-view,
 .world-garden-active .paint-toolbar { position:relative; }
+
+
+/* Quiet animal room — a no-pressure place to look, listen and learn. */
+.animal-room { overflow-y:auto; align-items:center; gap:clamp(8px,1.5vmin,16px); padding:clamp(4px,1vmin,12px) 0; }
+.animal-room-heading { display:flex;align-items:center;justify-content:space-between;width:min(100%,1050px);padding:4px 10px;color:#344b7b; }
+.animal-room-heading h2 { margin:0;font:clamp(1.45rem,3.5vmin,2.5rem) var(--title); }
+.animal-room-heading p { margin:4px 0 0;color:#795d47;font-size:clamp(.82rem,1.7vmin,1.05rem); }
+.animal-room-heading > span { font-size:clamp(2rem,5vmin,3.5rem); }
+.animal-room-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(7px,1.5vmin,15px);width:min(100%,1050px); }
+.animal-room-card { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:clamp(105px,17vmin,160px);padding:8px;border:3px solid #344b7b;border-radius:20px 16px 22px 17px;background:repeating-linear-gradient(7deg,transparent 0 12px,#795d470c 13px 15px),var(--animal-paper,#fff1d8);box-shadow:0 4px 0 #344b7b30;color:#344b7b;cursor:pointer; }
+.animal-room-card img { width:clamp(48px,9vmin,88px);height:clamp(48px,9vmin,88px);object-fit:contain; }
+.animal-room-card strong { font:clamp(.88rem,1.8vmin,1.12rem) var(--title);text-align:center; }
+.animal-room-card small { color:#795d47;font-size:.72rem;text-align:center; }
+.animal-room-card.selected { outline:4px solid #e4b64e;outline-offset:2px;transform:translateY(-2px); }
+.animal-room-fact { display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vmin,20px);flex-wrap:wrap;width:min(100%,1050px);min-height:58px;padding:9px 16px;border:3px solid #344b7b;border-radius:18px 22px 17px 20px;background:#fff8e8;box-shadow:0 4px 0 #344b7b25;color:#344b7b;text-align:center; }
+.animal-room-fact-name { font:clamp(1.1rem,2.4vmin,1.5rem) var(--title); }
+.animal-room-fact p { margin:0;font-size:clamp(.82rem,1.7vmin,1rem); }
+.animal-room-fact > span { color:#795d47;font-size:clamp(.82rem,1.7vmin,1rem); }
+.animal-room-hint { opacity:.75; }
+@media (max-width:700px),(orientation:portrait) { .animal-room-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; } .animal-room-card { min-height:105px;padding:6px; } .animal-room-card img { width:54px;height:54px; } }
+@media (max-width:380px) { .animal-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion:reduce) { .animal-room-card { transition:none; } }
