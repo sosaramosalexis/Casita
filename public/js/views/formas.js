@@ -17,7 +17,7 @@ const SHAPES = [
   { id: "octagon", es: "Octágono", en: "Octagon", freq: 1567.98 }
 ];
 
-export function formas(app) {
+export function formas(app, options) {
   let disposed = false;
   let round = 0;
   let matched = new Set();
@@ -36,6 +36,7 @@ export function formas(app) {
 
   const el = document.createElement("section");
   el.className = "view shapes-view";
+  if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
     '<div class="shapes-heading">' +
       '<div class="shapes-prompt" id="shapePrompt"></div>' +
