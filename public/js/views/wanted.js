@@ -6,9 +6,7 @@ import { t, confetti } from "../content.js";
 
 export function wanted(app, content) {
   const animals=(content.animals||[]).filter(a=>a&&a.id);
-  const ids=["leon","vaca","cerdo","perro"];
-  const roster=ids.map(id=>animals.find(a=>a.id===id)).filter(Boolean);
-  if(roster.length!==4) roster.splice(0,roster.length,...animals.slice(0,4));
+  const roster=animals.slice().sort(()=>Math.random()-.5).slice(0,4);
   let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0;
   let target=null,faces=[],W=0,H=0,dpr=1,images=new Map(),best=0;
   const root=document.createElement("section");
@@ -107,7 +105,7 @@ export function wanted(app, content) {
       }
     }
     // Draw in changing depth order so faces pass in front of / behind others.
-    faces.slice().sort((a,b)=>a.depth-b.depth).forEach(drawFace);
+    faces.slice().sort((a,b)=>a.y-b.y).forEach(drawFace);
     raf=requestAnimationFrame(frame);
   }
   function finish(){
@@ -144,7 +142,7 @@ export function wanted(app, content) {
       return;
     }
     // Any other face is a penalty; determine face under the stylus from front to back.
-    const hitFace=faces.slice().sort((a,b)=>b.depth-a.depth).find(f=>Math.hypot(x-f.x,y-f.y)<=f.r);
+    const hitFace=faces.slice().sort((a,b)=>b.y-a.y).find(f=>Math.hypot(x-f.x,y-f.y)<=f.r);
     if(hitFace){
       seconds=Math.max(0,seconds-10);$("#wTime").textContent=seconds;
       audio.playTone(164.81,0,.18);
