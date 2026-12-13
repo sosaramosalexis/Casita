@@ -12,6 +12,7 @@ import { album } from "./views/album.js";
 import { padre } from "./views/padre.js";
 import { painting } from "./views/painting.js";
 import { rebanio } from "./views/rebanio.js";
+import { formas } from "./views/formas.js";
 
 const app = document.getElementById("app");
 const shell = document.getElementById("shell");
@@ -33,6 +34,7 @@ const routes = {
   "#/contar": { view: counting, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
   "#/isla": { view: function (node) { return isla(node, content); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
   "#/rebanio": { view: function (node) { return rebanio(node, content); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
+  "#/formas": { view: formas, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
   "#/pintar": { view: painting, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
   "#/album": { view: album, title: ["Mi álbum", "My album"], sub: ["los animales que conoces", "the animals you know"] },
   "#/padre": { view: padre, title: ["Para papá", "For dad"], sub: ["ajustes y contenido", "settings and content"] },
