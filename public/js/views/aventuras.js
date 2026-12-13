@@ -73,25 +73,25 @@ export function aventuras(app) {
           '<span class="door-copy"><strong>' + t(activity.es, activity.en) + '</strong><small>' + t(activity.descEs, activity.descEn) + '</small></span>' +
           '<span class="door-arrow" aria-hidden="true">→</span></button>';
       }).join("") + '</div>';
-    activitiesEl.querySelectorAll("[data-go]").forEach(function (button) {\n      button.addEventListener("click", function () { location.hash = button.dataset.go; });\n    });\n    el.querySelector("#adventureBack").addEventListener("click", function () {
+    activitiesEl.querySelectorAll("[data-go]").forEach(function (button) {
+      button.addEventListener("click", function () { location.hash = button.dataset.go; });
+    });
+    el.querySelector("#adventureBack").addEventListener("click", function () {
       activitiesEl.hidden = true;
       activitiesEl.innerHTML = "";
       worldsEl.hidden = false;
     });
   }
 
-  function onWorldClick(e) {
-    const button = e.target.closest("[data-world]");
-    if (button) showWorld(button.dataset.world);
-  }
-  function onActivityClick(e) {
-    const button = e.target.closest("[data-go]");
-    if (button) location.hash = button.dataset.go;
-  }
-  // Bind directly to each real button. This is more reliable on touch browsers\n  // and TV remotes than depending only on delegated click events.\n  worldsEl.querySelectorAll("[data-world]").forEach(function (button) {\n    button.addEventListener("click", function () { showWorld(button.dataset.world); });\n  });\n  worldsEl.addEventListener("click", onWorldClick);\n  activitiesEl.addEventListener("click", onActivityClick);
+  const worldButtons = Array.from(worldsEl.querySelectorAll("[data-world]"));
+  const worldHandlers = new Map();
+  worldButtons.forEach(function (button) {
+    const handler = function () { showWorld(button.dataset.world); };
+    worldHandlers.set(button, handler);
+    button.addEventListener("click", handler);
+  });
 
   return { cleanup:function () {
-    worldsEl.removeEventListener("click", onWorldClick);
-    activitiesEl.removeEventListener("click", onActivityClick);
+    worldHandlers.forEach(function (handler, button) { button.removeEventListener("click", handler); });
   }};
 }
