@@ -109,8 +109,8 @@ function mountDiscoveryDock(root, hash) {
   };
   const choices=(map[route]||[["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/formas","⭐",["Casita de formas","Shape House"]],["#/piano","🎹",["El piano","The Piano"]]]).map(function(choice){
     let destination=choice[0];
-    if(habitat && /^#\\/(animales|isla|rebanio)$/.test(destination)) destination += "?habitat="+encodeURIComponent(habitat);
-    else if(world && /^#\\/(piano|contar|formas|colores|pintar)$/.test(destination)) destination += "?world="+encodeURIComponent(world);
+    if(habitat && /^#\/(animales|isla|rebanio)$/.test(destination)) destination += "?habitat="+encodeURIComponent(habitat);
+    else if(world && /^#\/(piano|contar|formas|colores|pintar)$/.test(destination)) destination += "?world="+encodeURIComponent(world);
     return [destination,choice[1],choice[2]];
   });
   const dock=document.createElement("aside");dock.className="discovery-dock";
