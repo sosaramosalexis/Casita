@@ -69,7 +69,7 @@ export function counting(app, content, options) {
     let left = target - speciesCount;
     while (left > 0) {
       const index = Math.floor(Math.random() * speciesCount);
-      if (counts[index] < 5) { counts[index]++; left--; }
+      counts[index]++; left--;
     }
     return counts;
   }
@@ -104,7 +104,8 @@ export function counting(app, content, options) {
 
   function finishRound() {
     const breakdown = groups.map(function (group) {
-      return group.total + " " + pluralName(group.animal);
+      const noun = group.total === 1 ? langName(group.animal) : pluralName(group.animal);
+      return group.total + " " + noun;
     });
     const totalPhrase = store.lang() === "en"
       ? "There were " + breakdown.join(" and ") + " — " + total + " animals in total!"
