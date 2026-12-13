@@ -71,6 +71,7 @@ function render() {
   audio.silence();
   app.innerHTML = "";
   activeDiscoveryDock = null;
+  app.classList.remove("casita-completion-open");
 
   titleEl.textContent = label(route.title);
   subEl.textContent = label(route.sub);
@@ -123,10 +124,46 @@ function mountDiscoveryDock(root, hash) {
 /* ---------- events ---------- */
 
 window.addEventListener("casita:activity-complete", function () {
-  if (!activeDiscoveryDock) return;
-  activeDiscoveryDock.classList.add("is-suggesting");
-  const title = activeDiscoveryDock.querySelector(".discovery-dock-title");
-  if (title) title.textContent = store.lang() === "en" ? "What shall we explore next?" : "¿Qué exploramos ahora?";
+  if (app.querySelector(".casita-completion-menu")) return;
+  const lang = store.lang();
+  const suggestion = activeDiscoveryDock && activeDiscoveryDock.querySelector(".discovery-dock-item");
+  const nextRoute = suggestion ? suggestion.dataset.discoveryGo : "";
+  const nextLabel = suggestion ? suggestion.querySelector("small").textContent : (lang === "en" ? "Explore worlds" : "Explorar mundos");
+  const nextIcon = suggestion ? suggestion.querySelector("span").textContent : "🏡";
+  const overlay = document.createElement("section");
+  overlay.className = "casita-completion-menu";
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", lang === "en" ? "Choose what to do next" : "Elige qué hacer ahora");
+  overlay.innerHTML =
+    '<div class="casita-completion-card">' +
+      '<h2>' + (lang === "en" ? "Great job!" : "¡Muy bien!") + '</h2>' +
+      '<p>' + (lang === "en" ? "What shall we do next?" : "¿Qué hacemos ahora?") + '</p>' +
+      '<div class="casita-completion-options">' +
+        '<button class="casita-completion-option completion-replay" data-completion-action="again"><span>↻</span><strong>' + (lang === "en" ? "Play again" : "Otra vez") + '</strong><small>' + (lang === "en" ? "Try this game again" : "Jugar de nuevo") + '</small></button>' +
+        '<button class="casita-completion-option completion-next" data-completion-action="next"><span>' + nextIcon + '</span><strong>' + nextLabel + '</strong><small>' + (lang === "en" ? "Try another game" : "Probar otro juego") + '</small></button>' +
+      '</div>' +
+      '<button class="casita-completion-home" data-completion-action="home">🏡 ' + (lang === "en" ? "Explore worlds" : "Explorar mundos") + '</button>' +
+    '</div>';
+  overlay.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-completion-action]");
+    if (!button) return;
+    const action = button.dataset.completionAction;
+    if (action === "again") {
+      overlay.remove();
+      app.classList.remove("casita-completion-open");
+      render();
+    } else if (action === "next") {
+      location.hash = nextRoute;
+    } else if (action === "home") {
+      location.hash = "";
+    }
+  });
+  app.classList.add("casita-completion-open");
+  if (activeDiscoveryDock) activeDiscoveryDock.hidden = true;
+  app.appendChild(overlay);
+  const replay = overlay.querySelector('[data-completion-action="again"]');
+  if (replay) replay.focus({ preventScroll: true });
 });
 window.addEventListener("hashchange", render);
 window.addEventListener("casita:lang", function () { syncLang(); render(); });
