@@ -75,7 +75,7 @@ export function counting(app, content, options) {
   }
 
   function newRound() {
-    total = 2 + Math.floor(Math.random() * 9);
+    total = 1 + Math.floor(Math.random() * 10);
     counted = 0;
     const shuffled = animals.slice().sort(function () { return Math.random() - 0.5; });
     const speciesCount = Math.min(shuffled.length, total < 4 ? 2 : 1 + Math.floor(Math.random() * 3));
