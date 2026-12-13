@@ -18,7 +18,7 @@ export function rebanio(app, content) {
     '<div class="herd-heading"><div class="herd-biome" id="biomeName"></div><div class="herd-instructions" id="herdPrompt"></div></div>' +
     '<div class="isla-scene herd-scene" id="herdScene">' +
       '<div class="scene-sun"></div><div class="scene-flora" id="herdFlora"></div><div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>' +
-      '<div class="herd-waiting" id="waiting"></div><div class="herd-lost" id="lost"></div>' +
+      '<div class="herd-waiting" id="waiting"></div><div class="herd-lost" id="lost"></div><div class="herd-flight-layer" id="flightLayer" aria-hidden="true"></div>' +
       '<div class="herd-path" aria-hidden="true">〰　〰　〰</div>' +
     '</div>' +
     '<div class="herd-footer"><span id="herdProgress" aria-live="polite"></span><button class="big-btn" id="herdAgain" hidden></button></div>';
@@ -26,6 +26,7 @@ export function rebanio(app, content) {
   const scene=el.querySelector("#herdScene"), flora=el.querySelector("#herdFlora");
   const biomeName=el.querySelector("#biomeName"), prompt=el.querySelector("#herdPrompt");
   const waiting=el.querySelector("#waiting"), lost=el.querySelector("#lost");
+  const flightLayer=el.querySelector("#flightLayer");
   const progress=el.querySelector("#herdProgress"), again=el.querySelector("#herdAgain");
   const name=a=>store.lang()==="en"?a.en:a.es;
   const label=h=>store.lang()==="en"?h.en:h.es;
@@ -43,6 +44,7 @@ export function rebanio(app, content) {
   }
   function newRound(){
     selected=false; again.hidden=true;
+    waiting.classList.remove("herd-reunited"); lost.classList.remove("herd-selected","herd-returning"); flightLayer.replaceChildren();
     if(!nextBiome()){prompt.textContent=t("No hay animales disponibles en este lugar.","No animals are available in this biome.");return;}
     round++;
     straysCount=round>2 && Math.random()<0.38?(Math.random()<0.5?2:3):1;
@@ -64,28 +66,51 @@ export function rebanio(app, content) {
   }
   function reunite(){
     if(!selected || !again.hidden)return;
-    waiting.classList.add("herd-reunited");
+    selected=false;
+    lost.classList.remove("herd-selected");
     lost.classList.add("herd-returning");
-    prompt.textContent=t("¡Muy bien! ¡Ya está con su familia!","Wonderful! Back together with the family!");
+    waiting.classList.add("herd-reunited");
+    prompt.textContent=t("¡Muy bien! ¡Mira cómo vuelven con su familia!","Wonderful! Watch them go back to their family!");
 
-    // Animate each selected stray along the path and into the waiting family.
-    const destination=waiting.getBoundingClientRect();
-    const destinationX=destination.left+destination.width/2;
-    const destinationY=destination.top+destination.height/2;
-    lost.querySelectorAll(".herd-stray").forEach(animal=>{
-      const start=animal.getBoundingClientRect();
-      const dx=destinationX-(start.left+start.width/2);
-      const dy=destinationY-(start.top+start.height/2);
-      animal.style.transition="transform 720ms cubic-bezier(.2,.75,.25,1), opacity 620ms ease";
-      animal.style.zIndex="8";
-      animal.style.transform="translate("+dx+"px,"+dy+"px) scale(.48)";
-      animal.style.opacity=".12";
+    // Animate independent image copies inside the scene. This avoids the
+    // selected-button pulse animation fighting the reunion movement.
+    const sceneRect=scene.getBoundingClientRect();
+    const familyRect=waiting.querySelector(".herd-family-animals").getBoundingClientRect();
+    const destinationX=familyRect.left-sceneRect.left+familyRect.width/2;
+    const destinationY=familyRect.top-sceneRect.top+familyRect.height/2;
+    const strays=Array.from(lost.querySelectorAll(".herd-stray"));
+    strays.forEach((button,index)=>{
+      const image=button.querySelector("img");
+      const rect=image.getBoundingClientRect();
+      const size=Math.max(42,Math.min(rect.width,rect.height));
+      const flyer=document.createElement("img");
+      flyer.src=image.currentSrc||image.src;
+      flyer.alt="";
+      flyer.draggable=false;
+      flyer.className="herd-flight-animal";
+      flyer.style.width=size+"px";
+      flyer.style.height=size+"px";
+      flyer.style.left=(rect.left-sceneRect.left+(rect.width-size)/2)+"px";
+      flyer.style.top=(rect.top-sceneRect.top+(rect.height-size)/2)+"px";
+      flightLayer.appendChild(flyer);
+      image.style.visibility="hidden";
+      const offset=(index-(strays.length-1)/2)*Math.min(18,familyRect.width/Math.max(3,strays.length+1));
+      requestAnimationFrame(()=>{
+        flyer.classList.add("herd-flight-started");
+        flyer.style.left=(destinationX-size/2+offset)+"px";
+        flyer.style.top=(destinationY-size/2)+"px";
+      });
     });
     waiting.querySelectorAll(".herd-member").forEach(member=>member.classList.add("herd-welcoming"));
-
-    audio.playTone(523.25,0,.22,.13); audio.playTone(659.25,.12,.24,.13); audio.playTone(783.99,.24,.3,.13);
+    audio.playTone(523.25,0,.22,.13);
+    audio.playTone(659.25,.16,.24,.13);
+    audio.playTone(783.99,.32,.3,.13);
     rescued++; updateProgress(); if(rescued%3===0)confetti();
-    later(()=>{again.hidden=false;again.textContent=t("Siguiente lugar","Next biome");},850);
+    later(()=>{
+      flightLayer.replaceChildren();
+      again.hidden=false;
+      again.textContent=t("Siguiente lugar","Next biome");
+    },1050);
   }
   function onClick(e){
     const stray=e.target.closest('[data-side="lost"]');
