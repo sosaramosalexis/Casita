@@ -51,18 +51,19 @@ export function counting(app, content, options) {
       '<div class="count-sub">' + t("Toca cada animal para contarlo", "Tap each animal to count it") + "</div>" +
     "</div>" +
     '<div class="count-field" id="field"></div>' +
-    '<div class="numbers" id="numbers">' +
-      [1,2,3,4,5,6,7,8,9,10].map(function (n) {
-        return '<div class="num" data-n="' + n + '"><span>' + n + "</span><small>" + numberWord(n) + "</small></div>";
-      }).join("") +
-    "</div>" +
-    '<div class="action-row"><button class="big-btn" id="again" hidden>↻ ' + t("Otra vez", "Again") + "</button></div>";
+    '<div class="numbers" id="numbers" aria-live="polite"></div>' +
+    '<div class="count-finish-choices" id="finishChoices" hidden>' +
+      '<button class="count-choice count-choice-again" id="again"><span class="count-choice-icon">↻</span><strong>' + t("Otra vez", "Play again") + '</strong><small>' + t("Contar de nuevo", "Count again") + '</small></button>' +
+      '<button class="count-choice count-choice-next" id="nextGame"><span class="count-choice-icon">🎹</span><strong>' + t("El piano", "The Piano") + '</strong><small>' + t("¡Vamos a jugar!", "Let’s play!") + '</small></button>' +
+    "</div>";
   app.appendChild(el);
 
   const field = el.querySelector("#field");
   const numbersEl = el.querySelector("#numbers");
   const prompt = el.querySelector("#prompt");
   const againBtn = el.querySelector("#again");
+  const finishChoices = el.querySelector("#finishChoices");
+  const nextGameBtn = el.querySelector("#nextGame");
 
   function makeCounts(target, speciesCount) {
     const counts = Array(speciesCount).fill(1);
@@ -78,7 +79,7 @@ export function counting(app, content, options) {
     total = 1 + Math.floor(Math.random() * 10);
     counted = 0;
     const shuffled = animals.slice().sort(function () { return Math.random() - 0.5; });
-    const speciesCount = Math.min(shuffled.length, total < 4 ? 2 : 1 + Math.floor(Math.random() * 3));
+    const speciesCount = total === 1 ? 1 : Math.min(shuffled.length, total < 4 ? 2 : 1 + Math.floor(Math.random() * 3));
     const selected = shuffled.slice(0, speciesCount);
     const counts = makeCounts(total, speciesCount);
     groups = selected.map(function (animal, index) {
@@ -97,8 +98,8 @@ export function counting(app, content, options) {
       return '<div class="count-group"><div class="count-group-name">' + name + '</div><div class="count-group-animals">' + items + "</div></div>";
     }).join("");
 
-    Array.prototype.forEach.call(numbersEl.children, function (n) { n.classList.remove("on"); });
-    againBtn.hidden = true;
+    numbersEl.innerHTML = "";
+    finishChoices.hidden = true;
     prompt.textContent = t("¿Cuántos animalitos hay?", "How many animals are there?");
   }
 
@@ -108,15 +109,15 @@ export function counting(app, content, options) {
       return group.total + " " + noun;
     });
     const totalPhrase = store.lang() === "en"
-      ? "There were " + breakdown.join(" and ") + " — " + total + " animals in total!"
-      : "¡Había " + breakdown.join(" y ") + " — " + total + " animalitos en total!";
+      ? (total === 1 ? "There was " : "There were ") + breakdown.join(" and ") + " — " + total + " " + (total === 1 ? "animal" : "animals") + " in total!"
+      : (total === 1 ? "¡Había " : "¡Había ") + breakdown.join(" y ") + " — " + total + " " + (total === 1 ? "animalito en total!" : "animalitos en total!");
     prompt.textContent = totalPhrase;
     [261.63,329.63,392].forEach(function (freq, i) {
       later(function () { audio.playTone(freq, 0, 0.45); }, i * 120);
     });
     window.dispatchEvent(new CustomEvent("casita:activity-complete"));
     confetti();
-    later(function () { againBtn.hidden = false; }, 700);
+    later(function () { finishChoices.hidden = false; }, 700);
   }
 
   function tap(btn) {
@@ -128,8 +129,10 @@ export function counting(app, content, options) {
     group.counted++;
     btn.querySelector(".count-animal-number").textContent = String(counted);
     btn.querySelector(".count-animal-number").classList.add("show");
-    const numEl = numbersEl.querySelector('.num[data-n="' + counted + '"]');
-    if (numEl) numEl.classList.add("on");
+    const numEl = document.createElement("div");
+    numEl.className = "num on";
+    numEl.innerHTML = "<span>" + counted + "</span><small>" + numberWord(counted) + "</small>";
+    numbersEl.appendChild(numEl);
     audio.playTone([196,220,247,262,294,330,349,392,440,494][counted - 1], 0, 0.26);
     if (counted === total) later(finishRound, 380);
   }
@@ -140,6 +143,9 @@ export function counting(app, content, options) {
   }
   field.addEventListener("click", onFieldClick);
   againBtn.addEventListener("click", newRound);
+  nextGameBtn.addEventListener("click", function () {
+    location.hash = options && options.world === "music" ? "#/piano?world=music" : "#/piano";
+  });
   newRound();
 
   return {
@@ -148,6 +154,7 @@ export function counting(app, content, options) {
       timers.forEach(clearTimeout);
       timers.length = 0;
       field.removeEventListener("click", onFieldClick);
+      againBtn.removeEventListener("click", newRound);
     }
   };
 }
