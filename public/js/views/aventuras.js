@@ -1,0 +1,89 @@
+/* Casita Adventures — a storybook map that groups existing activities by world. */
+import { t } from "../content.js";
+
+const WORLDS = [
+  { id:"farm", es:"La granja", en:"The Farm", noteEs:"Conoce a los animales de la granja", noteEn:"Meet the farm animals", art:"farm", activities:[
+    { route:"#/isla", es:"Isla Animal", en:"Animal Island", descEs:"Busca y conoce animales", descEn:"Find and meet animals", icon:"🐮" },
+    { route:"#/rebanio", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a cada animal a volver a casa", descEn:"Help every animal find its family", icon:"🐑" }
+  ]},
+  { id:"forest", es:"El bosque", en:"The Forest", noteEs:"Un mundo lleno de sorpresas", noteEn:"A world full of surprises", art:"forest", activities:[
+    { route:"#/isla", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca quién se esconde", descEn:"Find the animals hiding", icon:"🦊" },
+    { route:"#/rebanio", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Devuelve los animalitos a casa", descEn:"Bring the little animals home", icon:"🐺" }
+  ]},
+  { id:"ocean", es:"El océano", en:"The Ocean", noteEs:"Bajo las olas hay mucho por descubrir", noteEn:"There's so much beneath the waves", art:"ocean", activities:[
+    { route:"#/isla", es:"Isla Animal", en:"Animal Island", descEs:"Descubre los animales marinos", descEn:"Discover ocean animals", icon:"🐬" },
+    { route:"#/rebanio", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales a reunirse", descEn:"Help the animals reunite", icon:"🐳" }
+  ]},
+  { id:"garden", es:"El jardín", en:"The Garden", noteEs:"Colores, formas y creatividad", noteEn:"Colors, shapes and creativity", art:"garden", activities:[
+    { route:"#/colores", es:"La canasta de colores", en:"Color Basket", descEs:"Ordena cada cosa por color", descEn:"Sort everything by color", icon:"🧺" },
+    { route:"#/formas", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
+    { route:"#/pintar", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
+  ]},
+  { id:"music", es:"La casa musical", en:"Music House", noteEs:"¡Escucha, toca y cuenta!", noteEn:"Listen, play and count!", art:"music", activities:[
+    { route:"#/piano", es:"El piano", en:"The Piano", descEs:"Los animales cantan", descEn:"The animals sing", icon:"🎹" },
+    { route:"#/contar", es:"Contar", en:"Count", descEs:"Cuenta del 1 al 10", descEn:"Count from 1 to 10", icon:"🔢" }
+  ]}
+];
+
+export function aventuras(app) {
+  const el = document.createElement("section");
+  el.className = "view adventures-view";
+  el.innerHTML =
+    '<div class="adventure-intro"><div class="adventure-sky-art" aria-hidden="true"><span>☁️</span><span>☀️</span><span>☁️</span></div>' +
+      '<h2>' + t("¡El mundo de Casita te espera!", "The world of Casita is waiting!") + '</h2>' +
+      '<p>' + t("Elige un lugar y descubre qué podemos hacer allí.", "Choose a place and discover what we can do there.") + '</p></div>' +
+    '<div class="adventure-worlds" id="adventureWorlds"></div>' +
+    '<div class="adventure-activities" id="adventureActivities" hidden></div>';
+
+  app.appendChild(el);
+  const worldsEl = el.querySelector("#adventureWorlds");
+  const activitiesEl = el.querySelector("#adventureActivities");
+
+  worldsEl.innerHTML = WORLDS.map(function (world, index) {
+    return '<button class="adventure-world world-' + world.art + '" data-world="' + world.id + '" style="--world-tilt:' + (index % 2 ? "1.2deg" : "-1deg") + '">' +
+      '<span class="world-art" aria-hidden="true">' + ({farm:"🐓",forest:"🌳",ocean:"🐚",garden:"🌻",music:"🎵"}[world.id]) + '</span>' +
+      '<span class="world-name">' + t(world.es, world.en) + '</span>' +
+      '<span class="world-note">' + t(world.noteEs, world.noteEn) + '</span>' +
+      '<span class="world-visit">' + t("¡Vamos!", "Let's go!") + ' →</span></button>';
+  }).join("");
+
+  function showWorld(id) {
+    const world = WORLDS.find(function (item) { return item.id === id; });
+    if (!world) return;
+    worldsEl.hidden = true;
+    activitiesEl.hidden = false;
+    activitiesEl.innerHTML =
+      '<button class="adventure-back" type="button" id="adventureBack">← ' + t("Todos los lugares", "All places") + '</button>' +
+      '<div class="adventure-selected world-' + world.art + '">' +
+        '<div class="selected-world-art" aria-hidden="true">' + ({farm:"🐓",forest:"🌳",ocean:"🐚",garden:"🌻",music:"🎵"}[world.id]) + '</div>' +
+        '<div><h2>' + t(world.es, world.en) + '</h2><p>' + t(world.noteEs, world.noteEn) + '</p></div>' +
+      '</div>' +
+      '<div class="adventure-doors">' + world.activities.map(function (activity) {
+        return '<button class="adventure-door" data-go="' + activity.route + '">' +
+          '<span class="door-icon" aria-hidden="true">' + activity.icon + '</span>' +
+          '<span class="door-copy"><strong>' + t(activity.es, activity.en) + '</strong><small>' + t(activity.descEs, activity.descEn) + '</small></span>' +
+          '<span class="door-arrow" aria-hidden="true">→</span></button>';
+      }).join("") + '</div>';
+    el.querySelector("#adventureBack").addEventListener("click", function () {
+      activitiesEl.hidden = true;
+      activitiesEl.innerHTML = "";
+      worldsEl.hidden = false;
+    });
+  }
+
+  function onWorldClick(e) {
+    const button = e.target.closest("[data-world]");
+    if (button) showWorld(button.dataset.world);
+  }
+  function onActivityClick(e) {
+    const button = e.target.closest("[data-go]");
+    if (button) location.hash = button.dataset.go;
+  }
+  worldsEl.addEventListener("click", onWorldClick);
+  activitiesEl.addEventListener("click", onActivityClick);
+
+  return { cleanup:function () {
+    worldsEl.removeEventListener("click", onWorldClick);
+    activitiesEl.removeEventListener("click", onActivityClick);
+  }};
+}
