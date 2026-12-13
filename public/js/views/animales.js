@@ -30,8 +30,8 @@ const DETAILS = {
   osopolar:{look:["Tiene pelaje claro, patas grandes y cuerpo robusto.","A polar bear has pale fur, big paws and a strong body."],do:["Camina sobre el hielo y nada en aguas frías.","It walks on ice and swims in cold water."],home:["Vive en la región ártica.","It lives in the Arctic."]}
 };
 
-export function animales(app) {
-  const animals = contentAnimals();
+export function animales(app, content) {
+  const animals = Array.isArray(content && content.animals) ? content.animals.slice() : [];
   let selected = null;
   const el = document.createElement("section");
   el.className = "view animal-world";
@@ -114,7 +114,4 @@ export function animales(app) {
     audio.silence();
   } };
 
-  function contentAnimals() {
-    return Array.isArray(window.__casitaAnimalData) ? window.__casitaAnimalData : [];
-  }
 }
