@@ -122,7 +122,6 @@ dadLink.addEventListener("click", function (e) {
   if (e.detail !== 0) e.preventDefault();
 });
 
-initPointer();
 syncLang();
 updateStickers();
 
