@@ -1508,3 +1508,68 @@ button:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .portal, .start-btn, .round-btn, .big-btn { transition: none; }
 }
+
+
+/* Shape House — the expanded crayon shape collection. */
+.shape-rectangle {
+  --shape-color:#6db8df;
+  width:clamp(62px,12vmin,126px);
+  height:clamp(42px,8vmin,84px);
+  border-radius:8px 11px 7px 10px;
+  transform:rotate(-3deg);
+}
+.shape-oval {
+  --shape-color:#e98eaf;
+  border-radius:50%;
+  transform:scaleX(1.22) rotate(4deg);
+}
+.shape-diamond {
+  --shape-color:#9474d1;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  transform:rotate(3deg);
+}
+.shape-heart {
+  --shape-color:#e85d5a;
+  clip-path:polygon(50% 94%,8% 53%,3% 34%,10% 15%,27% 7%,43% 13%,50% 27%,58% 13%,75% 7%,91% 16%,98% 34%,92% 53%);
+  transform:rotate(-4deg);
+}
+.shape-pentagon {
+  --shape-color:#ef9b43;
+  clip-path:polygon(50% 0,98% 36%,80% 94%,20% 94%,2% 36%);
+  transform:rotate(3deg);
+}
+.shape-hexagon {
+  --shape-color:#65b96c;
+  clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);
+  transform:rotate(-2deg);
+}
+.shape-crescent {
+  --shape-color:#f6dc42;
+  clip-path:polygon(83% 4%,69% 9%,55% 20%,46% 36%,43% 53%,47% 69%,57% 83%,73% 94%,89% 97%,72% 100%,51% 95%,32% 83%,18% 66%,12% 46%,17% 27%,31% 12%,53% 3%);
+  transform:rotate(-12deg);
+}
+.shape-octagon {
+  --shape-color:#6db8df;
+  clip-path:polygon(30% 2%,70% 2%,98% 30%,98% 70%,70% 98%,30% 98%,2% 70%,2% 30%);
+  transform:rotate(2deg);
+}
+.shape-slot .shape-art.shape-rectangle {
+  width:clamp(54px,10vmin,98px);
+  height:clamp(38px,7vmin,68px);
+}
+.shape-slot .shape-art.shape-oval {
+  width:clamp(54px,10vmin,98px);
+}
+.shape-slot .shape-art.shape-diamond,
+.shape-slot .shape-art.shape-heart,
+.shape-slot .shape-art.shape-pentagon,
+.shape-slot .shape-art.shape-hexagon,
+.shape-slot .shape-art.shape-crescent,
+.shape-slot .shape-art.shape-octagon { width:clamp(42px,8vmin,78px); }
+.shape-piece:active { transform:translateY(3px) rotate(-1deg); }
+.shape-slot.hint { outline:3px dashed #e7b83e; outline-offset:3px; }
+@media (max-width:600px), (orientation:portrait) {
+  .shape-art { width:clamp(40px,10vmin,68px); height:clamp(40px,10vmin,68px); }
+  .shape-piece { gap:.2em; }
+  .shape-piece span:last-child { font-size:clamp(.9rem,3.5vmin,1.2rem); }
+}
