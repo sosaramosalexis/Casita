@@ -107,7 +107,9 @@ export function rebanio(app, content, options) {
     audio.playTone(523.25,0,.22,.13);
     audio.playTone(659.25,.16,.24,.13);
     audio.playTone(783.99,.32,.3,.13);
-    rescued++; updateProgress(); confetti();
+    rescued++; updateProgress();
+    window.dispatchEvent(new CustomEvent("casita:activity-complete"));
+    confetti();
     later(()=>{
       strays.forEach(button=>{
         const image=button.querySelector("img");
