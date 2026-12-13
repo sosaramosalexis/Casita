@@ -105,6 +105,7 @@ export function formas(app, options) {
       [523.25, 659.25, 783.99].forEach(function (freq, i) {
         audio.playTone(freq, i * 0.12, 0.38, 0.14);
       });
+      window.dispatchEvent(new CustomEvent("casita:activity-complete"));
       confetti();
       round++;
       later(function () { again.hidden = false; }, 650);
