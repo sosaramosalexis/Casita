@@ -1622,3 +1622,81 @@ button:focus-visible, a:focus-visible {
 .herd-waiting .herd-animal,
 .herd-lost .herd-animal,
 .herd-home { pointer-events:none; }
+
+
+/* Hide and Seek — each hiding place reacts like a little storybook prop. */
+.scene-cover {
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.scene-cover .cover-art {
+  position:relative;
+  border:3px solid #344b7b;
+  border-radius:42% 48% 38% 45%;
+  background-blend-mode:normal;
+  box-shadow:inset 3px 4px 0 #fff7,inset -5px -6px 0 #344b7b18;
+  transition:filter .18s ease;
+}
+.scene-cover .cover-art::after {
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:2px dashed #fff9;
+  border-radius:inherit;
+  opacity:.8;
+  pointer-events:none;
+}
+.scene-cover.reacting[data-kind="tree"] .cover-art,
+.scene-cover.reacting[data-kind="pine"] .cover-art,
+.scene-cover.reacting[data-kind="bush"] .cover-art,
+.scene-cover.reacting[data-kind="fern"] .cover-art,
+.scene-cover.reacting[data-kind="vine"] .cover-art,
+.scene-cover.reacting[data-kind="reeds"] .cover-art,
+.scene-cover.reacting[data-kind="grass"] .cover-art,
+.scene-cover.reacting[data-kind="seaweed"] .cover-art { animation:hide-sway .62s ease; }
+.scene-cover.reacting[data-kind="rocks"] .cover-art,
+.scene-cover.reacting[data-kind="log"] .cover-art,
+.scene-cover.reacting[data-kind="mound"] .cover-art { animation:hide-rumble .62s ease; }
+.scene-cover.reacting[data-kind="pot"] .cover-art,
+.scene-cover.reacting[data-kind="cave"] .cover-art,
+.scene-cover.reacting[data-kind="hay"] .cover-art,
+.scene-cover.reacting[data-kind="snowdrift"] .cover-art,
+.scene-cover.reacting[data-kind="ice"] .cover-art { animation:hide-open .62s ease; }
+.scene-cover.reacting[data-kind="wave"] .cover-art,
+.scene-cover.reacting[data-kind="lily"] .cover-art,
+.scene-cover.reacting[data-kind="coral"] .cover-art,
+.scene-cover.reacting[data-kind="flowers"] .cover-art,
+.scene-cover.reacting[data-kind="watering"] .cover-art { animation:hide-bubble .62s ease; }
+@keyframes hide-sway {
+  0%,100% { transform:rotate(0) translateY(0); }
+  25% { transform:rotate(-7deg) translateY(-5px); }
+  55% { transform:rotate(6deg) translateY(2px); }
+  78% { transform:rotate(-3deg) translateY(-2px); }
+}
+@keyframes hide-rumble {
+  0%,100% { transform:translateX(0) rotate(0); }
+  20%,60% { transform:translateX(-5px) rotate(-3deg); }
+  40%,80% { transform:translateX(5px) rotate(3deg); }
+}
+@keyframes hide-open {
+  0%,100% { transform:scaleY(1) rotate(0); }
+  35% { transform:scaleY(.78) rotate(-3deg); }
+  68% { transform:scaleY(1.08) rotate(2deg); }
+}
+@keyframes hide-bubble {
+  0%,100% { transform:translateY(0) scale(1); filter:brightness(1); }
+  35% { transform:translateY(-8px) scale(1.06); filter:brightness(1.12); }
+  70% { transform:translateY(2px) scale(.97); }
+}
+.scene-cover:active .cover-art { filter:brightness(1.12) saturate(1.08); }
+.isla-animal.in-cover { transition:opacity .22s ease, left .5s ease, top .5s ease; }
+.isla-animal.revealed { animation:hide-animal-peek .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes hide-animal-peek {
+  0% { opacity:0; transform:translate(-50%,-35%) scale(.45) rotate(-8deg); }
+  65% { opacity:1; transform:translate(-50%,-58%) scale(1.14) rotate(5deg); }
+  100% { opacity:1; transform:translate(-50%,-50%) rotate(var(--tilt)); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .scene-cover.reacting .cover-art,
+  .isla-animal.revealed { animation:none; }
+}
