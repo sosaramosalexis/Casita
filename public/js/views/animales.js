@@ -1,6 +1,7 @@
 /* A quiet animal room: look, listen and learn with no game pressure. */
 import * as audio from "../audio.js";
 import { t, animalName } from "../content.js";
+import { store } from "../store.js";
 import { HABITATS } from "./isla.js";
 
 export function animales(app, content, options) {
@@ -36,7 +37,7 @@ export function animales(app, content, options) {
     grid.querySelectorAll(".animal-room-card").forEach(function (item) {
       item.classList.toggle("selected", item === card);
     });
-    const isEnglish = document.documentElement.lang === "en" || localStorage.getItem("casita.lang") === "en";
+    const isEnglish = store.lang() === "en";
     fact.innerHTML = '<strong class="animal-room-fact-name">' + (isEnglish ? animal.en : animal.es) + '</strong><p>' +
       (isEnglish ? animal.factEn : animal.factEs) + '</p><span>' +
       (isEnglish ? animal.soundEn : animal.soundEs) + '</span>';
