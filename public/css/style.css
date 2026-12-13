@@ -2035,3 +2035,48 @@ button:focus-visible, a:focus-visible {
  .adventure-selected { padding:10px; }
 }
 @media (prefers-reduced-motion:reduce) { .adventure-world { transition:none; } }
+
+
+/* Home screen: four big category doors keep the playroom calm and uncluttered. */
+.home { justify-content:flex-start; align-items:center; overflow:auto; padding:clamp(4px,1vmin,12px) 0; gap:clamp(8px,1.5vmin,16px); }
+.home-featured-adventure { flex:0 0 auto; }
+.home-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(12px,2.5vmin,28px); width:min(100%,1050px); margin:auto; }
+.home-category {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(5px,1vmin,12px);
+  min-height:clamp(190px,38vmin,340px); padding:clamp(12px,2.2vmin,24px);
+  border:4px solid #344b7b; border-radius:25px 19px 27px 21px;
+  background:repeating-linear-gradient(5deg,transparent 0 13px,#94704a10 14px 16px),#fff1d5;
+  box-shadow:0 8px 0 #344b7b35,inset 0 2px 0 #fff9;
+  color:#344b7b; cursor:pointer; transform:rotate(var(--category-tilt)); transition:transform .16s ease,box-shadow .16s ease;
+}
+.home-category:active { transform:translateY(4px) rotate(0); box-shadow:0 3px 0 #344b7b35; }
+.home-category-art { display:grid; place-items:center; width:clamp(66px,12vmin,112px); aspect-ratio:1; border:3px solid #344b7b; border-radius:48% 52% 43% 57%; background:#fff9e9; font-size:clamp(2.6rem,6.5vmin,4.6rem); box-shadow:inset 0 3px 0 #fff; }
+.home-category strong { font:clamp(1.45rem,3.2vmin,2.4rem) var(--title); }
+.home-category small { color:#795d47; font-size:clamp(.78rem,1.65vmin,1.05rem); text-align:center; }
+.home-category-open { margin-top:5px; padding:5px 14px; border:2px solid #344b7b; border-radius:999px; background:#fff8e7; font:1rem var(--title); }
+.home-category.learning .home-category-art { background:#f8e4a8; }
+.home-category.games .home-category-art { background:#dce9bd; }
+.home-category.creativity .home-category-art { background:#f3d4d5; }
+.home-category.music .home-category-art { background:#e8d9ef; }
+.home-category-detail { width:min(100%,850px); margin:auto; }
+.home-category-back { margin:0 0 10px; padding:8px 14px; border:2px solid #344b7b; border-radius:14px; background:#fff2d6; color:#344b7b; font:1rem var(--title); cursor:pointer; }
+.home-category-heading { display:flex; align-items:center; justify-content:center; gap:12px; margin:0 auto 14px; color:#344b7b; }
+.home-category-heading > span { font-size:clamp(2.2rem,5vmin,3.6rem); }
+.home-category-heading h2 { margin:0; font:clamp(1.5rem,3.5vmin,2.5rem) var(--title); }
+.home-category-heading p { margin:0; color:#795d47; font-size:.9rem; }
+.home-activities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.6vmin,14px); }
+.home-activity { display:flex; align-items:center; gap:12px; min-height:clamp(86px,15vmin,130px); padding:10px 14px; border:3px solid #344b7b; border-radius:18px 22px 16px 20px; background:#fff1d8; box-shadow:0 5px 0 #344b7b30; color:#344b7b; text-align:left; cursor:pointer; }
+.home-activity:active { transform:translateY(3px); box-shadow:0 2px 0 #344b7b30; }
+.home-activity-art { display:grid; place-items:center; flex:0 0 clamp(48px,8vmin,72px); aspect-ratio:1; border:2px solid #344b7b; border-radius:15px; background:#fff9e9; font-size:clamp(1.8rem,4vmin,2.8rem); }
+.home-activity-copy { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; }
+.home-activity-copy strong { font:clamp(1rem,2.2vmin,1.45rem) var(--title); }
+.home-activity-copy small { color:#795d47; font-size:clamp(.75rem,1.5vmin,.95rem); }
+.home-activity-arrow { font-size:1.5rem; }
+.home-category:focus-visible,.home-activity:focus-visible,.home-category-back:focus-visible { outline:4px dashed #d79d30; outline-offset:3px; }
+@media (max-width:700px),(orientation:portrait) {
+  .home-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .home-category { min-height:clamp(150px,27vmin,220px); }
+  .home-activities { grid-template-columns:1fr; }
+  .home-featured-adventure { margin-bottom:4px; }
+}
+@media (prefers-reduced-motion:reduce) { .home-category { transition:none; } }
