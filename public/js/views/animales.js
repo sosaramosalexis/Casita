@@ -37,7 +37,7 @@ export function animales(app, content) {
   el.className = "view animal-world";
   el.innerHTML =
     '<header class="animal-world-heading"><div><h2>' + t("Mundo Animal", "Animal World") + '</h2><p>' +
-      t("Conoce a los 21 animales. Toca uno para descubrir más.", "Meet all 21 animals. Tap one to discover more.") +
+      t("Conoce a los 22 animales. Toca uno para descubrir más.", "Meet all 22 animals. Tap one to discover more.") +
     '</p></div><span class="animal-world-leaf" aria-hidden="true">🌿</span></header>' +
     '<div class="animal-world-layout"><div class="animal-world-grid" id="animalWorldGrid" aria-label="' + t("Animales", "Animals") + '"></div>' +
     '<aside class="animal-world-profile" id="animalWorldProfile" aria-live="polite"><div class="animal-world-empty"><span>🐾</span><strong>' + t("¿A quién quieres conocer?", "Who would you like to meet?") + '</strong><small>' + t("Escoge un animal.", "Choose an animal.") + '</small></div></aside></div>';
