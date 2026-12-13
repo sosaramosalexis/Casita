@@ -84,8 +84,29 @@ function render() {
     app.innerHTML = '<div class="card" style="margin:auto">No se pudo abrir esta pantalla. Revisa la consola.<br><small>' + (e && e.message) + "</small></div>";
   }
 
+  if (location.hash && !["#/album","#/padre"].includes(location.hash.split("?")[0])) mountDiscoveryDock(app, location.hash);
   syncLang();
   updateStickers();
+}
+
+
+function mountDiscoveryDock(root, hash) {
+  const route=hash.split("?")[0];
+  const map={
+    "#/animales":[["#/isla","🙈",["¡Te encontré!","Hide and Seek"]],["#/rebanio","🐑",["Reúne a la familia","Gather the Herd"]],["#/piano","🎹",["El piano","The Piano"]]],
+    "#/isla":[["#/rebanio","🐑",["Reúne a la familia","Gather the Herd"]],["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/colores","🧺",["Canasta de colores","Color Basket"]]],
+    "#/rebanio":[["#/isla","🙈",["¡Te encontré!","Hide and Seek"]],["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/piano","🎹",["El piano","The Piano"]]],
+    "#/formas":[["#/colores","🧺",["Canasta de colores","Color Basket"]],["#/pintar","🎨",["Pintar","Paint"]],["#/animales","🐾",["Conocer animales","Meet the animals"]]],
+    "#/colores":[["#/formas","⭐",["Casita de formas","Shape House"]],["#/pintar","🎨",["Pintar","Paint"]],["#/isla","🙈",["¡Te encontré!","Hide and Seek"]]],
+    "#/pintar":[["#/colores","🧺",["Canasta de colores","Color Basket"]],["#/formas","⭐",["Casita de formas","Shape House"]],["#/animales","🐾",["Conocer animales","Meet the animals"]]],
+    "#/piano":[["#/contar","🔢",["Contar","Count"]],["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/isla","🙈",["¡Te encontré!","Hide and Seek"]]],
+    "#/contar":[["#/piano","🎹",["El piano","The Piano"]],["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/formas","⭐",["Casita de formas","Shape House"]]]
+  };
+  const choices=map[route]||[["#/animales","🐾",["Conocer animales","Meet the animals"]],["#/formas","⭐",["Casita de formas","Shape House"]],["#/piano","🎹",["El piano","The Piano"]]];
+  const dock=document.createElement("aside");dock.className="discovery-dock";
+  dock.innerHTML='<div class="discovery-dock-title">'+(store.lang()==="en"?"Try another":"Prueba también")+'</div>'+choices.map(c=>'<button class="discovery-dock-item" data-discovery-go="'+c[0]+'"><span>'+c[1]+'</span><small>'+(store.lang()==="en"?c[2][1]:c[2][0])+'</small></button>').join("")+'<button class="discovery-dock-world" data-discovery-go="">🏡 '+(store.lang()==="en"?"Explore worlds":"Explorar mundos")+'</button>';
+  dock.addEventListener("click",e=>{const b=e.target.closest("[data-discovery-go]");if(b)location.hash=b.dataset.discoveryGo});
+  root.appendChild(dock);
 }
 
 /* ---------- events ---------- */
