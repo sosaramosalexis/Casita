@@ -116,8 +116,16 @@ export function wanted(app, content) {
     const f=faces.find(x=>x.wanted);
     if(f){ctx.save();ctx.beginPath();ctx.arc(f.x,f.y,f.r+5,0,Math.PI*2);ctx.strokeStyle="#f0a52c";ctx.lineWidth=5;ctx.stroke();ctx.restore();}
     $("#wMessage").textContent=t("TIEMPO AGOTADO — ¡Ahí estaba!","TIME UP — There he was!");
-    window.dispatchEvent(new CustomEvent("casita:activity-complete"));
-    confetti();
+    const panel=document.createElement("div");
+    panel.className="wanted-gameover";
+    panel.innerHTML='<div class="wanted-gameover-panel"><strong>GAME OVER</strong><span>'+t("PUNTUACIÓN","SCORE")+'</span><b>'+String(score).padStart(4,"0")+'</b><button type="button">'+t("JUGAR OTRA VEZ","PLAY AGAIN")+'</button></div>';
+    root.appendChild(panel);
+    panel.querySelector("button").addEventListener("click",()=>{
+      panel.remove();ended=false;score=0;seconds=10;level=1;last=0;
+      $("#wScore").textContent="0000";$("#wTime").textContent="10";
+      newRound();timer=setInterval(()=>{if(disposed||ended)return;seconds=Math.max(0,seconds-1);$("#wTime").textContent=seconds;if(seconds<=0)finish();},1000);
+      raf=requestAnimationFrame(frame);
+    });
   }
   function hit(x,y){
     if(ended)return;
