@@ -139,6 +139,7 @@ export function colores(app, options) {
     if (matched.size === items.length) {
       prompt.textContent = t("¡Todas las cosas encontraron su color!", "Everything found its color!");
       [523.25,659.25,783.99].forEach(function (freq, i) { audio.playTone(freq, i * 0.12, 0.34, 0.14); });
+      window.dispatchEvent(new CustomEvent("casita:activity-complete"));
       confetti();
       round++;
       later(function () { again.hidden = false; }, 650);
