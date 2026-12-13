@@ -2156,3 +2156,10 @@ button:focus-visible, a:focus-visible {
 @media (max-width:700px),(orientation:portrait) { .animal-room-grid { grid-template-columns:repeat(3,minmax(0,1fr));gap:7px; } .animal-room-card { min-height:105px;padding:6px; } .animal-room-card img { width:54px;height:54px; } }
 @media (max-width:380px) { .animal-room-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (prefers-reduced-motion:reduce) { .animal-room-card { transition:none; } }
+
+
+/* The hidden attribute must win over component display rules. Without this,
+   .adventure-worlds { display:grid } keeps the map visible over the world menu. */
+.adventures-view [hidden] { display: none !important; }
+.adventures-view .adventure-worlds[hidden],
+.adventures-view .adventure-activities[hidden] { display: none !important; }
