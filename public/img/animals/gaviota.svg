@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="gaviota">
+  <defs><filter id="r" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="29"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+  <g filter="url(#r)" stroke="#3a2e28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 58 q18 -18 38 -6 q-6 12 -22 14 q-12 2 -16 -8 Z" fill="#f4f8fb"/>
+    <path d="M102 58 q-18 -18 -38 -6 q6 12 22 14 q12 2 16 -8 Z" fill="#f4f8fb"/>
+    <path d="M22 52 q14 -10 30 -2" fill="none" stroke="#c9d6df" stroke-width="3"/>
+    <path d="M98 52 q-14 -10 -30 -2" fill="none" stroke="#c9d6df" stroke-width="3"/>
+    <ellipse cx="60" cy="66" rx="26" ry="30" fill="#f4f8fb"/>
+    <circle cx="60" cy="44" r="20" fill="#f4f8fb"/>
+    <circle cx="52" cy="42" r="3.5" fill="#2b211b" stroke="none"/>
+    <circle cx="68" cy="42" r="3.5" fill="#2b211b" stroke="none"/>
+    <path d="M60 46 L74 52 L60 58 Z" fill="#f2a33d"/>
+    <path d="M44 88 q-4 8 2 10 M76 88 q4 8 -2 10" fill="none" stroke="#f2a33d" stroke-width="4"/>
+    <path d="M40 70 q-6 6 -4 12 M80 70 q6 6 4 12" fill="none" stroke-width="3" opacity=".5"/>
+  </g>
+</svg>

@@ -1,0 +1,246 @@
+/* A gentle catch game: animals wander into biome-specific cover and can be found again. */
+
+import * as audio from "../audio.js";
+import { store } from "../store.js";
+import { t } from "../content.js";
+
+const HABITATS = [
+  { id: "granja", es: "La granja", en: "Farm", animals: ["vaca", "cerdo", "perro", "oveja", "gallina", "pato"], covers: [
+    { id: "seto", kind: "bush", es: "arbusto", en: "bush", x: 24, y: 72 },
+    { id: "heno", kind: "hay", es: "heno", en: "haystack", x: 75, y: 69 },
+    { id: "cerca", kind: "fence", es: "cerca", en: "fence", x: 49, y: 76 },
+    { id: "manzano", kind: "tree", es: "manzano", en: "apple tree", x: 12, y: 57 },
+    { id: "maiz", kind: "flowers", es: "maizal", en: "corn patch", x: 88, y: 76 },
+  ] },
+  { id: "selva", es: "La selva", en: "Jungle", animals: ["leon", "pajaro", "coqui", "gato"], covers: [
+    { id: "palmera", kind: "tree", es: "árbol", en: "tree", x: 19, y: 62 },
+    { id: "hojas", kind: "bush", es: "arbusto", en: "bush", x: 78, y: 72 },
+    { id: "helechos", kind: "fern", es: "helechos", en: "ferns", x: 52, y: 78 },
+    { id: "lianas", kind: "vine", es: "lianas", en: "vines", x: 88, y: 52 },
+    { id: "tronco", kind: "log", es: "tronco", en: "fallen log", x: 12, y: 80 },
+  ] },
+  { id: "laguna", es: "La laguna", en: "Pond", animals: ["pato", "pajaro", "coqui", "gato"], covers: [
+    { id: "juncos", kind: "reeds", es: "juncos", en: "reeds", x: 20, y: 64 },
+    { id: "nenufar", kind: "lily", es: "nenúfar", en: "lily pad", x: 76, y: 67 },
+    { id: "piedras", kind: "rocks", es: "piedras", en: "rocks", x: 49, y: 78 },
+    { id: "totora", kind: "reeds", es: "totora", en: "tall reeds", x: 89, y: 61 },
+    { id: "orilla", kind: "bush", es: "orilla", en: "shore bush", x: 10, y: 80 },
+  ] },
+  { id: "jardin", es: "El jardín", en: "Garden", animals: ["perro", "gato", "pajaro", "coqui"], covers: [
+    { id: "seto", kind: "bush", es: "arbusto", en: "bush", x: 21, y: 72 },
+    { id: "flores", kind: "flowers", es: "flores", en: "flowers", x: 77, y: 71 },
+    { id: "arbol", kind: "tree", es: "árbol", en: "tree", x: 51, y: 56 },
+    { id: "maceta", kind: "pot", es: "maceta", en: "flowerpot", x: 91, y: 82 },
+    { id: "regadera", kind: "watering", es: "regadera", en: "watering can", x: 10, y: 81 },
+  ] },
+  { id: "sabana", es: "La sabana", en: "Savanna", animals: ["elefante", "cebra", "mono"], covers: [
+    { id: "acacia", kind: "tree", es: "acacia", en: "acacia tree", x: 18, y: 58 },
+    { id: "pasto", kind: "grass", es: "pasto alto", en: "tall grass", x: 38, y: 80 },
+    { id: "termitero", kind: "mound", es: "termitero", en: "termite mound", x: 60, y: 72 },
+    { id: "rocas", kind: "rocks", es: "rocas", en: "rocks", x: 82, y: 66 },
+    { id: "arbusto", kind: "bush", es: "arbusto", en: "bush", x: 91, y: 82 },
+  ] },
+  { id: "bosque", es: "El bosque", en: "Forest", animals: ["buho", "lobo", "zorro"], covers: [
+    { id: "pino", kind: "pine", es: "pino", en: "pine tree", x: 16, y: 56 },
+    { id: "seta", kind: "mushroom", es: "seta", en: "mushroom", x: 38, y: 82 },
+    { id: "tronco", kind: "log", es: "tronco", en: "fallen log", x: 60, y: 76 },
+    { id: "helecho", kind: "fern", es: "helechos", en: "ferns", x: 81, y: 70 },
+    { id: "arbusto", kind: "bush", es: "arbusto", en: "bush", x: 91, y: 84 },
+  ] },
+  { id: "oceano", es: "El océano", en: "Ocean", animals: ["ballena", "delfin", "gaviota"], covers: [
+    { id: "islote", kind: "tree", es: "islote", en: "islet", x: 12, y: 54 },
+    { id: "ola", kind: "wave", es: "ola", en: "wave", x: 33, y: 74 },
+    { id: "coral", kind: "coral", es: "coral", en: "coral", x: 55, y: 82 },
+    { id: "roca", kind: "rocks", es: "roca", en: "rock", x: 78, y: 70 },
+    { id: "alga", kind: "seaweed", es: "alga", en: "seaweed", x: 91, y: 82 },
+  ] },
+  { id: "polo", es: "El polo", en: "Polar", animals: ["pinguino", "foca", "osopolar"], covers: [
+    { id: "tempano", kind: "ice", es: "témpano", en: "iceberg", x: 18, y: 60 },
+    { id: "nieve", kind: "snowdrift", es: "nieve", en: "snowdrift", x: 39, y: 82 },
+    { id: "cueva", kind: "cave", es: "cueva de hielo", en: "ice cave", x: 62, y: 72 },
+    { id: "rocas", kind: "rocks", es: "rocas", en: "rocks", x: 82, y: 66 },
+    { id: "arbusto", kind: "bush", es: "arbusto", en: "bush", x: 93, y: 84 },
+  ] },
+];
+
+export function isla(app, content) {
+  let selected = HABITATS[0];
+  let disposed = false;
+  let caughtCount = 0;
+  let runTimer = null;
+  const timers = new Set();
+  const spots = [[14, 48], [35, 30], [57, 48], [79, 36], [88, 58], [28, 59]];
+  function later(fn, ms) {
+    const id = setTimeout(function () {
+      timers.delete(id);
+      if (!disposed) fn();
+    }, ms);
+    timers.add(id);
+    return id;
+  }
+  const el = document.createElement("section");
+  el.className = "view isla-view";
+  el.innerHTML =
+    '<div class="habitat-header"><div class="habitat-tabs" role="group" aria-label="' + t("Elige un lugar", "Choose a place") + '">' +
+      HABITATS.map(function (h) {
+        return '<button class="habitat-tab" data-habitat="' + h.id + '">' + t(h.es, h.en) + "</button>";
+      }).join("") +
+    '</div><div class="habitat-count" role="status" aria-live="polite"><span aria-hidden="true">🐾</span><strong id="animalCountNumber"></strong><span id="animalCountLabel"></span></div></div>' +
+    '<div class="isla-scene" id="scene">' +
+      '<div class="scene-sun"></div><div class="scene-flora" id="flora"></div><div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>' +
+      '<div class="scene-covers" id="covers"></div>' +
+      '<div class="scene-animals" id="animals"></div>' +
+    "</div>" +
+    '<div class="isla-caption" id="caption">' + t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them") + "</div>";
+  app.appendChild(el);
+
+  const scene = el.querySelector("#scene");
+  const flora = el.querySelector("#flora");
+  const coversEl = el.querySelector("#covers");
+  const animalLayer = el.querySelector("#animals");
+  const caption = el.querySelector("#caption");
+  const animalCountNumber = el.querySelector("#animalCountNumber");
+  const animalCountLabel = el.querySelector("#animalCountLabel");
+  const tabs = Array.prototype.slice.call(el.querySelectorAll(".habitat-tab"));
+
+  function paint() {
+    timers.forEach(clearTimeout);
+    timers.clear();
+    runTimer = null;
+    scene.dataset.habitat = selected.id;
+    caughtCount = 0;
+    updateCatchCount();
+    flora.className = "scene-flora flora-" + selected.id;
+    coversEl.innerHTML = selected.covers.map(function (cover) {
+      const label = store.lang() === "en" ? cover.en : cover.es;
+      return '<button class="scene-cover cover-' + cover.kind + '" data-cover="' + cover.id + '" aria-label="' + label + '" style="--x:' + cover.x + '%;--y:' + cover.y + '%">' +
+        '<span class="cover-art" aria-hidden="true"></span><b class="cover-taunt" aria-hidden="true"></b></button>';
+    }).join("");
+    animalLayer.innerHTML = selected.animals.map(function (id, i) {
+      const a = content.byId[id];
+      if (!a) return "";
+      const p = spots[i % spots.length];
+      const name = store.lang() === "en" ? a.en : a.es;
+      return '<button class="isla-animal" data-id="' + id + '" data-spot="' + i + '" aria-label="' + name + '" style="--x:' + p[0] + '%;--y:' + p[1] + '%;--tilt:' + (i % 2 ? "4deg" : "-4deg") + '">' +
+        '<img src="img/animals/' + id + '" alt="" draggable="false" decoding="async"><span>' + name + '</span><b class="catch-pop" aria-hidden="true"></b></button>';
+    }).join("");
+    tabs.forEach(function (b) { b.classList.toggle("on", b.dataset.habitat === selected.id); });
+    scheduleRun();
+  }
+
+  function updateCatchCount() {
+    animalCountNumber.textContent = caughtCount + " / " + selected.animals.length;
+    animalCountLabel.textContent = t("capturados", "caught");
+  }
+
+  function scheduleRun() {
+    if (runTimer || disposed) return;
+    runTimer = later(function () {
+      runTimer = null;
+      const hiddenCount = Array.prototype.filter.call(animalLayer.children, function (animal) {
+        return !!animal.dataset.cover && !animal.classList.contains("captured");
+      }).length;
+      const available = Array.prototype.filter.call(animalLayer.children, function (animal) {
+        return !animal.classList.contains("captured") && !animal.dataset.cover;
+      });
+      if (!available.length) return;
+      // Several animals can hide together, keeping the scene lively.
+      if (hiddenCount >= 3) {
+        scheduleRun();
+        return;
+      }
+      const button = available[Math.floor(Math.random() * available.length)];
+      const occupied = Array.prototype.map.call(animalLayer.children, function (animal) { return animal.dataset.cover; });
+      const openCovers = selected.covers.filter(function (item) { return occupied.indexOf(item.id) === -1; });
+      if (!openCovers.length) return;
+      const cover = openCovers[Math.floor(Math.random() * openCovers.length)];
+      const coverButton = coversEl.querySelector('[data-cover="' + cover.id + '"]');
+      if (!coverButton) return;
+      const taunt = coverButton.querySelector(".cover-taunt");
+      button.dataset.cover = cover.id;
+      button.classList.add("in-cover");
+      button.classList.add("hiding");
+      taunt.textContent = t("¡No me atrapas!", "Too slow!");
+      taunt.classList.remove("show");
+      void taunt.offsetWidth;
+      taunt.classList.add("show");
+      coverButton.classList.add("rustle");
+      button.style.setProperty("--x", cover.x + "%");
+      button.style.setProperty("--y", cover.y + "%");
+      later(function () {
+        button.classList.remove("hiding");
+        coverButton.classList.remove("rustle");
+      }, 800);
+      scheduleRun();
+    }, 1800 + Math.random() * 1200);
+  }
+
+  function revealCover(coverButton) {
+    const cover = selected.covers.find(function (item) { return item.id === coverButton.dataset.cover; });
+    if (!cover) return;
+    const hidden = Array.prototype.find.call(animalLayer.children, function (animal) {
+      return animal.dataset.cover === cover.id && !animal.classList.contains("captured");
+    });
+    coverButton.classList.add("rustle");
+    if (!hidden) {
+      caption.textContent = t("¡No hay nadie ahí!", "No one is hiding there!");
+      later(function () { coverButton.classList.remove("rustle"); }, 550);
+      return;
+    }
+    const taunt = coverButton.querySelector(".cover-taunt");
+    hidden.dataset.cover = "";
+    hidden.classList.remove("in-cover", "hiding");
+    hidden.style.setProperty("--x", Math.min(90, cover.x + 8) + "%");
+    hidden.style.setProperty("--y", Math.max(25, cover.y - 14) + "%");
+    hidden.classList.add("revealed");
+    taunt.textContent = t("¡Me encontraste!", "You found me!");
+    taunt.classList.remove("show");
+    void taunt.offsetWidth;
+    taunt.classList.add("show");
+    caption.textContent = t("¡Lo encontraste! ¡Presiona OK para atraparlo!", "There it is! Press OK to catch it!");
+    later(function () {
+      coverButton.classList.remove("rustle");
+      taunt.classList.remove("show");
+      hidden.classList.remove("revealed");
+      if (!hidden.classList.contains("captured")) scheduleRun();
+    }, 900);
+  }
+
+  function onClick(e) {
+    const cover = e.target.closest(".scene-cover");
+    if (cover) { revealCover(cover); return; }
+    const tab = e.target.closest(".habitat-tab");
+    if (tab) {
+      selected = HABITATS.find(function (h) { return h.id === tab.dataset.habitat; }) || selected;
+      audio.silence();
+      caption.textContent = t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
+      paint();
+      return;
+    }
+    const button = e.target.closest(".isla-animal");
+    if (!button) return;
+    const a = content.byId[button.dataset.id];
+    if (!a) return;
+    button.classList.remove("caught");
+    void button.offsetWidth;
+    button.classList.add("caught");
+    button.classList.add("captured");
+    caughtCount++;
+    updateCatchCount();
+    const catchPop = button.querySelector(".catch-pop");
+    catchPop.textContent = t("¡Te atrapé!", "Gotcha!");
+    catchPop.classList.add("show");
+    caption.textContent = store.lang() === "en" ? a.en + "! " + a.factEn : a.es + "! " + a.factEs;
+    if (!audio.playAnimalSound(a.id)) audio.playMissingSound();
+    if (caughtCount === selected.animals.length) {
+      later(function () {
+        caption.textContent = t("¡Los encontraste todos!", "You found them all!");
+        later(paint, 1700);
+      }, 900);
+    } else scheduleRun();
+  }
+
+  el.addEventListener("click", onClick);
+  paint();
+  return { cleanup: function () { disposed = true; timers.forEach(clearTimeout); timers.clear(); el.removeEventListener("click", onClick); } };
+}

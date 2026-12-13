@@ -1,0 +1,13 @@
+{
+  "name": "casita",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Casita - a tiny offline world of learning games for a toddler (Spanish + English)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

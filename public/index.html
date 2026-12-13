@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fdf3dc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>La Casita</title>
+  <link rel="icon" type="image/png" href="img/animals/coqui.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- Magic-Remote firefly pointer -->
+  <div id="firefly" aria-hidden="true">
+    <span class="trail t4"></span>
+    <span class="trail t3"></span>
+    <span class="trail t2"></span>
+    <span class="trail t1"></span>
+    <span class="core"></span>
+  </div>
+
+  <div id="splash" class="splash">
+    <div class="splash-animals" aria-hidden="true">
+      <img src="img/animals/vaca" alt="" decoding="async" style="--d:0s">
+      <img src="img/animals/gato" alt="" decoding="async" style="--d:.2s">
+      <img src="img/animals/coqui" alt="" decoding="async" style="--d:.4s">
+    </div>
+    <h1 class="logo">La Casita</h1>
+    <p class="tagline">jugar &middot; aprender &middot; en dos idiomas</p>
+    <button id="startBtn" class="start-btn">
+      <span class="start-es">Toca para empezar</span>
+      <span class="start-en">Tap to start</span>
+    </button>
+    <div class="loader" hidden><i></i><span>Cargando&hellip;</span></div>
+  </div>
+
+  <div id="shell" hidden>
+    <header id="topbar">
+      <button id="backBtn" class="round-btn back" hidden aria-label="Volver">&#8592;</button>
+      <div class="titles">
+        <h1 id="viewTitle">La Casita</h1>
+        <span id="viewSub"></span>
+      </div>
+      <div class="top-actions">
+        <div id="langSwitch" class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button data-lang="es" title="Español">ES</button>
+          <button data-lang="en" title="English">EN</button>
+          <button data-lang="dos" title="Los dos">ES+EN</button>
+        </div>
+        <button id="albumBtn" class="round-btn album" aria-label="Álbum">
+          <span class="star">&#9733;</span><span id="stickerCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="app"></main>
+
+    <a class="dad-link" href="#/padre">papá</a>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

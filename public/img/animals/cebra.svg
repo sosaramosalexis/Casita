@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="cebra">
+  <defs><filter id="r" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="22"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+  <g filter="url(#r)" stroke="#3a2e28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="44" cy="28" r="7" fill="#3a2e28" stroke="none"/>
+    <circle cx="56" cy="24" r="7" fill="#3a2e28" stroke="none"/>
+    <circle cx="68" cy="24" r="7" fill="#3a2e28" stroke="none"/>
+    <circle cx="80" cy="28" r="7" fill="#3a2e28" stroke="none"/>
+    <path d="M36 44 L28 14 L50 30 Z" fill="#f4f6f8"/>
+    <path d="M84 44 L92 14 L70 30 Z" fill="#f4f6f8"/>
+    <path d="M39 38 L34 22 L46 31 Z" fill="#e3b1ad" stroke="none"/>
+    <path d="M81 38 L86 22 L74 31 Z" fill="#e3b1ad" stroke="none"/>
+    <ellipse cx="60" cy="62" rx="33" ry="36" fill="#f4f6f8"/>
+    <path d="M37 46 q8 7 5 18 M50 34 q3 8 -1 15 M70 34 q-3 8 1 15 M83 46 q-8 7 -5 18" fill="none" stroke="#3a2e28" stroke-width="6"/>
+    <ellipse cx="60" cy="82" rx="19" ry="14" fill="#cfd6dc"/>
+    <ellipse cx="48" cy="56" rx="4.5" ry="5.5" fill="#2b211b" stroke="none"/>
+    <ellipse cx="72" cy="56" rx="4.5" ry="5.5" fill="#2b211b" stroke="none"/>
+    <circle cx="49.5" cy="54" r="1.6" fill="#fff" stroke="none"/>
+    <circle cx="73.5" cy="54" r="1.6" fill="#fff" stroke="none"/>
+    <ellipse cx="54" cy="80" rx="2.5" ry="3" fill="#3a2e28" stroke="none"/>
+    <ellipse cx="66" cy="80" rx="2.5" ry="3" fill="#3a2e28" stroke="none"/>
+    <path d="M60 84 q-6 7 -11 2 M60 84 q6 7 11 2" fill="none" stroke-width="3"/>
+  </g>
+</svg>

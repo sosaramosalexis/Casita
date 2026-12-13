@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="lobo">
+  <defs><filter id="r" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="25"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+  <g filter="url(#r)" stroke="#3a2e28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 44 L30 12 L54 30 Z" fill="#9aa7b0"/>
+    <path d="M88 44 L90 12 L66 30 Z" fill="#9aa7b0"/>
+    <path d="M36 38 L35 20 L47 30 Z" fill="#d8b3ae" stroke="none"/>
+    <path d="M84 38 L85 20 L73 30 Z" fill="#d8b3ae" stroke="none"/>
+    <path d="M28 60 q-10 4 -8 14 q8 2 12 -4 Z" fill="#9aa7b0"/>
+    <path d="M92 60 q10 4 8 14 q-8 2 -12 -4 Z" fill="#9aa7b0"/>
+    <circle cx="60" cy="60" r="34" fill="#9aa7b0"/>
+    <ellipse cx="60" cy="80" rx="20" ry="15" fill="#d5dde2"/>
+    <ellipse cx="48" cy="55" rx="4.5" ry="5.5" fill="#2b211b" stroke="none"/>
+    <ellipse cx="72" cy="55" rx="4.5" ry="5.5" fill="#2b211b" stroke="none"/>
+    <circle cx="49.5" cy="53" r="1.6" fill="#fff" stroke="none"/>
+    <circle cx="73.5" cy="53" r="1.6" fill="#fff" stroke="none"/>
+    <ellipse cx="60" cy="76" rx="5" ry="4" fill="#2b211b" stroke="none"/>
+    <path d="M60 80 q-7 8 -13 3 M60 80 q7 8 13 3" fill="none" stroke-width="3"/>
+    <path d="M34 68 q4 4 0 8 M86 68 q-4 4 0 8" fill="none" stroke-width="3" opacity=".5"/>
+  </g>
+</svg>

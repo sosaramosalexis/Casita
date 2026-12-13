@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="cerdo">
+  <defs><filter id="r" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="21"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+  <g filter="url(#r)" stroke="#3a2e28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 40 L34 18 L54 32 Z" fill="#e8879c"/>
+    <path d="M90 40 L86 18 L66 32 Z" fill="#e8879c"/>
+    <circle cx="60" cy="62" r="34" fill="#f4a6b8"/>
+    <ellipse cx="46" cy="54" rx="5" ry="6" fill="#2b211b" stroke="none"/>
+    <ellipse cx="74" cy="54" rx="5" ry="6" fill="#2b211b" stroke="none"/>
+    <circle cx="47.5" cy="52" r="1.8" fill="#fff" stroke="none"/>
+    <circle cx="75.5" cy="52" r="1.8" fill="#fff" stroke="none"/>
+    <ellipse cx="60" cy="74" rx="18" ry="13" fill="#e8879c"/>
+    <ellipse cx="53" cy="74" rx="2.6" ry="3.4" fill="#a45f70" stroke="none"/>
+    <ellipse cx="67" cy="74" rx="2.6" ry="3.4" fill="#a45f70" stroke="none"/>
+    <path d="M52 90 q8 6 16 0" fill="none" stroke-width="3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,196 @@
+/* Casita — boot, routing and the splash gate. */
+
+import { loadContent, confetti } from "./content.js";
+import { store } from "./store.js";
+import * as audio from "./audio.js";
+
+import { home } from "./views/home.js";
+import { piano } from "./views/piano.js";
+import { counting } from "./views/counting.js";
+import { isla } from "./views/isla.js";
+import { album } from "./views/album.js";
+import { padre } from "./views/padre.js";
+import { painting } from "./views/painting.js";
+
+const app = document.getElementById("app");
+const shell = document.getElementById("shell");
+const splash = document.getElementById("splash");
+const startBtn = document.getElementById("startBtn");
+const backBtn = document.getElementById("backBtn");
+const albumBtn = document.getElementById("albumBtn");
+const stickerCountEl = document.getElementById("stickerCount");
+const titleEl = document.getElementById("viewTitle");
+const subEl = document.getElementById("viewSub");
+const langBtns = Array.prototype.slice.call(document.querySelectorAll("#langSwitch button"));
+
+let content = null;
+let cleanup = null;
+
+const routes = {
+  "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
+  "#/piano": { view: piano, title: ["El piano", "The piano"], sub: ["los animales cantan", "the animals sing"] },
+  "#/contar": { view: counting, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
+  "#/isla": { view: function (node) { return isla(node, content); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
+  "#/pintar": { view: painting, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
+  "#/album": { view: album, title: ["Mi álbum", "My album"], sub: ["los animales que conoces", "the animals you know"] },
+  "#/padre": { view: padre, title: ["Para papá", "For dad"], sub: ["ajustes y contenido", "settings and content"] },
+};
+
+function label(pair) {
+  return store.lang() === "en" ? pair[1] : pair[0];
+}
+
+function syncLang() {
+  const lang = store.lang();
+  langBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.lang === lang); });
+}
+
+function updateStickers() {
+  stickerCountEl.textContent = String(store.stickerCount());
+}
+
+function render() {
+  if (!content) return;
+  document.body.classList.toggle("painting-active", location.hash === "#/pintar");
+  const route = routes[location.hash] || routes[""];
+
+  if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
+  audio.silence();
+  app.innerHTML = "";
+
+  titleEl.textContent = label(route.title);
+  subEl.textContent = label(route.sub);
+  const isHome = !location.hash;
+  backBtn.hidden = isHome;
+  albumBtn.style.visibility = location.hash === "#/album" ? "hidden" : "visible";
+
+  try {
+    const r = route.view(app, content);
+    cleanup = typeof r === "function" ? r : (r && r.cleanup) || null;
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = '<div class="card" style="margin:auto">No se pudo abrir esta pantalla. Revisa la consola.<br><small>' + (e && e.message) + "</small></div>";
+  }
+
+  syncLang();
+  updateStickers();
+}
+
+/* ---------- events ---------- */
+
+window.addEventListener("hashchange", render);
+window.addEventListener("casita:lang", function () { syncLang(); render(); });
+window.addEventListener("casita:stickers", updateStickers);
+window.addEventListener("casita:confetti", confetti);
+
+langBtns.forEach(function (b) {
+  b.addEventListener("click", function () {
+    if (store.lang() === b.dataset.lang) return;
+    store.setLang(b.dataset.lang);
+    window.dispatchEvent(new CustomEvent("casita:lang"));
+  });
+});
+
+backBtn.addEventListener("click", function () { location.hash = ""; });
+albumBtn.addEventListener("click", function () {
+  location.hash = location.hash === "#/album" ? "" : "#/album";
+});
+
+/* The parent page is hold-to-open so a toddler can't wander in. A plain
+   click (mouse) or Enter (keyboard, detail === 0) is not enough. */
+const dadLink = document.querySelector(".dad-link");
+let dadTimer = null;
+function cancelDad() {
+  if (dadTimer) { clearTimeout(dadTimer); dadTimer = null; }
+  dadLink.classList.remove("arming");
+}
+dadLink.addEventListener("pointerdown", function (e) {
+  if (e.button && e.button !== 0) return;
+  cancelDad();
+  dadLink.classList.add("arming");
+  dadTimer = setTimeout(function () {
+    dadTimer = null;
+    dadLink.classList.remove("arming");
+    location.hash = "#/padre";
+  }, 1100);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(function (type) {
+  dadLink.addEventListener(type, cancelDad);
+});
+dadLink.addEventListener("click", function (e) {
+  /* keyboard activation still works; pointer users must hold */
+  if (e.detail !== 0) e.preventDefault();
+});
+
+initPointer();
+syncLang();
+updateStickers();
+
+const isTV = /web0s|webos|smart-tv|netcast|hbbtv/i.test(navigator.userAgent) ||
+  /^\/tv\/?$/.test(location.pathname) ||
+  /(?:^|[?&])mode=tv(?:&|$)/.test(location.search) ||
+  /(?:^|[?&])tv=1(?:&|$)/.test(location.search);
+if (isTV) document.body.classList.add("tv");
+
+function bundledAudioIds(data) {
+  return fetch("api/audio-manifest", { cache: "no-cache" })
+    .then(function (res) { return res.ok ? res.json() : { files: [] }; })
+    .then(function (manifest) {
+      const have = new Set((manifest.files || []).map(function (file) {
+        return file.replace(/\.[^.]+$/, "");
+      }));
+      return data.animals.map(function (a) { return a.id; }).filter(function (id) {
+        return have.has(id);
+      });
+    })
+    .catch(function () {
+      // Older server without the manifest: try every bundled name.
+      return data.animals.map(function (a) { return a.id; });
+    });
+}
+
+/* ---------- splash ---------- */
+
+let startRequested = false;
+function startApp() {
+  if (startRequested) return;
+  startRequested = true;
+  startBtn.disabled = true;
+  const loader = document.querySelector(".loader");
+  const loaderText = loader.querySelector("span");
+  loader.hidden = false;
+
+  function go() {
+    splash.classList.add("hide");
+    shell.hidden = false;
+    render();
+    setTimeout(function () { if (splash.parentNode) splash.remove(); }, 750);
+  }
+
+  // The playroom is data-independent. Enter it now so a failed or slow
+  // animals.json request can never strand the user on the start screen.
+  content = content || { animals: [], byId: {} };
+  go();
+  audio.setVolume(store.volume());
+  // TV browsers may reject Web Audio initialization. Keep that from aborting
+  // the start transition; the interface still works without sound.
+  try { audio.unlock(); } catch (e) { console.warn("audio unlock failed", e); }
+  loadContent()
+    .then(function (data) {
+      content = data;
+      render();
+      // Audio decode can stall on older TV browsers. Load it after entering.
+      bundledAudioIds(data).then(function (ids) {
+        return audio.preload(ids, function (p) {
+          loaderText.textContent = "Cargando… " + Math.round(p * 100) + "%";
+        });
+      }).catch(function (e) { console.warn("audio preload failed", e); });
+    })
+    .catch(function (e) {
+      console.error("content load failed", e);
+      content = content || { animals: [], byId: {} };
+      app.innerHTML = '<div class="card" role="alert" style="margin:auto">No se pudo cargar el contenido. Recarga la página / Could not load game content. Reload the page.</div>';
+    });
+}
+startBtn.addEventListener("pointerdown", startApp);
+startBtn.addEventListener("click", startApp);

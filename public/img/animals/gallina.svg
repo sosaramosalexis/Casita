@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="gallina">
+  <defs><filter id="r" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></defs>
+  <g filter="url(#r)" stroke="#3a2e28" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 32 q0 -14 7 -14 q2 8 5 10 q3 -12 8 -12 q3 10 8 16 Z" fill="#e04b3c" stroke-width="4"/>
+    <circle cx="60" cy="62" r="31" fill="#fbf7ee"/>
+    <circle cx="50" cy="56" r="5" fill="#2b211b" stroke="none"/>
+    <circle cx="51.5" cy="54" r="1.7" fill="#fff" stroke="none"/>
+    <path d="M60 62 L82 70 L60 78 Z" fill="#f2a33d"/>
+    <path d="M56 80 q4 10 9 4 q4 -6 8 -2" fill="#e04b3c" stroke-width="3.5"/>
+    <path d="M44 44 q8 -4 14 -2 M76 44 q-8 -4 -14 -2" fill="none" stroke-width="3"/>
+  </g>
+</svg>
