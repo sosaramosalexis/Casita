@@ -30,6 +30,7 @@ const langBtns = Array.prototype.slice.call(document.querySelectorAll("#langSwit
 
 let content = null;
 let cleanup = null;
+let activeDiscoveryDock = null;
 
 const routes = {
   "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
@@ -69,6 +70,7 @@ function render() {
   if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
   audio.silence();
   app.innerHTML = "";
+  activeDiscoveryDock = null;
 
   titleEl.textContent = label(route.title);
   subEl.textContent = label(route.sub);
@@ -106,16 +108,18 @@ function mountDiscoveryDock(root, hash) {
   const dock=document.createElement("aside");dock.className="discovery-dock";
   dock.innerHTML='<div class="discovery-dock-title">'+(store.lang()==="en"?"Try another":"Prueba también")+'</div>'+choices.map(c=>'<button class="discovery-dock-item" data-discovery-go="'+c[0]+'"><span>'+c[1]+'</span><small>'+(store.lang()==="en"?c[2][1]:c[2][0])+'</small></button>').join("")+'<button class="discovery-dock-world" data-discovery-go="">🏡 '+(store.lang()==="en"?"Explore worlds":"Explorar mundos")+'</button>';
   dock.addEventListener("click",e=>{const b=e.target.closest("[data-discovery-go]");if(b)location.hash=b.dataset.discoveryGo});
-  window.addEventListener("casita:activity-complete", function celebrateNext() {
-    dock.classList.add("is-suggesting");
-    const title=dock.querySelector(".discovery-dock-title");
-    if(title) title.textContent=store.lang()==="en"?"What shall we explore next?":"¿Qué exploramos ahora?";
-  }, {once:true});
+  activeDiscoveryDock = dock;
   root.appendChild(dock);
 }
 
 /* ---------- events ---------- */
 
+window.addEventListener("casita:activity-complete", function () {
+  if (!activeDiscoveryDock) return;
+  activeDiscoveryDock.classList.add("is-suggesting");
+  const title = activeDiscoveryDock.querySelector(".discovery-dock-title");
+  if (title) title.textContent = store.lang() === "en" ? "What shall we explore next?" : "¿Qué exploramos ahora?";
+});
 window.addEventListener("hashchange", render);
 window.addEventListener("casita:lang", function () { syncLang(); render(); });
 window.addEventListener("casita:stickers", updateStickers);
