@@ -982,3 +982,144 @@ body.tv .slot:not(.got) img { filter: none; }
 }
 .shape-portal-art { display:flex; align-items:center; justify-content:center; gap:12px; min-height:21vh; }
 .shape-portal-art .shape-art { width:clamp(52px,8vmin,90px); height:clamp(52px,8vmin,90px); }
+
+
+/* ---------- Shape House: wax-crayon, hand-built storybook finish ---------- */
+.shape-house {
+  border: 5px solid var(--ink);
+  border-radius: 30px 25px 27px 23px;
+  background:
+    repeating-linear-gradient(4deg, transparent 0 18px, #b7834b0c 19px 21px),
+    linear-gradient(165deg, #fff4d9 0%, #f8e5bb 54%, #eacb91 100%);
+  box-shadow:
+    inset 0 5px 0 #fffdf2,
+    inset 0 -9px 0 #b7834b22,
+    0 8px 0 #8b674544,
+    0 13px 22px #59412c1c;
+}
+.shape-house::before {
+  content:"";
+  position:absolute;
+  inset:8px;
+  border:2px dashed #a77b5155;
+  border-radius:20px 17px 19px 15px;
+  pointer-events:none;
+}
+.shape-roof {
+  left:-6%;
+  right:-6%;
+  top:-29%;
+  height:40%;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:
+    repeating-linear-gradient(168deg, transparent 0 9px, #9e49372b 10px 12px),
+    linear-gradient(145deg,#f39a78 0%,#df7655 52%,#bf5946 100%);
+  filter:drop-shadow(0 5px 0 #79463855);
+  text-shadow:2px 3px 0 #8d493b66;
+}
+.shape-roof::after {
+  content:"";
+  position:absolute;
+  left:12%; right:12%; bottom:8%;
+  height:5px;
+  border-radius:50%;
+  background:#fff2d477;
+  transform:rotate(-2deg);
+}
+.shape-door {
+  border:4px solid #80563a;
+  border-bottom:0;
+  background:
+    repeating-linear-gradient(92deg,transparent 0 13px,#80563a18 14px 16px),
+    linear-gradient(90deg,#d49a68,#bd8056 55%,#a96b49);
+  box-shadow:inset 4px 0 0 #f3c28a66, inset -5px 0 0 #70452e22;
+}
+.shape-slot {
+  position:relative;
+  border:4px dashed #98734e;
+  border-radius:24px 19px 23px 20px;
+  background:
+    radial-gradient(ellipse at 30% 20%,#fffefa 0%,#fff8e7 70%,#f0dfbd 100%);
+  box-shadow:inset 0 5px 10px #8b674522,0 3px 0 #8b674422;
+}
+.shape-slot::after {
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:2px dotted #b18b5f66;
+  border-radius:17px 13px 18px 14px;
+  pointer-events:none;
+}
+.shape-slot.hint { border-color:#d59b2e; background:#fff3c9; }
+.shape-slot.filled {
+  border:4px solid #668e53;
+  background:linear-gradient(145deg,#edf6d9,#d5e9bd);
+  box-shadow:inset 0 3px 8px #668e5322,0 4px 0 #668e5344;
+}
+.shape-piece {
+  position:relative;
+  border:4px solid var(--ink);
+  border-radius:23px 19px 24px 20px;
+  background:
+    repeating-linear-gradient(7deg,transparent 0 15px,#b7834b0a 16px 18px),
+    linear-gradient(145deg,#fffefa,#f8efd9);
+  box-shadow:inset 0 4px 0 #fff,0 6px 0 #8b674444,0 10px 16px #59412c14;
+}
+.shape-piece::after {
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:2px dashed #9a795333;
+  border-radius:16px 13px 17px 14px;
+  pointer-events:none;
+}
+.shape-piece.selected {
+  background:linear-gradient(145deg,#fff8d9,#f7df9a);
+  box-shadow:inset 0 4px 0 #fff9d9,0 7px 0 #8b674444,0 12px 18px #59412c22;
+}
+.shape-piece.placed { opacity:.36; filter:saturate(.7); }
+
+/* The shapes should feel like chunky wax crayons, not flat UI icons. */
+.shape-art {
+  position:relative;
+  isolation:isolate;
+  border:2px solid #3a2e2833;
+  filter:drop-shadow(0 4px 0 #5b46352c) drop-shadow(0 7px 5px #5b46351c);
+  background:
+    radial-gradient(ellipse at 28% 18%,#ffffffa8 0%,#ffffff35 24%,transparent 48%),
+    linear-gradient(145deg,#ffffff33 0%,transparent 35%,#4b332322 100%),
+    var(--shape-color,#f6c344);
+  box-shadow:inset 3px 4px 0 #ffffff66,inset -4px -6px 0 #49352526;
+}
+.shape-art::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  clip-path:inherit;
+  background:
+    repeating-linear-gradient(13deg,transparent 0 5px,#fff7 6px,transparent 7px 11px),
+    repeating-linear-gradient(103deg,transparent 0 9px,#4b33220c 10px,transparent 11px 15px);
+  opacity:.34;
+  mix-blend-mode:soft-light;
+  pointer-events:none;
+}
+.shape-circle { --shape-color:#ed91a4; border-radius:48% 52% 50% 47%; transform:rotate(-5deg); }
+.shape-star { --shape-color:#f6c344; transform:rotate(5deg); }
+.shape-square { --shape-color:#69a8df; border-radius:10px 7px 11px 8px; transform:rotate(-3deg); }
+.shape-triangle { --shape-color:#79bd69; transform:rotate(3deg); }
+.shape-slot .shape-art {
+  filter:drop-shadow(0 2px 0 #5b463522);
+  box-shadow:inset 2px 3px 0 #ffffff66,inset -3px -4px 0 #49352522;
+}
+.shape-slot .shape-art::after { opacity:.22; }
+.shape-slot.filled .shape-art { animation:crayon-place .42s cubic-bezier(.2,.8,.2,1); }
+@keyframes crayon-place {
+  0% { transform:scale(.72) rotate(-9deg); }
+  65% { transform:scale(1.12) rotate(4deg); }
+  100% { transform:scale(1) rotate(0); }
+}
+.shape-portal-art .shape-art { filter:drop-shadow(0 5px 0 #5b463533) drop-shadow(0 8px 4px #5b463522); }
+@media (prefers-reduced-motion:reduce) {
+  .shape-slot.filled .shape-art { animation:none; }
+}
