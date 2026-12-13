@@ -3,26 +3,31 @@ import { t } from "../content.js";
 
 const WORLDS = [
   { id:"farm", es:"La granja", en:"The Farm", noteEs:"Conoce a los animales de la granja", noteEn:"Meet the farm animals", art:"farm", activities:[
-    { route:"#/isla?habitat=granja", es:"Isla Animal", en:"Animal Island", descEs:"Busca y conoce animales", descEn:"Find and meet animals", icon:"🐮" },
+    { route:"#/animales?habitat=granja", es:"Conocer los animales", en:"Meet the animals", descEs:"Míralos y escucha sus sonidos tranquilamente", descEn:"Look at them and listen to their sounds", icon:"🐮" },
+    { route:"#/isla?habitat=granja", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca los animales que se esconden", descEn:"Find the animals hiding", icon:"🙈" },
     { route:"#/rebanio?habitat=granja", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a cada animal a volver a casa", descEn:"Help every animal find its family", icon:"🐑" }
   ]},
   { id:"forest", es:"El bosque", en:"The Forest", noteEs:"Un mundo lleno de sorpresas", noteEn:"A world full of surprises", art:"forest", activities:[
-    { route:"#/isla?habitat=bosque", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca quién se esconde", descEn:"Find the animals hiding", icon:"🦊" },
+    { route:"#/animales?habitat=bosque", es:"Conocer los animales", en:"Meet the animals", descEs:"Míralos y escucha sus sonidos tranquilamente", descEn:"Look at them and listen to their sounds", icon:"🦊" },
+    { route:"#/isla?habitat=bosque", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca quién se esconde", descEn:"Find the animals hiding", icon:"🙈" },
     { route:"#/rebanio?habitat=bosque", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Devuelve los animalitos a casa", descEn:"Bring the little animals home", icon:"🐺" }
   ]},
   { id:"ocean", es:"El océano", en:"The Ocean", noteEs:"Bajo las olas hay mucho por descubrir", noteEn:"There's so much beneath the waves", art:"ocean", activities:[
-    { route:"#/isla?habitat=oceano", es:"Isla Animal", en:"Animal Island", descEs:"Descubre los animales marinos", descEn:"Discover ocean animals", icon:"🐬" },
+    { route:"#/animales?habitat=oceano", es:"Conocer los animales", en:"Meet the animals", descEs:"Mira y escucha a los animales marinos", descEn:"Look at and listen to ocean animals", icon:"🐬" },
+    { route:"#/isla?habitat=oceano", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca los animales que se esconden", descEn:"Find the animals hiding", icon:"🙈" },
     { route:"#/rebanio?habitat=oceano", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales a reunirse", descEn:"Help the animals reunite", icon:"🐳" }
   ]},
   { id:"garden", es:"El jardín", en:"The Garden", noteEs:"Colores, formas y creatividad", noteEn:"Colors, shapes and creativity", art:"garden", activities:[
-    { route:"#/isla?habitat=jardin", es:"Isla Animal", en:"Animal Island", descEs:"Encuentra a los animalitos del jardín", descEn:"Find the garden animals", icon:"🐦" },
+    { route:"#/animales?habitat=jardin", es:"Conocer los animales", en:"Meet the animals", descEs:"Un encuentro tranquilo con ellos", descEn:"A quiet visit with them", icon:"🐦" },
+    { route:"#/isla?habitat=jardin", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca los animalitos escondidos", descEn:"Find the little animals hiding", icon:"🙈" },
     { route:"#/rebanio?habitat=jardin", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales del jardín", descEn:"Help the garden animals reunite", icon:"🐸" },
     { route:"#/colores?world=garden", es:"La canasta de colores", en:"Color Basket", descEs:"Ordena cada cosa por color", descEn:"Sort everything by color", icon:"🧺" },
     { route:"#/formas?world=garden", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
     { route:"#/pintar?world=garden", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
   ]},
   { id:"music", es:"La pradera musical", en:"Musical Meadow", noteEs:"Un lugar donde la música despierta a todos", noteEn:"A place where music wakes everyone up", art:"music", activities:[
-    { route:"#/isla?habitat=pradera", es:"Isla Animal", en:"Animal Island", descEs:"Descubre los animales músicos", descEn:"Meet the musical meadow animals", icon:"🐦" },
+    { route:"#/animales?habitat=pradera", es:"Conocer los animales", en:"Meet the animals", descEs:"Escucha a los animalitos de la pradera", descEn:"Listen to the meadow animals", icon:"🐦" },
+    { route:"#/isla?habitat=pradera", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca los animalitos escondidos", descEn:"Find the little animals hiding", icon:"🙈" },
     { route:"#/rebanio?habitat=pradera", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Reúne a los animalitos cantores", descEn:"Bring the singing animals together", icon:"🐸" },
     { route:"#/piano?world=music", es:"El piano", en:"The Piano", descEs:"Los animales cantan", descEn:"The animals sing", icon:"🎹" },
     { route:"#/contar?world=music", es:"Contar", en:"Count", descEs:"Cuenta del 1 al 10", descEn:"Count from 1 to 10", icon:"🔢" }
@@ -68,7 +73,7 @@ export function aventuras(app) {
           '<span class="door-copy"><strong>' + t(activity.es, activity.en) + '</strong><small>' + t(activity.descEs, activity.descEn) + '</small></span>' +
           '<span class="door-arrow" aria-hidden="true">→</span></button>';
       }).join("") + '</div>';
-    el.querySelector("#adventureBack").addEventListener("click", function () {
+    activitiesEl.querySelectorAll("[data-go]").forEach(function (button) {\n      button.addEventListener("click", function () { location.hash = button.dataset.go; });\n    });\n    el.querySelector("#adventureBack").addEventListener("click", function () {
       activitiesEl.hidden = true;
       activitiesEl.innerHTML = "";
       worldsEl.hidden = false;
@@ -83,8 +88,7 @@ export function aventuras(app) {
     const button = e.target.closest("[data-go]");
     if (button) location.hash = button.dataset.go;
   }
-  worldsEl.addEventListener("click", onWorldClick);
-  activitiesEl.addEventListener("click", onActivityClick);
+  // Bind directly to each real button. This is more reliable on touch browsers\n  // and TV remotes than depending only on delegated click events.\n  worldsEl.querySelectorAll("[data-world]").forEach(function (button) {\n    button.addEventListener("click", function () { showWorld(button.dataset.world); });\n  });\n  worldsEl.addEventListener("click", onWorldClick);\n  activitiesEl.addEventListener("click", onActivityClick);
 
   return { cleanup:function () {
     worldsEl.removeEventListener("click", onWorldClick);
