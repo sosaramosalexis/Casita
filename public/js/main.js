@@ -16,6 +16,7 @@ import { formas } from "./views/formas.js";
 import { colores } from "./views/colores.js";
 import { aventuras } from "./views/aventuras.js";
 import { animales } from "./views/animales.js";
+import { wanted } from "./views/wanted.js";
 
 const app = document.getElementById("app");
 const shell = document.getElementById("shell");
@@ -36,6 +37,7 @@ const routes = {
   "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
   "#/piano": { view: function (node, data, params) { return piano(node, data, { world: params.get("world") }); }, title: ["El piano", "The piano"], sub: ["los animales cantan", "the animals sing"] },
   "#/contar": { view: function (node, data, params) { return counting(node, data, { world: params.get("world") }); }, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
+  "#/wanted": { view: wanted, title: ["¡Se busca!", "Wanted!"], sub: ["encuentra al animal", "find the animal"] },
   "#/animales": { view: function (node, data, params) { return animales(node, data, { habitat: params.get("habitat") }); }, title: ["Mundo Animal", "Animal World"], sub: ["un ratito tranquilo", "a quiet little visit"] },
   "#/isla": { view: function (node, data, params) { return isla(node, data, { habitat: params.get("habitat") }); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
   "#/rebanio": { view: function (node, data, params) { return rebanio(node, data, { habitat: params.get("habitat") }); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
@@ -106,7 +108,8 @@ function mountDiscoveryDock(root, hash) {
     "#/colores":[["#/formas","⭐",["Formas","Shapes"]],["#/pintar","🎨",["Pintar","Paint"]],["#/isla","🙈",["¡Te encontré!","Hide and Seek"]]],
     "#/pintar":[["#/colores","🧺",["Canasta de colores","Color Basket"]],["#/formas","⭐",["Formas","Shapes"]],["#/animales","🐾",["Mundo Animal","Animal World"]]],
     "#/piano":[["#/contar","🔢",["Contar","Count"]],["#/animales","🐾",["Mundo Animal","Animal World"]],["#/isla","🙈",["¡Te encontré!","Hide and Seek"]]],
-    "#/contar":[["#/piano","🎹",["El piano","The Piano"]],["#/animales","🐾",["Mundo Animal","Animal World"]],["#/formas","⭐",["Formas","Shapes"]]]
+    "#/contar":[["#/wanted","🔎",["¡Se busca!","Wanted!"]],["#/piano","🎹",["El piano","The Piano"]],["#/animales","🐾",["Mundo Animal","Animal World"]]],
+    "#/wanted":[["#/isla","🙈",["¡Te encontré!","Hide and Seek"]],["#/contar","🔢",["Contar","Count"]],["#/animales","🐾",["Mundo Animal","Animal World"]]]
   };
   const choices=(map[route]||[["#/animales","🐾",["Mundo Animal","Animal World"]],["#/formas","⭐",["Formas","Shapes"]],["#/piano","🎹",["El piano","The Piano"]]]).map(function(choice){
     let destination=choice[0];
