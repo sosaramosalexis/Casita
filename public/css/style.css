@@ -727,7 +727,8 @@ body.tv .slot:not(.got) img { filter: none; }
 .herd-selected .herd-stray { animation:pulse .7s ease-in-out infinite; }
 .herd-selected .herd-stray img { filter:drop-shadow(0 0 8px #ffd85a); }
 .herd-reunited { background:#dff2cfcc; border-color:#fff; animation:pop .4s ease; }
-.herd-returning .herd-stray { animation:pop .55s ease reverse; opacity:.45; }
+.herd-returning .herd-stray { pointer-events:none; }
+.herd-member.herd-welcoming { animation:pop .55s ease; }
 .herd-footer { display:flex; align-items:center; justify-content:space-between; min-height:2.8rem; gap:1em; }
 .herd-footer #herdProgress { font-size:clamp(.85rem,1.7vmin,1.2rem); opacity:.7; }
 .herd-footer .big-btn { min-height:2.7rem; padding:.35em 1.2em; }
