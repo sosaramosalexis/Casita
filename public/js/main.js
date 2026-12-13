@@ -106,6 +106,11 @@ function mountDiscoveryDock(root, hash) {
   const dock=document.createElement("aside");dock.className="discovery-dock";
   dock.innerHTML='<div class="discovery-dock-title">'+(store.lang()==="en"?"Try another":"Prueba también")+'</div>'+choices.map(c=>'<button class="discovery-dock-item" data-discovery-go="'+c[0]+'"><span>'+c[1]+'</span><small>'+(store.lang()==="en"?c[2][1]:c[2][0])+'</small></button>').join("")+'<button class="discovery-dock-world" data-discovery-go="">🏡 '+(store.lang()==="en"?"Explore worlds":"Explorar mundos")+'</button>';
   dock.addEventListener("click",e=>{const b=e.target.closest("[data-discovery-go]");if(b)location.hash=b.dataset.discoveryGo});
+  window.addEventListener("casita:activity-complete", function celebrateNext() {
+    dock.classList.add("is-suggesting");
+    const title=dock.querySelector(".discovery-dock-title");
+    if(title) title.textContent=store.lang()==="en"?"What shall we explore next?":"¿Qué exploramos ahora?";
+  }, {once:true});
   root.appendChild(dock);
 }
 
