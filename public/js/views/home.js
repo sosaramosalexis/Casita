@@ -32,6 +32,11 @@ export function home(app) {
         '<span class="label">' + t("La casita de las formas", "Shape House") + "</span>" +
         '<span class="sub">' + t("círculos, estrellas y más", "circles, stars and more") + "</span>" +
       "</button>" +
+      '<button class="portal" data-go="#/colores" style="--tilt:1.1deg">' +
+        '<span class="color-portal-art" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="label">' + t("La canasta de colores", "Color Basket") + "</span>" +
+        '<span class="sub">' + t("ordena por color", "sort by color") + "</span>" +
+      "</button>" +
       '<button class="portal" data-go="#/pintar" style="--tilt:-1deg">' +
         '<img src="img/objects/paint" decoding="async" alt="">' +
         '<span class="label">' + t("Pintar", "Paint") + "</span>" +
