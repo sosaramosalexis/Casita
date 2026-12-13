@@ -7,7 +7,7 @@ import { t, confetti } from "../content.js";
 export function wanted(app, content) {
   const animals=(content.animals||[]).filter(a=>a&&a.id);
   const roster=animals.slice().sort(()=>Math.random()-.5).slice(0,4);
-  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0,revealTimer=0,phase="reveal";
+  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0,revealTimer=0,phase="reveal",mergeStart=0;
   let target=null,faces=[],W=0,H=0,dpr=1,images=new Map(),best=0;
   const root=document.createElement("section");
   root.className="view wanted-view wanted-arcade";
@@ -52,7 +52,7 @@ export function wanted(app, content) {
     if(!intro){intro=document.createElement("div");intro.className="wanted-reveal";root.appendChild(intro);}
     intro.innerHTML='<div class="wanted-reveal-card"><span class="wanted-reveal-kicker">'+t("SE BUSCA","WANTED")+'</span><div class="wanted-reveal-portrait"><img draggable="false" src="img/animals/'+target.id+'.svg"></div><strong>'+name(target)+'</strong><small>'+(first?t("¡MEMORIZA SU CARA!","MEMORIZE THIS FACE!"):t("¡NUEVO OBJETIVO!","NEW TARGET!"))+'</small><b>'+t("PREPÁRATE","GET READY")+'</b></div>';
     intro.classList.remove("is-leaving");
-    revealTimer=setTimeout(()=>{if(disposed||ended)return;intro.classList.add("is-leaving");setTimeout(()=>{intro.remove();phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");},220);},first?2200:1050);
+    revealTimer=setTimeout(()=>{if(disposed||ended)return;intro.classList.add("is-leaving");setTimeout(()=>{intro.remove();if(level>1&&level%5===0){beginMerge();}else{phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");}},220);},first?2200:1050);
   }
   function newRound(){
     if(disposed||ended)return;
@@ -79,6 +79,17 @@ export function wanted(app, content) {
     $("#wMessage").textContent=t("¡Prepárate!","Get ready!");
     showReveal(level===1&&score===0);
   }
+
+  function beginMerge(){
+    phase="merge";mergeStart=performance.now();
+    const cx=W/2,cy=H/2,step=Math.max(9,faces[0]?.r*.62||16);
+    faces.forEach((f,i)=>{
+      const angle=i*2.399963,ring=Math.floor(Math.sqrt(i));
+      f.mergeX=cx+Math.cos(angle)*ring*step;
+      f.mergeY=cy+Math.sin(angle)*ring*step*.72;
+    });
+    $("#wMessage").textContent=t("¡LA MULTITUD SE AGRUPA!","THE CROWD IS MERGING!");
+  }
   function drawFace(f){
     const img=load(f.animal);
     ctx.save();
@@ -103,6 +114,10 @@ export function wanted(app, content) {
     const motion=level>=3?1:0;
     for(const f of faces){
       f.phase+=dt*.001;
+      if(phase==="merge"){
+        const p=Math.min(1,(ts-mergeStart)/720),ease=1-Math.pow(1-p,3);
+        f.x+=(f.mergeX-f.x)*ease*.22;f.y+=(f.mergeY-f.y)*ease*.22;
+      }
       if(motion){
         // Each portrait wanders independently; edge rebounds and slight drift
         // create the moving crowd seen in later stages of the DS minigame.
@@ -116,6 +131,7 @@ export function wanted(app, content) {
     }
     // Draw in changing depth order so faces pass in front of / behind others.
     faces.slice().sort((a,b)=>a.y-b.y).forEach(drawFace);
+    if(phase==="merge"&&ts-mergeStart>=720){phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");}
     raf=requestAnimationFrame(frame);
   }
   function finish(){
