@@ -2382,3 +2382,31 @@ button:focus-visible, a:focus-visible {
   content:"";position:absolute;inset:28% 25%;
   background:radial-gradient(circle at 20% 35%,#9b673c 0 5%,transparent 6%),radial-gradient(circle at 68% 25%,#9b673c 0 6%,transparent 7%),radial-gradient(circle at 45% 70%,#9b673c 0 7%,transparent 8%);
 }
+
+
+/* Counting: each tapped animal keeps its own visible counting number. */
+.count-animal { position: relative; }
+.count-animal-number {
+  position: absolute;
+  top: -5%;
+  right: -3%;
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 5.2vmin, 58px);
+  height: clamp(28px, 5.2vmin, 58px);
+  border: 3px solid #344b7b;
+  border-radius: 48% 52% 46% 54%;
+  background: #f5d84b;
+  color: #344b7b;
+  font-family: var(--title);
+  font-size: clamp(1rem, 2.7vmin, 2rem);
+  line-height: 1;
+  box-shadow: 0 3px 0 #344b7b44;
+  opacity: 0;
+  transform: scale(.5) rotate(-12deg);
+  pointer-events: none;
+  transition: opacity .16s ease, transform .16s ease;
+}
+.count-animal-number.show { opacity: 1; transform: scale(1) rotate(5deg); }
+.count-group-animals { align-items: center; }
+.count-view .count-prompt { max-width: 100%; }
