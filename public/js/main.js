@@ -15,6 +15,7 @@ import { rebanio } from "./views/rebanio.js";
 import { formas } from "./views/formas.js";
 import { colores } from "./views/colores.js";
 import { aventuras } from "./views/aventuras.js";
+import { animales } from "./views/animales.js";
 
 const app = document.getElementById("app");
 const shell = document.getElementById("shell");
@@ -34,6 +35,7 @@ const routes = {
   "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
   "#/piano": { view: function (node, data, params) { return piano(node, data, { world: params.get("world") }); }, title: ["El piano", "The piano"], sub: ["los animales cantan", "the animals sing"] },
   "#/contar": { view: function (node, data, params) { return counting(node, data, { world: params.get("world") }); }, title: ["Contar", "Count"], sub: ["del 1 al 10", "from 1 to 10"] },
+  "#/animales": { view: function (node, data, params) { return animales(node, data, { habitat: params.get("habitat") }); }, title: ["Conoce a los animales", "Meet the animals"], sub: ["un ratito tranquilo", "a quiet little visit"] },
   "#/isla": { view: function (node, data, params) { return isla(node, data, { habitat: params.get("habitat") }); }, title: ["Isla Animal", "Animal Island"], sub: ["¡busca y conoce!", "find and meet them!"] },
   "#/rebanio": { view: function (node, data, params) { return rebanio(node, data, { habitat: params.get("habitat") }); }, title: ["¡Reúne a la familia!", "Gather the Herd"], sub: ["cada animal con los suyos", "bring each animal back home"] },
   "#/formas": { view: function (node, data, params) { return formas(node, data, { world: params.get("world") }); }, title: ["La casita de las formas", "Shape House"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
