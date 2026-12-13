@@ -2486,3 +2486,30 @@ button:focus-visible, a:focus-visible {
 .wanted-feedback{min-height:1.5em;font:1rem var(--title);text-align:center}
 @keyframes wanted-shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(max-width:520px){.wanted-crowd{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px}.wanted-face{border-width:2px;border-radius:10px}.wanted-target-card{width:150px}.wanted-status strong{font-size:1.2rem}}
+
+/* Wanted! faithful crowd progression: still, moving, then overlapping/hiding. */
+.wanted-level{font: .9rem var(--title);opacity:.72;text-align:center}
+.wanted-crowd{width:min(900px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.2vw,12px);padding:12px;background:#d8e9bd;border:4px solid var(--ink);border-radius:22px;isolation:isolate}
+.wanted-face{position:relative;z-index:var(--face-z,1);min-width:0;aspect-ratio:1;border:3px solid #6b7551;border-radius:14px;background:#fff4d6;display:grid;place-items:center;padding:3px;cursor:pointer;box-shadow:0 3px 0 #52633c55;touch-action:manipulation;transition:background .12s,border-color .12s}
+.wanted-face img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.wanted-face:active{transform:scale(.94)}
+.wanted-crowd.is-moving .wanted-face{animation:wanted-drift 2.2s ease-in-out var(--delay,0s) infinite alternate}
+.wanted-crowd.is-overlapping{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:0;row-gap:0;padding:16px 10px}
+.wanted-crowd.is-overlapping .wanted-face{margin:-3px;transform:scale(1.04);border-radius:18px}
+.wanted-crowd.is-overlapping.is-moving .wanted-face{animation:wanted-drift 1.8s ease-in-out var(--delay,0s) infinite alternate}
+.wanted-face.wanted-correct{background:#b8e69d;border-color:#3f8b54;animation:none!important;z-index:100!important}
+.wanted-face.wanted-wrong{animation:wanted-shake .22s}
+.wanted-face.wanted-reveal{background:#ffe27a;border:4px solid #d58b22;box-shadow:0 0 0 5px #ffe27a88;animation:wanted-pulse .65s ease-in-out infinite alternate;z-index:101!important}
+.wanted-feedback{min-height:1.5em;font:1rem var(--title);text-align:center}
+@keyframes wanted-drift{from{translate:calc(var(--drift-x,0px)*-1) calc(var(--drift-y,0px)*-1);rotate:calc(var(--tilt,0deg)*-1)}to{translate:var(--drift-x,0px) var(--drift-y,0px);rotate:var(--tilt,0deg)}}
+@keyframes wanted-pulse{from{scale:1}to{scale:1.08}}
+@keyframes wanted-shake{25%{translate:-4px 0}75%{translate:4px 0}}
+@media(max-width:520px){
+ .wanted-view{gap:7px;padding:6px 7px 16px}
+ .wanted-crowd{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:7px}
+ .wanted-face{border-width:2px;border-radius:10px;padding:1px}
+ .wanted-crowd.is-overlapping{grid-template-columns:repeat(5,minmax(0,1fr));padding:9px 5px}
+ .wanted-crowd.is-overlapping .wanted-face{margin:-2px}
+ .wanted-target-card{width:150px}
+ .wanted-status strong{font-size:1.2rem}
+}
