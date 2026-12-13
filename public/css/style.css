@@ -1601,3 +1601,24 @@ button:focus-visible, a:focus-visible {
   .herd-family-animals .herd-welcoming,
   .herd-family-animals .herd-just-arrived { animation:none; }
 }
+
+
+/* Gather the Herd: make each complete paper panel a forgiving toddler-sized touch target. */
+.herd-waiting,
+.herd-lost {
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.herd-waiting:active,
+.herd-lost:active { filter:brightness(1.035); }
+.herd-waiting:focus-visible,
+.herd-lost:focus-visible {
+  outline:4px dashed #f4c94b;
+  outline-offset:4px;
+}
+.herd-waiting .herd-animal,
+.herd-lost .herd-animal,
+.herd-home { pointer-events:none; }
