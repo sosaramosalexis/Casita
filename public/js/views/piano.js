@@ -15,7 +15,7 @@ function makeBanks(list) {
     .map(function (n) { return { number: Number(n), animals: byNumber[n] }; });
 }
 
-export function piano(app, content) {
+export function piano(app, content, options) {
   const banks = makeBanks(content.animals);
   let bankIndex = 0;
   let animals = banks.length ? banks[0].animals : [];
@@ -57,6 +57,7 @@ export function piano(app, content) {
 
   const el = document.createElement("section");
   el.className = "view piano";
+  if (options && options.world === "music") el.classList.add("world-music-active");
   el.innerHTML =
     '<div class="piano-top">' +
       '<div class="piano-controls">' +
