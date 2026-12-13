@@ -15,6 +15,8 @@ const WORLDS = [
     { route:"#/rebanio?habitat=oceano", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales a reunirse", descEn:"Help the animals reunite", icon:"🐳" }
   ]},
   { id:"garden", es:"El jardín", en:"The Garden", noteEs:"Colores, formas y creatividad", noteEn:"Colors, shapes and creativity", art:"garden", activities:[
+    { route:"#/isla?habitat=jardin", es:"Isla Animal", en:"Animal Island", descEs:"Encuentra a los animalitos del jardín", descEn:"Find the garden animals", icon:"🐦" },
+    { route:"#/rebanio?habitat=jardin", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Ayuda a los animales del jardín", descEn:"Help the garden animals reunite", icon:"🐸" },
     { route:"#/colores?world=garden", es:"La canasta de colores", en:"Color Basket", descEs:"Ordena cada cosa por color", descEn:"Sort everything by color", icon:"🧺" },
     { route:"#/formas?world=garden", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
     { route:"#/pintar?world=garden", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
