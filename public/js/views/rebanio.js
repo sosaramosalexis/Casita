@@ -105,8 +105,17 @@ export function rebanio(app, content) {
     audio.playTone(523.25,0,.22,.13);
     audio.playTone(659.25,.16,.24,.13);
     audio.playTone(783.99,.32,.3,.13);
-    rescued++; updateProgress(); if(rescued%3===0)confetti();
+    rescued++; updateProgress(); confetti();
     later(()=>{
+      strays.forEach(button=>{
+        const image=button.querySelector("img");
+        image.style.visibility="";
+        button.classList.remove("herd-stray");
+        button.classList.add("herd-member","herd-just-arrived");
+        button.dataset.side="family";
+        waiting.querySelector(".herd-family-animals").appendChild(button);
+      });
+      waiting.querySelectorAll(".herd-member").forEach(member=>member.classList.add("herd-welcoming"));
       flightLayer.replaceChildren();
       again.hidden=false;
       again.textContent=t("Siguiente lugar","Next biome");
