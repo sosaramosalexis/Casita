@@ -5,7 +5,7 @@ import { t, confetti } from "../content.js";
 
 export function wanted(app, content) {
   const all=(content.animals||[]).filter(a=>a&&a.id);
-  const preferred=["perro","gato","vaca","cerdo","oveja","gallina","pato","pajaro","coqui","elefante","cebra","mono","buho","lobo","zorro","ballena","delfin","gaviota","pinguino","foca","osopolar"];
+  const preferred=["leon","perro","gato","vaca","cerdo","oveja","gallina","pato","pajaro","coqui","elefante","cebra","mono","buho","lobo","zorro","ballena","delfin","gaviota","pinguino","foca","osopolar"];
   const pool=preferred.map(id=>all.find(a=>a.id===id)).filter(Boolean);
   if(pool.length<4){
     const fallback=all.filter(a=>!pool.some(p=>p.id===a.id));
