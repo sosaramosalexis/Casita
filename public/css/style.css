@@ -706,3 +706,36 @@ body.tv .slot:not(.got) img { filter: none; }
   .family-card { border-width:3px; border-radius:15px; }
   .family-animals img { width:34%; }
 }
+
+
+/* ---------- biome-based family reunion ---------- */
+.herd-view { align-items:stretch; justify-content:space-between; gap:clamp(5px,1vmin,12px); }
+.herd-heading { text-align:center; }
+.herd-biome { display:inline-block; border-radius:999px; padding:.18em .9em; background:#fff0bf; font-weight:800; font-size:clamp(.85rem,1.7vmin,1.25rem); }
+.herd-instructions { font-family:var(--title); font-size:clamp(1.1rem,2.8vmin,2.35rem); text-align:center; margin-top:.2em; }
+.herd-scene { width:100%; min-height:0; flex:1; display:block; }
+.herd-waiting,.herd-lost { position:absolute; z-index:5; top:35%; transform:translate(-50%,-50%); width:40%; min-height:42%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35em; border:3px solid #ffffffaa; border-radius:24px; background:#ffffffa8; padding:.45em; }
+.herd-waiting { left:72%; }
+.herd-lost { left:25%; }
+.herd-label { font-weight:900; text-align:center; font-size:clamp(.8rem,1.8vmin,1.3rem); color:#354b35; }
+.herd-family-animals,.herd-lost-animals { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:clamp(0px,.5vmin,6px); width:100%; }
+.herd-animal { border:0; background:transparent; padding:0; cursor:pointer; }
+.herd-animal img { display:block; width:clamp(48px,8vmin,100px); height:clamp(48px,8vmin,100px); object-fit:contain; }
+.herd-stray img { width:clamp(65px,11vmin,125px); height:clamp(65px,11vmin,125px); }
+.herd-home { border:2px solid #477b49; border-radius:999px; background:#e2f3d7; padding:.35em .75em; font-size:clamp(.7rem,1.4vmin,1rem); font-weight:800; cursor:pointer; }
+.herd-path { position:absolute; z-index:3; left:38%; top:52%; width:25%; text-align:center; color:#fff9d5; font-size:clamp(1rem,3vmin,2.4rem); text-shadow:0 2px 4px #526b45; pointer-events:none; }
+.herd-selected .herd-stray { animation:pulse .7s ease-in-out infinite; }
+.herd-selected .herd-stray img { filter:drop-shadow(0 0 8px #ffd85a); }
+.herd-reunited { background:#dff2cfcc; border-color:#fff; animation:pop .4s ease; }
+.herd-returning .herd-stray { animation:pop .55s ease reverse; opacity:.45; }
+.herd-footer { display:flex; align-items:center; justify-content:space-between; min-height:2.8rem; gap:1em; }
+.herd-footer #herdProgress { font-size:clamp(.85rem,1.7vmin,1.2rem); opacity:.7; }
+.herd-footer .big-btn { min-height:2.7rem; padding:.35em 1.2em; }
+@media (max-width:600px), (orientation:portrait) {
+ .herd-waiting,.herd-lost { width:46%; top:40%; min-height:40%; padding:.2em; }
+ .herd-waiting { left:74%; }
+ .herd-lost { left:25%; }
+ .herd-animal img { width:clamp(35px,8vmin,75px); height:clamp(35px,8vmin,75px); }
+ .herd-stray img { width:clamp(55px,11vmin,100px); height:clamp(55px,11vmin,100px); }
+ .herd-path { left:36%; width:28%; }
+}
