@@ -110,27 +110,29 @@ function sendJson(res, status, data) {
 }
 
 async function updateStatus() {
-  const [branch, current, remote] = await Promise.all([
+  const [branch, current, remote, dirty] = await Promise.all([
     run("git", ["branch", "--show-current"]),
     run("git", ["rev-parse", "HEAD"]),
     run("git", ["ls-remote", UPDATE_REMOTE, "refs/heads/" + UPDATE_BRANCH]),
+    run("git", ["status", "--porcelain", "--untracked-files=all"]),
   ]);
+  if (branch !== UPDATE_BRANCH) throw new Error("La instalación no está en la rama main.");
+  if (dirty) throw new Error("Hay cambios locales; no se puede ofrecer una actualización segura.");
   const remoteSha = remote.trim().split(/\s+/)[0] || "";
   if (!/^[a-f0-9]{40}$/i.test(remoteSha)) throw new Error("GitHub no devolvió un commit válido.");
-  const result = { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: current !== remoteSha, commits: [] };
-  if (result.available) {
-    const response = await fetch("https://api.github.com/repos/sosaramosalexis/Casita/compare/" + current + "..." + remoteSha, {
-      headers: { "Accept": "application/vnd.github+json", "User-Agent": "Casita-Updater" },
-      signal: AbortSignal.timeout(12000)
-    });
-    if (response.ok) {
-      const comparison = await response.json();
-      result.commits = (comparison.commits || []).slice(0, 12).map(item => ({
-        sha: item.sha.slice(0, 7),
-        message: String(item.commit.message || "").split("\n")[0].slice(0, 180)
-      }));
-    }
-  }
+  const result = { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: false, commits: [] };
+  if (current === remoteSha) return result;
+  const response = await fetch("https://api.github.com/repos/sosaramosalexis/Casita/compare/" + current + "..." + remoteSha, {
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "Casita-Updater" },
+    signal: AbortSignal.timeout(12000)
+  });
+  if (!response.ok) throw new Error("GitHub no pudo comparar las versiones (" + response.status + ").");
+  const comparison = await response.json();
+  result.available = Number(comparison.ahead_by) > 0 && Number(comparison.behind_by) === 0;
+  result.commits = (comparison.commits || []).slice(0, 12).map(item => ({
+    sha: item.sha.slice(0, 7),
+    message: String(item.commit.message || "").split("\n")[0].slice(0, 180)
+  }));
   return result;
 }
 
