@@ -136,10 +136,40 @@ export function memoryMatch(app, content) {
       dealTimer = setTimeout(() => {
         if (disposed) return;
         board.querySelectorAll(".memory-card").forEach(c => c.classList.remove("is-dealing"));
-        locked = false;
-        setMessage("¡Encuentra las parejas iguales!","Find the matching pairs!");
+        shufflePositions(2);
       }, cards.length*65 + 520);
     }, 1180);
+  }
+  function shufflePositions(passesLeft) {
+    if (disposed) return;
+    locked = true;
+    dealer.classList.remove("is-shuffling");
+    void dealer.offsetWidth;
+    dealer.classList.add("is-shuffling");
+    const current = Array.from(board.children);
+    const before = new Map(current.map(card => [card, card.getBoundingClientRect()]));
+    shuffle(current).forEach(card => board.appendChild(card));
+    current.forEach(card => {
+      const a = before.get(card), b = card.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (card.animate && (dx || dy)) {
+        card.animate([
+          { transform: `translate(${dx}px,${dy}px) rotate(${(Math.random()*18-9).toFixed(1)}deg)` },
+          { transform: "translate(0,0) rotate(0)" }
+        ], { duration: 520, easing: "cubic-bezier(.2,.75,.25,1)" });
+      }
+    });
+    $("#mDealerText").textContent = t("¡Mezclando las cartas!","Shuffling the cards!");
+    if (passesLeft > 1) {
+      dealTimer = setTimeout(() => shufflePositions(passesLeft - 1), 590);
+    } else {
+      dealTimer = setTimeout(() => {
+        if (disposed) return;
+        dealer.classList.remove("is-shuffling");
+        locked = false;
+        setMessage("¡Encuentra las parejas iguales!","Find the matching pairs!");
+      }, 590);
+    }
   }
   function gameOver() {
     locked = true;
