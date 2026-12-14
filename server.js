@@ -43,7 +43,7 @@ function sameOrigin(req) {
   if (!origin || !req.headers.host) return false;
   try {
     const parsed = new URL(origin);
-    const hostname = parsed.hostname.replace(/^\\[|\\]$/g, "");
+    const hostname = parsed.hostname;
     const allowedHost = hostname === "localhost" || hostname === "127.0.0.1" || lanAddresses().includes(hostname);
     return allowedHost && parsed.protocol === "http:" && parsed.host === req.headers.host &&
       parsed.origin === "http://" + req.headers.host;
