@@ -92,7 +92,7 @@ export function padre(app, content) {
     updateCheck.disabled = true;
     updateApply.hidden = true;
     updateMessage("Descargando cambios de GitHub…");
-    fetch("/api/update/pull", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    fetch("/api/update/pull", { method: "POST" })
       .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
       .then(function (data) {
         updateMessage(data.message + (data.after ? " (" + data.before + " → " + data.after + ")" : ""));
@@ -107,7 +107,7 @@ export function padre(app, content) {
     updateInProgress = true;
     updateApply.disabled = true;
     updateMessage("Reiniciando Casita…");
-    fetch("/api/update/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    fetch("/api/update/apply", { method: "POST" })
       .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
       .then(function () { updateMessage("Reinicio solicitado. La página se recargará en unos segundos…"); setTimeout(function () { location.reload(); }, 4500); })
       .catch(function (error) { updateMessage("No se pudo reiniciar: " + error.message); updateApply.disabled = false; updateInProgress = false; });
