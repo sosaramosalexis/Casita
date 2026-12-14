@@ -202,7 +202,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/update/pair" && req.method === "POST") {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origen no autorizado." });
-    if (!/^application\\/json(?:;|$)/i.test(req.headers["content-type"] || "")) return sendJson(res, 415, { error: "Se requiere JSON." });
+    if (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "")) return sendJson(res, 415, { error: "Se requiere JSON." });
     const peer = req.socket.remoteAddress || "unknown";
     const attempts = pairingFailures.get(peer) || { count: 0, until: Date.now() + 15 * 60 * 1000 };
     if (attempts.until < Date.now()) { attempts.count = 0; attempts.until = Date.now() + 15 * 60 * 1000; }
