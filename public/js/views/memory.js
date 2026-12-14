@@ -193,8 +193,13 @@ export function memoryMatch(app, content) {
       setMessage("¡Pareja encontrada!","It's a match!");
       flipTimer = setTimeout(() => {
         if (disposed) return;
-        pair.forEach(({button:b}) => { b.remove(); });
-        if (!board.querySelector(".memory-card")) boardCleared();
+        // Keep matched cards in the DOM as invisible placeholders so CSS Grid
+        // preserves every dealt position for the rest of the round.
+        pair.forEach(({button:b}) => {
+          b.setAttribute("aria-hidden", "true");
+          b.tabIndex = -1;
+        });
+        if (!board.querySelector(".memory-card:not(.is-matched)")) boardCleared();
         else locked = false;
       }, 440);
     } else {
