@@ -22,8 +22,8 @@ const UPDATE_BRANCH = "main";
 const UPDATE_REMOTE = "https://github.com/sosaramosalexis/Casita.git";
 const PAIR_HASH_FILE = "/etc/casita-updater/pair.sha256";
 const PAIR_USED_FILE = "/var/lib/casita-updater/pair-used";
-const UPDATE_SESSION_TTL = 8 * 60 * 60 * 1000;
-const updateSessions = new Map();
+const SESSION_FILE = "/var/lib/casita-updater/session.json";
+const UPDATE_SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
 let updateBusy = false;
 
 function run(command, args, options = {}) {
@@ -59,13 +59,14 @@ function readCookie(req, name) {
 
 function authorized(req) {
   const token = readCookie(req, "casita_update_session");
-  const session = updateSessions.get(token);
-  if (!session) return false;
-  if (session.expires < Date.now() || session.ip !== req.socket.remoteAddress) {
-    updateSessions.delete(token);
-    return false;
-  }
-  return true;
+  if (!/^[a-f0-9]{64}$/.test(token)) return false;
+  try {
+    const session = JSON.parse(fs.readFileSync(SESSION_FILE, "utf8"));
+    const supplied = crypto.createHash("sha256").update(token).digest("hex");
+    return session.expires > Date.now() &&
+      session.ip === req.socket.remoteAddress &&
+      safeEqualHex(session.tokenHash, supplied);
+  } catch { return false; }
 }
 
 function readBody(req, limit = 1024) {
@@ -211,7 +212,8 @@ const server = http.createServer(async (req, res) => {
       catch (error) { if (error.code === "EEXIST") return sendJson(res, 409, { error: "El código ya fue utilizado." }); throw error; }
       finally { if (fd !== undefined) fs.closeSync(fd); }
       const token = crypto.randomBytes(32).toString("hex");
-      updateSessions.set(token, { expires: Date.now() + UPDATE_SESSION_TTL, ip: req.socket.remoteAddress });
+      const session = { tokenHash: crypto.createHash("sha256").update(token).digest("hex"), expires: Date.now() + UPDATE_SESSION_TTL, ip: req.socket.remoteAddress };
+      fs.writeFileSync(SESSION_FILE, JSON.stringify(session), { mode: 0o600 });
       res.writeHead(200, { "Set-Cookie": updateCookie(token), "Cache-Control": "no-store", "Content-Type": "application/json; charset=utf-8" });
       return res.end(JSON.stringify({ success: true, message: "Dispositivo autorizado para administrar actualizaciones." }));
     } catch (error) {
