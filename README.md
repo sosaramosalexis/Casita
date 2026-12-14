@@ -105,30 +105,51 @@ PORT=9000 npm start
 
 Keep the server running while using Casita. The browser loads the app from this server; normal gameplay does not require internet access. The server listens on the LAN, so keep it on the trusted home network. **Do not configure router port forwarding for Casita.**
 
-### In-app updates
+### Manual in-app updates
 
-The parent page includes **Actualizar Casita**. It checks the GitHub `main` branch, refuses to overwrite local uncommitted changes, and downloads updates with a fast-forward-only pull. You then confirm the restart so systemd can apply the new server code.
+Updates are **manual and optional**. Casita does not check GitHub on startup, download updates in the background, or install anything unless an administrator explicitly requests it from `#/padre`.
 
-For the restart button, grant the account that runs the `casita` service permission to restart only this one service. First check the service account:
+The parent page provides:
+1. One-time device pairing using a code generated on the NAS.
+2. A manual **Buscar actualizaciones / Check** action that displays the installed commit, available commit, and recent commit summaries.
+3. A separate **Instalar actualización / Install** action with a confirmation prompt.
+
+#### Install the updater on the NAS
+
+The production checkout is `/opt/casita`, and the main service runs as the unprivileged `casita` account. Merge the updater implementation into `main`, then update the production checkout using your normal administrator workflow. Do not run the setup script from the old `/home/asosa/casita` copy.
+
+Run:
 
 ```bash
-systemctl show casita -p User --value
+sudo bash /opt/casita/scripts/install-casita-updater.sh
 ```
 
-Create a narrowly scoped sudoers rule with `visudo`:
+The installer:
+- Installs a fixed, root-owned updater helper and a dedicated systemd oneshot unit.
+- Grants the `casita` account permission to start only `casita-updater.service`; it does not grant a shell or general root access.
+- Creates a one-time pairing code and prints it once. Enter it in the pairing field in **Para papá**. Do not share the code or paste it into chat.
+- Does not run an update during installation.
+
+To revoke the paired browser and generate a new one-time code:
 
 ```bash
-sudo visudo -f /etc/sudoers.d/casita-updater
+sudo bash /opt/casita/scripts/reset-casita-pairing.sh
 ```
 
-Add this line, replacing `asosa` with the account shown by the command above:
+#### What the updater does
 
-```
-asosa ALL=(root) NOPASSWD: /usr/bin/systemctl restart casita
-```
+When the administrator confirms installation, the server can request only the fixed `casita-updater.service` operation. The helper:
+- Requires the expected repository, the `main` branch, and a clean working tree.
+- Fetches the fixed GitHub remote and accepts only a fast-forward update.
+- Creates a restricted-permission Git bundle backup before changing the checkout.
+- Disables Git hooks, checks Node.js syntax, restarts Casita, and verifies an HTTP response.
+- Attempts to restore the previous commit and restart the previous version if validation fails.
 
-Save and exit. The app never receives or stores your sudo password; the permission is limited to restarting the Casita service. Keep Casita on your trusted LAN and do not expose it through router port forwarding.
+It never accepts shell commands, branch names, repository URLs, or file paths from the browser. Keep local changes out of the production checkout; the updater refuses to proceed if it detects modifications.
 
+#### Network security note
+
+The TV browser currently connects over plain HTTP on the trusted home LAN. The pairing code and session cookie are therefore **not encrypted in transit**. The cookie is HttpOnly and SameSite=Strict, the session is bound to the pairing device's IP, and write requests validate their origin, but these controls do not protect against someone able to intercept LAN traffic. Do not expose Casita to the public internet, do not configure router port forwarding, and use pairing only on a trusted network. HTTPS would be required for transport encryption.
 
 ### LG TV and Magic Remote
 

@@ -1,0 +1,29 @@
+name: Casita updater checks
+
+on:
+  push:
+    branches:
+      - feature/manual-secure-updater
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check server and browser JavaScript syntax
+        run: |
+          node --check server.js
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find public/js -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+      - name: Check updater shell scripts
+        run: |
+          bash -n scripts/casita-updater
+          bash -n scripts/install-casita-updater.sh
+          bash -n scripts/reset-casita-pairing.sh

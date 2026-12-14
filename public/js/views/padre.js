@@ -33,6 +33,19 @@ export function padre(app, content) {
       "<p>El puntero del Magic Remote funciona como un ratón. En modo TV la letra y los botones se hacen más grandes.</p>" +
     "</div>" +
 
+    '<div class="card casita-update-card">' +
+      "<h2>Actualizaciones de Casita / Casita updates</h2>" +
+      "<p>Las actualizaciones son manuales. Casita no descarga ni instala nada sin tu decisión.</p>" +
+      '<div id="updatePairBox">' +
+        "<p>Autoriza este dispositivo una sola vez con el código generado en el servidor.</p>" +
+        '<div class="row"><input id="updatePairCode" type="password" inputmode="text" autocomplete="off" maxlength="12" placeholder="Código de emparejamiento"><button class="chip" id="updatePair">Autorizar dispositivo / Pair</button></div>' +
+      "</div>" +
+      '<div class="row"><button class="chip" id="updateCheck">Buscar actualizaciones / Check</button><button class="chip" id="updateApply" hidden>Instalar actualización / Install</button></div>' +
+      '<p id="updateVersions" aria-live="polite"></p>' +
+      '<ul id="updateChanges" style="margin:.3em 0 .3em 1.1em;padding:0"></ul>' +
+      '<p id="updateStatus" role="status" aria-live="polite">Pulsa Buscar actualizaciones cuando quieras comprobar GitHub.</p>' +
+    "</div>" +
+
     '<div class="card">' +
       "<h2>Añadir un animal</h2>" +
       '<ol style="margin:.3em 0 .3em 1.1em;padding:0">' +
@@ -43,13 +56,6 @@ export function padre(app, content) {
         "<li>Recarga la página.</li>" +
       "</ol>" +
       "<p>Los bancos 1 y 2 son los dos grupos del piano. Si un animal aún no tiene audio, suena un timbre suave en vez de una voz falsa.</p>" +
-    "</div>" +
-
-    '<div class="card casita-update-card">' +
-      "<h2>Actualizar Casita</h2>" +
-      "<p>Busca cambios en GitHub y descárgalos. Después podrás confirmar el reinicio para aplicar la actualización.</p>" +
-      '<div class="row"><button class="chip" id="updateCheck">Buscar actualizaciones</button><button class="chip" id="updateApply" hidden>Aplicar y reiniciar</button></div>' +
-      '<p id="updateStatus" role="status" aria-live="polite">Preparando comprobación…</p>' +
     "</div>" +
 
     '<div class="card">' +
@@ -68,52 +74,103 @@ export function padre(app, content) {
     "</div>";
   app.appendChild(el);
 
+  const updatePairBox = el.querySelector("#updatePairBox");
+  const updatePairCode = el.querySelector("#updatePairCode");
+  const updatePair = el.querySelector("#updatePair");
   const updateCheck = el.querySelector("#updateCheck");
   const updateApply = el.querySelector("#updateApply");
   const updateStatus = el.querySelector("#updateStatus");
+  const updateVersions = el.querySelector("#updateVersions");
+  const updateChanges = el.querySelector("#updateChanges");
   let updateInProgress = false;
+  const english = s.lang === "en";
+  const both = s.lang === "dos";
+  function updateText(es, en) { return both ? es + " / " + en : english ? en : es; }
+  function updateMessage(es, en) { updateStatus.textContent = updateText(es, en); }
 
-  function updateMessage(message) { updateStatus.textContent = message; }
-  function checkUpdates() {
-    updateMessage("Consultando GitHub…");
-    fetch("/api/update/status", { cache: "no-store" })
-      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
-      .then(function (data) {
-        if (data.busy) { updateMessage("Hay una actualización en curso."); return; }
-        if (data.available) updateMessage("Hay una versión nueva en GitHub. Pulsa «Buscar actualizaciones» para descargarla.");
-        else updateMessage("Casita está al día. Versión instalada: " + (data.current || "desconocida") + ".");
-      })
-      .catch(function (error) { updateMessage("No se pudo consultar GitHub: " + error.message); });
+  function parseResponse(response) {
+    return response.json().then(function (data) {
+      if (!response.ok) throw new Error(data.details || data.error || response.statusText);
+      return data;
+    });
   }
+
+  fetch("/api/update/session", { cache: "no-store" })
+    .then(parseResponse)
+    .then(function () { updatePairBox.hidden = true; })
+    .catch(function () { /* Pairing remains available until the administrator authorizes this device. */ });
+
+  updatePair.addEventListener("click", function () {
+    if (updateInProgress) return;
+    const code = updatePairCode.value.trim();
+    if (!/^[a-fA-F0-9]{12}$/.test(code)) {
+      updateMessage("Introduce el código de 12 caracteres generado en el servidor.", "Enter the 12-character code generated on the server.");
+      return;
+    }
+    updateInProgress = true;
+    updatePair.disabled = true;
+    fetch("/api/update/pair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code })
+    }).then(parseResponse).then(function () {
+      updatePairBox.hidden = true;
+      updatePairCode.value = "";
+      updateMessage("Dispositivo autorizado. Ya puedes buscar actualizaciones.", "Device authorized. You can now check for updates.");
+    }).catch(function (error) {
+      updateMessage("No se pudo autorizar: " + error.message, "Authorization failed: " + error.message);
+    }).finally(function () {
+      updateInProgress = false;
+      updatePair.disabled = false;
+    });
+  });
 
   updateCheck.addEventListener("click", function () {
     if (updateInProgress) return;
     updateInProgress = true;
     updateCheck.disabled = true;
     updateApply.hidden = true;
-    updateMessage("Descargando cambios de GitHub…");
-    fetch("/api/update/pull", { method: "POST" })
-      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
-      .then(function (data) {
-        updateMessage(data.message + (data.after ? " (" + data.before + " → " + data.after + ")" : ""));
-        updateApply.hidden = !data.changed;
-      })
-      .catch(function (error) { updateMessage("No se pudo descargar la actualización: " + error.message); })
-      .finally(function () { updateInProgress = false; updateCheck.disabled = false; });
+    updateChanges.replaceChildren();
+    updateVersions.textContent = "";
+    updateMessage("Consultando GitHub…", "Checking GitHub…");
+    fetch("/api/update/status", { cache: "no-store" }).then(parseResponse).then(function (data) {
+      updateVersions.textContent = updateText("Instalada: " + data.current + " · Disponible: " + data.remote, "Installed: " + data.current + " · Available: " + data.remote);
+      if (!data.available) {
+        updateMessage("Casita está al día.", "Casita is up to date.");
+        return;
+      }
+      (data.commits || []).forEach(function (item) {
+        const li = document.createElement("li");
+        li.textContent = item.sha + " — " + item.message;
+        updateChanges.appendChild(li);
+      });
+      updateMessage("Hay una actualización. Revisa los cambios y decide si deseas instalarla.", "An update is available. Review the changes and decide whether to install it.");
+      updateApply.hidden = false;
+    }).catch(function (error) {
+      updateMessage("No se pudo comprobar: " + error.message, "Check failed: " + error.message);
+      if (error.message.indexOf("no está autorizado") >= 0 || error.message.indexOf("not authorized") >= 0) updatePairBox.hidden = false;
+    }).finally(function () {
+      updateInProgress = false;
+      updateCheck.disabled = false;
+    });
   });
 
   updateApply.addEventListener("click", function () {
-    if (updateInProgress || !window.confirm("¿Reiniciar Casita ahora para aplicar los cambios?")) return;
+    if (updateInProgress || !window.confirm(updateText("¿Instalar esta actualización y reiniciar Casita? La aplicación podría no estar disponible brevemente.", "Install this update and restart Casita? The app may be briefly unavailable."))) return;
     updateInProgress = true;
     updateApply.disabled = true;
-    updateMessage("Reiniciando Casita…");
-    fetch("/api/update/apply", { method: "POST" })
-      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
-      .then(function () { updateMessage("Reinicio solicitado. La página se recargará en unos segundos…"); setTimeout(function () { location.reload(); }, 4500); })
-      .catch(function (error) { updateMessage("No se pudo reiniciar: " + error.message); updateApply.disabled = false; updateInProgress = false; });
+    updateCheck.disabled = true;
+    updateMessage("Instalación solicitada. Casita se reiniciará…", "Installation requested. Casita will restart…");
+    fetch("/api/update/apply", { method: "POST" }).then(parseResponse).then(function () {
+      updateMessage("Actualización en proceso. Espera unos segundos y vuelve a cargar Casita.", "Update in progress. Wait a few seconds, then reload Casita.");
+      window.setTimeout(function () { location.reload(); }, 8000);
+    }).catch(function (error) {
+      updateMessage("No se pudo iniciar la actualización: " + error.message, "Could not start update: " + error.message);
+      updateApply.disabled = false;
+      updateCheck.disabled = false;
+      updateInProgress = false;
+    });
   });
-
-  checkUpdates();
 
   const vol = el.querySelector("#vol");
   const volVal = el.querySelector("#volVal");
