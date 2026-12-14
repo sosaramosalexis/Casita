@@ -65,4 +65,4 @@ for attempt in $(seq 1 20); do
   sleep 1
 done
 echo "Casita did not pass its HTTP health check." >&2
-exit 26
+false
