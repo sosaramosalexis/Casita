@@ -12,12 +12,12 @@ export function memoryMatch(app, content) {
   root.className = "view memory-arcade";
   root.innerHTML = `
     <style>
-      .memory-arcade{--ink:#493a30;--felt:#668c58;--felt-dark:#426b46;max-width:980px;margin:0 auto;padding:clamp(10px,2vw,22px);color:var(--ink)}
+      .memory-arcade{--ink:#493a30;--felt:#668c58;--felt-dark:#426b46;position:fixed;inset:0;z-index:40;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:clamp(10px,2vmin,30px);overflow:auto;display:flex;flex-direction:column;gap:clamp(8px,1.2vmin,16px);color:var(--ink);background:radial-gradient(120% 90% at 50% -10%,#fffaf0 0%,#fdf3dc 46%,#f3e3bd 100%)}
       .memory-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
       .memory-stat{background:#fff8e9;border:2px solid #806c50;border-radius:14px;padding:7px 10px;text-align:center;box-shadow:2px 3px 0 #b5a17c}
       .memory-stat small{display:block;font-size:clamp(10px,1.5vw,13px);font-weight:800;letter-spacing:.08em}
       .memory-stat strong{display:block;font: bold clamp(20px,3vw,29px) "Caveat Brush",cursive;line-height:1.15}
-      .memory-table{position:relative;overflow:hidden;border:7px solid #7a5839;border-radius:24px;background:radial-gradient(ellipse at center,#82a66b 0%,var(--felt) 72%,var(--felt-dark) 100%);box-shadow:inset 0 0 0 3px #d2b47c,0 5px 0 #59412f;padding:clamp(12px,3vw,28px);min-height:330px}
+      .memory-table{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:0;display:flex;flex-direction:column;border:7px solid #7a5839;border-radius:24px;background:radial-gradient(ellipse at center,#82a66b 0%,var(--felt) 72%,var(--felt-dark) 100%);box-shadow:inset 0 0 0 3px #d2b47c,0 5px 0 #59412f;padding:clamp(12px,2vmin,28px)}
       .memory-table:before{content:"";position:absolute;inset:12px;border:2px dashed #e5d5a0;opacity:.42;border-radius:15px;pointer-events:none}
       .memory-dealer-row{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,28px);min-height:86px;margin-bottom:14px}
       .memory-dealer{position:relative;width:84px;height:78px;flex:0 0 84px}
@@ -38,9 +38,9 @@ export function memoryMatch(app, content) {
       .memory-dealer-copy{max-width:290px;color:#fff7dc;text-shadow:1px 2px 1px #35533a}
       .memory-dealer-copy strong{display:block;font: bold clamp(19px,3vw,27px) "Caveat Brush",cursive}
       .memory-dealer-copy small{font-size:clamp(11px,1.5vw,14px);font-weight:700}
-      .memory-board{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.5vw,14px);max-width:690px;margin:0 auto}
+      .memory-board{position:relative;z-index:1;flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:clamp(7px,1.5vmin,18px);max-width:none;margin:0 auto}
       .memory-board.is-large{grid-template-columns:repeat(4,minmax(0,1fr))}
-      .memory-card{position:relative;aspect-ratio:1.18;border:0;background:transparent;padding:0;perspective:700px;cursor:pointer;min-width:0;touch-action:manipulation}
+      .memory-card{position:relative;aspect-ratio:auto;width:100%;height:100%;min-height:0;border:0;background:transparent;padding:0;perspective:700px;cursor:pointer;min-width:0;touch-action:manipulation}
       .memory-card-inner{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
       .memory-card.is-flipped .memory-card-inner,.memory-card.is-matched .memory-card-inner{transform:rotateY(180deg)}
       .memory-card-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;border:3px solid #493a30;border-radius:10px;box-shadow:2px 4px 0 #493a30;overflow:hidden}
@@ -64,7 +64,7 @@ export function memoryMatch(app, content) {
       @keyframes memory-dealer-nod{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
       @keyframes memory-card-deal{from{opacity:0;transform:translate(var(--deal-x,0),-65px) rotate(var(--deal-rot,0deg)) scale(.55)}to{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
       @keyframes memory-match-pop{50%{transform:scale(1.13)}100%{opacity:0;transform:scale(.55)}}
-      @media(max-width:520px){.memory-table{padding:12px 8px;min-height:300px;border-width:5px}.memory-dealer-row{min-height:72px;gap:8px}.memory-dealer{transform:scale(.82);margin:-6px}.memory-board{gap:7px}.memory-card-face{border-width:2px;border-radius:8px}.memory-stat{padding:6px 3px}.memory-stat small{letter-spacing:0}}
+      @media(max-width:520px){.memory-arcade{padding:8px;gap:7px}.memory-hud{gap:5px;margin:0}.memory-table{padding:10px 7px;min-height:0;border-width:5px;border-radius:18px}.memory-dealer-row{flex:0 0 auto;min-height:62px;gap:8px;margin-bottom:8px}.memory-dealer{transform:scale(.76);margin:-8px}.memory-dealer-copy{max-width:none}.memory-dealer-copy strong{font-size:19px}.memory-dealer-copy small{font-size:11px}.memory-board{gap:7px}.memory-card-face{border-width:2px;border-radius:8px}.memory-stat{padding:6px 3px}.memory-stat small{letter-spacing:0}.memory-message{margin:8px 0 0;min-height:22px;font-size:.9rem}}
       @media(prefers-reduced-motion:reduce){.memory-card-inner{transition:none}.memory-card.is-dealing,.memory-dealer.is-shuffling,.memory-card.is-matched{animation:none}}
     </style>
     <header class="memory-hud">
