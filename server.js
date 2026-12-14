@@ -140,8 +140,10 @@ const server = http.createServer((req, res) => {
     if (pathname === "/api/update/pull") {
       (async () => {
         try {
-          const origin = (await run("git", ["remote", "get-url", "origin"])).replace(/\\.git$/, "");
-          if (origin !== UPDATE_REMOTE.replace(/\\.git$/, "")) throw new Error("El remoto Git no coincide con el repositorio Casita esperado.");
+          let origin = await run("git", ["remote", "get-url", "origin"]);
+          if (origin.endsWith(".git")) origin = origin.slice(0, -4);
+          if (origin.startsWith("git@github.com:")) origin = "https://github.com/" + origin.slice("git@github.com:".length);
+          if (origin !== UPDATE_REMOTE.slice(0, -4)) throw new Error("El remoto Git no coincide con el repositorio Casita esperado.");
           const branch = await run("git", ["branch", "--show-current"]);
           if (branch !== UPDATE_BRANCH) throw new Error("La rama actual no es main; no se modificó ningún archivo.");
           const dirty = await run("git", ["status", "--porcelain"]);
