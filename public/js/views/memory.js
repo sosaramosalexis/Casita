@@ -54,8 +54,8 @@ export function memoryMatch(app, content) {
       .memory-actions{display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap}
       .memory-btn{border:2px solid #493a30;border-radius:999px;padding:10px 22px;background:#f5d56f;color:#493a30;font-weight:900;box-shadow:0 4px 0 #8b693d;cursor:pointer}
       .memory-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8b693d}
-      .memory-overlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#203a2bbd;padding:18px}
-      .memory-dialog{width:min(360px,94%);background:#fff5dc;border:4px solid #493a30;border-radius:22px;padding:22px;text-align:center;box-shadow:5px 7px 0 #30271f}
+      .memory-overlay{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:#203a2bd9;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom))}
+      .memory-dialog{width:min(360px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);box-sizing:border-box;overflow-y:auto;background:#fff5dc;border:4px solid #493a30;border-radius:22px;padding:22px;text-align:center;box-shadow:5px 7px 0 #30271f}
       .memory-dialog h2{margin:0 0 8px;font: bold 34px "Caveat Brush",cursive}
       .memory-dialog p{margin:5px 0 16px;font-weight:700}
       .memory-dialog strong{display:block;font: bold 38px "Caveat Brush",cursive;color:#56824d}
