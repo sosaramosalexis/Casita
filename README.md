@@ -105,6 +105,31 @@ PORT=9000 npm start
 
 Keep the server running while using Casita. The browser loads the app from this server; normal gameplay does not require internet access. The server listens on the LAN, so keep it on the trusted home network. **Do not configure router port forwarding for Casita.**
 
+### In-app updates
+
+The parent page includes **Actualizar Casita**. It checks the GitHub `main` branch, refuses to overwrite local uncommitted changes, and downloads updates with a fast-forward-only pull. You then confirm the restart so systemd can apply the new server code.
+
+For the restart button, grant the account that runs the `casita` service permission to restart only this one service. First check the service account:
+
+```bash
+systemctl show casita -p User --value
+```
+
+Create a narrowly scoped sudoers rule with `visudo`:
+
+```bash
+sudo visudo -f /etc/sudoers.d/casita-updater
+```
+
+Add this line, replacing `asosa` with the account shown by the command above:
+
+```
+asosa ALL=(root) NOPASSWD: /usr/bin/systemctl restart casita
+```
+
+Save and exit. The app never receives or stores your sudo password; the permission is limited to restarting the Casita service. Keep Casita on your trusted LAN and do not expose it through router port forwarding.
+
+
 ### LG TV and Magic Remote
 
 1. Open the LG TV web browser.
