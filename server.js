@@ -11,6 +11,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const crypto = require("crypto");
 const { execFile } = require("child_process");
 
 const ROOT = __dirname;
@@ -19,6 +20,10 @@ const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || "0.0.0.0";
 const UPDATE_BRANCH = "main";
 const UPDATE_REMOTE = "https://github.com/sosaramosalexis/Casita.git";
+const PAIR_HASH_FILE = "/etc/casita-updater/pair.sha256";
+const PAIR_USED_FILE = "/var/lib/casita-updater/pair-used";
+const UPDATE_SESSION_TTL = 8 * 60 * 60 * 1000;
+const updateSessions = new Map();
 let updateBusy = false;
 
 function run(command, args, options = {}) {
@@ -34,7 +39,59 @@ function run(command, args, options = {}) {
 
 function sameOrigin(req) {
   const origin = req.headers.origin;
-  return !!origin && origin === "http://" + req.headers.host;
+  if (!origin || !req.headers.host) return false;
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "http:" && parsed.host === req.headers.host &&
+      parsed.origin === "http://" + req.headers.host;
+  } catch { return false; }
+}
+
+function readCookie(req, name) {
+  const header = req.headers.cookie || "";
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    if (part.slice(0, index).trim() === name) return part.slice(index + 1).trim();
+  }
+  return "";
+}
+
+function authorized(req) {
+  const token = readCookie(req, "casita_update_session");
+  const session = updateSessions.get(token);
+  if (!session) return false;
+  if (session.expires < Date.now() || session.ip !== req.socket.remoteAddress) {
+    updateSessions.delete(token);
+    return false;
+  }
+  return true;
+}
+
+function readBody(req, limit = 1024) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.setEncoding("utf8");
+    req.on("data", chunk => {
+      body += chunk;
+      if (Buffer.byteLength(body) > limit) {
+        reject(new Error("Request too large."));
+        req.destroy();
+      }
+    });
+    req.on("end", () => resolve(body));
+    req.on("error", reject);
+  });
+}
+
+function safeEqualHex(a, b) {
+  if (!/^[a-f0-9]{64}$/.test(a) || !/^[a-f0-9]{64}$/.test(b)) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
+}
+
+function updateCookie(token) {
+  return "casita_update_session=" + token +
+    "; Path=/api/update; HttpOnly; SameSite=Strict; Max-Age=28800";
 }
 
 function sendJson(res, status, data) {
@@ -52,10 +109,25 @@ async function updateStatus() {
   const [branch, current, remote] = await Promise.all([
     run("git", ["branch", "--show-current"]),
     run("git", ["rev-parse", "HEAD"]),
-    run("git", ["ls-remote", "origin", "refs/heads/" + UPDATE_BRANCH]),
+    run("git", ["ls-remote", UPDATE_REMOTE, "refs/heads/" + UPDATE_BRANCH]),
   ]);
-  const remoteSha = remote.trim().slice(0, 40);
-  return { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: !!remoteSha && current !== remoteSha };
+  const remoteSha = remote.trim().split(/\\s+/)[0] || "";
+  if (!/^[a-f0-9]{40}$/i.test(remoteSha)) throw new Error("GitHub no devolvió un commit válido.");
+  const result = { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: current !== remoteSha, commits: [] };
+  if (result.available) {
+    const response = await fetch("https://api.github.com/repos/sosaramosalexis/Casita/compare/" + current + "..." + remoteSha, {
+      headers: { "Accept": "application/vnd.github+json", "User-Agent": "Casita-Updater" },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (response.ok) {
+      const comparison = await response.json();
+      result.commits = (comparison.commits || []).slice(0, 12).map(item => ({
+        sha: item.sha.slice(0, 7),
+        message: String(item.commit.message || "").split("\\n")[0].slice(0, 180)
+      }));
+    }
+  }
+  return result;
 }
 
 const MIME = {
@@ -121,60 +193,57 @@ function resolveImage(urlPath) {
   return null;
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const pathname = (req.url || "/").split("?")[0];
 
-  if (pathname === "/api/update/status" && req.method === "GET") {
-    if (updateBusy) return sendJson(res, 200, { busy: true });
-    updateStatus().then((status) => sendJson(res, 200, status)).catch((error) => {
-      sendJson(res, 500, { error: "No se pudo consultar GitHub.", details: error.details || error.message });
-    });
-    return;
+  if (pathname === "/api/update/pair" && req.method === "POST") {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origen no autorizado." });
+    try {
+      const body = JSON.parse(await readBody(req));
+      const code = String(body.code || "").trim().toLowerCase();
+      if (!/^[a-f0-9]{12}$/.test(code)) return sendJson(res, 400, { error: "Código inválido." });
+      if (fs.existsSync(PAIR_USED_FILE)) return sendJson(res, 409, { error: "El emparejamiento ya fue utilizado." });
+      const expected = fs.readFileSync(PAIR_HASH_FILE, "utf8").trim();
+      const supplied = crypto.createHash("sha256").update(code).digest("hex");
+      if (!safeEqualHex(expected, supplied)) return sendJson(res, 403, { error: "Código incorrecto." });
+      let fd;
+      try { fd = fs.openSync(PAIR_USED_FILE, "wx", 0o600); fs.writeSync(fd, new Date().toISOString()); }
+      catch (error) { if (error.code === "EEXIST") return sendJson(res, 409, { error: "El código ya fue utilizado." }); throw error; }
+      finally { if (fd !== undefined) fs.closeSync(fd); }
+      const token = crypto.randomBytes(32).toString("hex");
+      updateSessions.set(token, { expires: Date.now() + UPDATE_SESSION_TTL, ip: req.socket.remoteAddress });
+      res.writeHead(200, { "Set-Cookie": updateCookie(token), "Cache-Control": "no-store", "Content-Type": "application/json; charset=utf-8" });
+      return res.end(JSON.stringify({ success: true, message: "Dispositivo autorizado para administrar actualizaciones." }));
+    } catch (error) {
+      return sendJson(res, 400, { error: "No se pudo completar el emparejamiento." });
+    }
   }
 
-  if ((pathname === "/api/update/pull" || pathname === "/api/update/apply") && req.method === "POST") {
-    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Solicitud no autorizada." });
-    if (updateBusy) return sendJson(res, 409, { error: "Ya hay una actualización en curso." });
-    updateBusy = true;
-
-    if (pathname === "/api/update/pull") {
-      (async () => {
-        try {
-          let origin = await run("git", ["remote", "get-url", "origin"]);
-          if (origin.endsWith(".git")) origin = origin.slice(0, -4);
-          if (origin.startsWith("git@github.com:")) origin = "https://github.com/" + origin.slice("git@github.com:".length);
-          if (origin !== UPDATE_REMOTE.slice(0, -4)) throw new Error("El remoto Git no coincide con el repositorio Casita esperado.");
-          const branch = await run("git", ["branch", "--show-current"]);
-          if (branch !== UPDATE_BRANCH) throw new Error("La rama actual no es main; no se modificó ningún archivo.");
-          const dirty = await run("git", ["status", "--porcelain"]);
-          if (dirty) throw new Error("Hay cambios locales sin guardar. Haz commit o guarda esos cambios antes de actualizar.");
-          const before = await run("git", ["rev-parse", "--short", "HEAD"]);
-          await run("git", ["pull", "--ff-only", "origin", UPDATE_BRANCH]);
-          const after = await run("git", ["rev-parse", "--short", "HEAD"]);
-          sendJson(res, 200, { success: true, changed: before !== after, before, after, message: before === after ? "Casita ya estaba al día." : "Cambios descargados. Confirma para reiniciar Casita y aplicarlos." });
-        } catch (error) {
-          sendJson(res, 500, { error: "No se pudo actualizar Casita.", details: error.details || error.message });
-        } finally { updateBusy = false; }
-      })();
-      return;
-    }
-
-    execFile("sudo", ["-n", "-l", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 10000 }, (checkError, checkOut, checkErr) => {
-      if (checkError) {
-        updateBusy = false;
-        return sendJson(res, 403, { error: "Falta configurar el permiso limitado para reiniciar Casita.", details: String(checkErr || checkOut || checkError.message).trim() });
+  if (pathname.startsWith("/api/update/")) {
+    if (!authorized(req)) return sendJson(res, 401, { error: "Este dispositivo no está autorizado. Empareja primero en Para papá." });
+    if (pathname === "/api/update/status" && req.method === "GET") {
+      try {
+        const status = await updateStatus();
+        return sendJson(res, 200, status);
+      } catch (error) {
+        return sendJson(res, 502, { error: "No se pudo consultar GitHub.", details: error.message });
       }
-      // Respond before restarting: systemd will stop this process as part of the restart.
-      sendJson(res, 202, { success: true, message: "Reinicio solicitado." });
+    }
+    if (pathname === "/api/update/apply" && req.method === "POST") {
+      if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origen no autorizado." });
+      if (updateBusy) return sendJson(res, 409, { error: "Ya hay una actualización en curso." });
+      updateBusy = true;
+      sendJson(res, 202, { success: true, message: "Instalación manual aceptada." });
       setTimeout(() => {
-        execFile("sudo", ["-n", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 30000 }, (error, stdout, stderr) => {
-          if (error) console.error("Casita restart failed:", String(stderr || stdout || error.message).trim());
-          else console.log("Casita service restart requested.");
+        execFile("sudo", ["-n", "/usr/bin/systemctl", "start", "casita-updater.service"], { cwd: ROOT, timeout: 180000 }, (error, stdout, stderr) => {
+          if (error) console.error("Casita updater failed:", String(stderr || stdout || error.message).trim());
+          else console.log("Casita updater completed:", String(stdout || "").trim());
           updateBusy = false;
         });
-      }, 500);
-    });
-    return;
+      }, 300);
+      return;
+    }
+    return sendJson(res, 404, { error: "Ruta de actualización desconocida." });
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") {
