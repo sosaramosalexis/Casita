@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+umask 077
+
+ROOT=/opt/casita
+BACKUP_DIR=/var/backups/casita
+LOCK=/run/lock/casita-updater.lock
+SERVICE=casita.service
+HEALTH_URL=http://127.0.0.1:8000/
+
+exec 9>"$LOCK"
+flock -n 9 || { echo "Another Casita update is running." >&2; exit 20; }
+
+[[ $EUID -eq 0 ]] || { echo "Must run as root." >&2; exit 21; }
+[[ -d "$ROOT/.git" ]] || { echo "Casita Git checkout not found." >&2; exit 22; }
+
+gitc() { git -c core.hooksPath=/dev/null -C "$ROOT" "$@"; }
+
+remote="$(gitc remote get-url origin)"
+[[ "$remote" == "https://github.com/sosaramosalexis/Casita.git" ]] || {
+  echo "Unexpected origin; refusing to update." >&2; exit 23;
+}
+branch="$(gitc branch --show-current)"
+[[ "$branch" == "main" ]] || { echo "Checkout is not on main." >&2; exit 24; }
+[[ -z "$(gitc status --porcelain --untracked-files=all)" ]] || {
+  echo "Local changes detected; refusing to overwrite them." >&2; exit 25;
+}
+
+mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+before="$(gitc rev-parse HEAD)"
+bundle="$BACKUP_DIR/casita-$stamp.bundle"
+gitc bundle create "$bundle" --all
+chmod 600 "$bundle"
+
+rollback() {
+  rc=$?
+  trap - ERR
+  echo "Update failed; restoring $before." >&2
+  gitc reset --hard "$before" || true
+  systemctl restart "$SERVICE" || true
+  echo "Backup: $bundle" >&2
+  exit "$rc"
+}
+trap rollback ERR
+
+gitc fetch --no-tags origin main
+target="$(gitc rev-parse refs/remotes/origin/main)"
+gitc merge-base --is-ancestor "$before" "$target"
+gitc merge --ff-only "$target"
+
+node --check "$ROOT/server.js"
+while IFS= read -r -d '' file; do node --check "$file"; done < <(find "$ROOT/public/js" -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+
+systemctl restart "$SERVICE"
+for attempt in $(seq 1 20); do
+  if curl --fail --silent --show-error "$HEALTH_URL" >/dev/null 2>&1; then
+    trap - ERR
+    after="$(gitc rev-parse --short HEAD)"
+    echo "SUCCESS: Casita updated from ${before:0:7} to $after."
+    echo "Backup: $bundle"
+    exit 0
+  fi
+  sleep 1
+done
+echo "Casita did not pass its HTTP health check." >&2
+exit 26
