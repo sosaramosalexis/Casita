@@ -25,6 +25,7 @@ const PAIR_USED_FILE = "/var/lib/casita-updater/pair-used";
 const SESSION_FILE = "/var/lib/casita-updater/session.json";
 const UPDATE_SESSION_TTL = 365 * 24 * 60 * 60 * 1000;
 let updateBusy = false;
+const pairingFailures = new Map();
 
 function run(command, args, options = {}) {
   return new Promise((resolve, reject) => {
@@ -42,7 +43,9 @@ function sameOrigin(req) {
   if (!origin || !req.headers.host) return false;
   try {
     const parsed = new URL(origin);
-    return parsed.protocol === "http:" && parsed.host === req.headers.host &&
+    const hostname = parsed.hostname.replace(/^\\[|\\]$/g, "");
+    const allowedHost = hostname === "localhost" || hostname === "127.0.0.1" || lanAddresses().includes(hostname);
+    return allowedHost && parsed.protocol === "http:" && parsed.host === req.headers.host &&
       parsed.origin === "http://" + req.headers.host;
   } catch { return false; }
 }
@@ -199,6 +202,11 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === "/api/update/pair" && req.method === "POST") {
     if (!sameOrigin(req)) return sendJson(res, 403, { error: "Origen no autorizado." });
+    if (!/^application\\/json(?:;|$)/i.test(req.headers["content-type"] || "")) return sendJson(res, 415, { error: "Se requiere JSON." });
+    const peer = req.socket.remoteAddress || "unknown";
+    const attempts = pairingFailures.get(peer) || { count: 0, until: Date.now() + 15 * 60 * 1000 };
+    if (attempts.until < Date.now()) { attempts.count = 0; attempts.until = Date.now() + 15 * 60 * 1000; }
+    if (attempts.count >= 5) return sendJson(res, 429, { error: "Demasiados intentos. Espera 15 minutos." });
     try {
       const body = JSON.parse(await readBody(req));
       const code = String(body.code || "").trim().toLowerCase();
@@ -206,7 +214,8 @@ const server = http.createServer(async (req, res) => {
       if (fs.existsSync(PAIR_USED_FILE)) return sendJson(res, 409, { error: "El emparejamiento ya fue utilizado." });
       const expected = fs.readFileSync(PAIR_HASH_FILE, "utf8").trim();
       const supplied = crypto.createHash("sha256").update(code).digest("hex");
-      if (!safeEqualHex(expected, supplied)) return sendJson(res, 403, { error: "Código incorrecto." });
+      if (!safeEqualHex(expected, supplied)) { attempts.count += 1; pairingFailures.set(peer, attempts); return sendJson(res, 403, { error: "Código incorrecto." }); }
+      pairingFailures.delete(peer);
       let fd;
       try { fd = fs.openSync(PAIR_USED_FILE, "wx", 0o600); fs.writeSync(fd, new Date().toISOString()); }
       catch (error) { if (error.code === "EEXIST") return sendJson(res, 409, { error: "El código ya fue utilizado." }); throw error; }
