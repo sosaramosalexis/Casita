@@ -45,6 +45,13 @@ export function padre(app, content) {
       "<p>Los bancos 1 y 2 son los dos grupos del piano. Si un animal aún no tiene audio, suena un timbre suave en vez de una voz falsa.</p>" +
     "</div>" +
 
+    '<div class="card casita-update-card">' +
+      "<h2>Actualizar Casita</h2>" +
+      "<p>Busca cambios en GitHub y descárgalos. Después podrás confirmar el reinicio para aplicar la actualización.</p>" +
+      '<div class="row"><button class="chip" id="updateCheck">Buscar actualizaciones</button><button class="chip" id="updateApply" hidden>Aplicar y reiniciar</button></div>' +
+      '<p id="updateStatus" role="status" aria-live="polite">Preparando comprobación…</p>' +
+    "</div>" +
+
     '<div class="card">' +
       "<h2>Progreso</h2>" +
       "<p id=\"progress\">" + store.stickerCount() + " de " + content.animals.length + " animales coleccionados.</p>" +
@@ -60,6 +67,53 @@ export function padre(app, content) {
       "</ul>" +
     "</div>";
   app.appendChild(el);
+
+  const updateCheck = el.querySelector("#updateCheck");
+  const updateApply = el.querySelector("#updateApply");
+  const updateStatus = el.querySelector("#updateStatus");
+  let updateInProgress = false;
+
+  function updateMessage(message) { updateStatus.textContent = message; }
+  function checkUpdates() {
+    updateMessage("Consultando GitHub…");
+    fetch("/api/update/status", { cache: "no-store" })
+      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
+      .then(function (data) {
+        if (data.busy) { updateMessage("Hay una actualización en curso."); return; }
+        if (data.available) updateMessage("Hay una versión nueva en GitHub. Pulsa «Buscar actualizaciones» para descargarla.");
+        else updateMessage("Casita está al día. Versión instalada: " + (data.current || "desconocida") + ".");
+      })
+      .catch(function (error) { updateMessage("No se pudo consultar GitHub: " + error.message); });
+  }
+
+  updateCheck.addEventListener("click", function () {
+    if (updateInProgress) return;
+    updateInProgress = true;
+    updateCheck.disabled = true;
+    updateApply.hidden = true;
+    updateMessage("Descargando cambios de GitHub…");
+    fetch("/api/update/pull", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
+      .then(function (data) {
+        updateMessage(data.message + (data.after ? " (" + data.before + " → " + data.after + ")" : ""));
+        updateApply.hidden = !data.changed;
+      })
+      .catch(function (error) { updateMessage("No se pudo descargar la actualización: " + error.message); })
+      .finally(function () { updateInProgress = false; updateCheck.disabled = false; });
+  });
+
+  updateApply.addEventListener("click", function () {
+    if (updateInProgress || !window.confirm("¿Reiniciar Casita ahora para aplicar los cambios?")) return;
+    updateInProgress = true;
+    updateApply.disabled = true;
+    updateMessage("Reiniciando Casita…");
+    fetch("/api/update/apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+      .then(function (response) { return response.json().then(function (data) { if (!response.ok) throw new Error(data.details || data.error); return data; }); })
+      .then(function () { updateMessage("Reinicio solicitado. La página se recargará en unos segundos…"); setTimeout(function () { location.reload(); }, 4500); })
+      .catch(function (error) { updateMessage("No se pudo reiniciar: " + error.message); updateApply.disabled = false; updateInProgress = false; });
+  });
+
+  checkUpdates();
 
   const vol = el.querySelector("#vol");
   const volVal = el.querySelector("#volVal");
