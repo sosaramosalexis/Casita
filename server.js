@@ -11,11 +11,52 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { execFile } = require("child_process");
 
 const ROOT = __dirname;
 const ROOTS = [path.join(ROOT, "public"), path.join(ROOT, "content")];
 const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || "0.0.0.0";
+const UPDATE_BRANCH = "main";
+const UPDATE_REMOTE = "https://github.com/sosaramosalexis/Casita.git";
+let updateBusy = false;
+
+function run(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    execFile(command, args, { cwd: ROOT, timeout: 90000, maxBuffer: 1024 * 1024, ...options }, (error, stdout, stderr) => {
+      if (error) {
+        error.details = String(stderr || stdout || error.message).trim();
+        reject(error);
+      } else resolve(String(stdout || "").trim());
+    });
+  });
+}
+
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  return !!origin && origin === "http://" + req.headers.host;
+}
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Length": Buffer.byteLength(body),
+  });
+  res.end(body);
+}
+
+async function updateStatus() {
+  const [branch, current, remote] = await Promise.all([
+    run("git", ["branch", "--show-current"]),
+    run("git", ["rev-parse", "--short", "HEAD"]),
+    run("git", ["ls-remote", "origin", "refs/heads/" + UPDATE_BRANCH]),
+  ]);
+  const remoteSha = remote.split(/\\s+/)[0] || "";
+  return { branch, current, remote: remoteSha.slice(0, 7), available: !!remoteSha && !current.startsWith(remoteSha.slice(0, 7)) };
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -81,12 +122,59 @@ function resolveImage(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
+  const pathname = (req.url || "/").split("?")[0];
+
+  if (pathname === "/api/update/status" && req.method === "GET") {
+    if (updateBusy) return sendJson(res, 200, { busy: true });
+    updateStatus().then((status) => sendJson(res, 200, status)).catch((error) => {
+      sendJson(res, 500, { error: "No se pudo consultar GitHub.", details: error.details || error.message });
+    });
+    return;
+  }
+
+  if ((pathname === "/api/update/pull" || pathname === "/api/update/apply") && req.method === "POST") {
+    if (!sameOrigin(req)) return sendJson(res, 403, { error: "Solicitud no autorizada." });
+    if (updateBusy) return sendJson(res, 409, { error: "Ya hay una actualización en curso." });
+    updateBusy = true;
+
+    if (pathname === "/api/update/pull") {
+      (async () => {
+        try {
+          const origin = (await run("git", ["remote", "get-url", "origin"])).replace(/\\.git$/, "");
+          if (origin !== UPDATE_REMOTE.replace(/\\.git$/, "")) throw new Error("El remoto Git no coincide con el repositorio Casita esperado.");
+          const branch = await run("git", ["branch", "--show-current"]);
+          if (branch !== UPDATE_BRANCH) throw new Error("La rama actual no es main; no se modificó ningún archivo.");
+          const dirty = await run("git", ["status", "--porcelain"]);
+          if (dirty) throw new Error("Hay cambios locales sin guardar. Haz commit o guarda esos cambios antes de actualizar.");
+          const before = await run("git", ["rev-parse", "--short", "HEAD"]);
+          await run("git", ["pull", "--ff-only", "origin", UPDATE_BRANCH]);
+          const after = await run("git", ["rev-parse", "--short", "HEAD"]);
+          sendJson(res, 200, { success: true, changed: before !== after, before, after, message: before === after ? "Casita ya estaba al día." : "Cambios descargados. Confirma para reiniciar Casita y aplicarlos." });
+        } catch (error) {
+          sendJson(res, 500, { error: "No se pudo actualizar Casita.", details: error.details || error.message });
+        } finally { updateBusy = false; }
+      })();
+      return;
+    }
+
+    // Respond before restarting: systemd will stop this process as part of the restart.
+    sendJson(res, 202, { success: true, message: "Reinicio solicitado." });
+    setTimeout(() => {
+      execFile("sudo", ["-n", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 30000 }, (error, stdout, stderr) => {
+        if (error) console.error("Casita restart failed:", String(stderr || stdout || error.message).trim());
+        else console.log("Casita service restart requested.");
+        updateBusy = false;
+      });
+    }, 500);
+    return;
+  }
+
+  if (req.method !== "GET" && req.method !== "HEAD") {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end("Method not allowed");
   }
 
-  const pathname = (req.url || "/").split("?")[0];
   if (pathname === "/api/audio-manifest") {
     const dir = path.join(ROOT, "public", "audio", "animal-sounds");
     let files = [];
