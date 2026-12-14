@@ -51,11 +51,11 @@ function sendJson(res, status, data) {
 async function updateStatus() {
   const [branch, current, remote] = await Promise.all([
     run("git", ["branch", "--show-current"]),
-    run("git", ["rev-parse", "--short", "HEAD"]),
+    run("git", ["rev-parse", "HEAD"]),
     run("git", ["ls-remote", "origin", "refs/heads/" + UPDATE_BRANCH]),
   ]);
   const remoteSha = remote.split(/\\s+/)[0] || "";
-  return { branch, current, remote: remoteSha.slice(0, 7), available: !!remoteSha && !current.startsWith(remoteSha.slice(0, 7)) };
+  return { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: !!remoteSha && current !== remoteSha };
 }
 
 const MIME = {
@@ -157,15 +157,21 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Respond before restarting: systemd will stop this process as part of the restart.
-    sendJson(res, 202, { success: true, message: "Reinicio solicitado." });
-    setTimeout(() => {
-      execFile("sudo", ["-n", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 30000 }, (error, stdout, stderr) => {
-        if (error) console.error("Casita restart failed:", String(stderr || stdout || error.message).trim());
-        else console.log("Casita service restart requested.");
+    execFile("sudo", ["-n", "-l", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 10000 }, (checkError, checkOut, checkErr) => {
+      if (checkError) {
         updateBusy = false;
-      });
-    }, 500);
+        return sendJson(res, 403, { error: "Falta configurar el permiso limitado para reiniciar Casita.", details: String(checkErr || checkOut || checkError.message).trim() });
+      }
+      // Respond before restarting: systemd will stop this process as part of the restart.
+      sendJson(res, 202, { success: true, message: "Reinicio solicitado." });
+      setTimeout(() => {
+        execFile("sudo", ["-n", "/usr/bin/systemctl", "restart", "casita"], { cwd: ROOT, timeout: 30000 }, (error, stdout, stderr) => {
+          if (error) console.error("Casita restart failed:", String(stderr || stdout || error.message).trim());
+          else console.log("Casita service restart requested.");
+          updateBusy = false;
+        });
+      }, 500);
+    });
     return;
   }
 
