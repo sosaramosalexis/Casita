@@ -7,7 +7,7 @@ import { t, confetti } from "../content.js";
 export function wanted(app, content) {
   const animals=(content.animals||[]).filter(a=>a&&a.id);
   const roster=animals.slice().sort(()=>Math.random()-.5).slice(0,4);
-  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0,revealTimer=0,phase="reveal",mergeStart=0;
+  let score=0,seconds=10,level=1,ended=false,disposed=false,last=0,raf=0,timer=0,revealTimer=0,phase="reveal";
   let target=null,faces=[],W=0,H=0,dpr=1,images=new Map(),best=0;
   const root=document.createElement("section");
   root.className="view wanted-view wanted-arcade";
@@ -35,8 +35,24 @@ export function wanted(app, content) {
   roster.forEach(load);
   function rand(a,b){return a+Math.random()*(b-a);}
   function countForLevel(n){
-    // Crowd grows in measured steps; later levels add more faces and motion.
+    // The original starts with small, readable groups; crowd density rises by stage.
     return Math.min(48,8+Math.floor((n-1)*1.65));
+  }
+  let patternBag=[];
+  function chooseStagePattern(n){
+    if(n<=3)return "grid";
+    if(!patternBag.length){
+      const pool=n<7?["still","still","drift","clusters","stacked"]:
+        n<13?["still","drift","drift","clusters","stacked","mixed"]:
+        ["drift","drift","clusters","stacked","stacked","mixed","mixed"];
+      patternBag=pool.slice().sort(()=>Math.random()-.5);
+    }
+    return patternBag.pop();
+  }
+  function makeGridPositions(n){
+    const cols=Math.ceil(Math.sqrt(n*W/Math.max(1,H)));
+    const rows=Math.ceil(n/cols),sx=W/(cols+1),sy=H/(rows+1);
+    return Array.from({length:n},(_,i)=>({x:sx*(i%cols+1),y:sy*(Math.floor(i/cols)+1)}));
   }
   function resize(){
     const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -52,33 +68,45 @@ export function wanted(app, content) {
     if(!intro){intro=document.createElement("div");intro.className="wanted-reveal";root.appendChild(intro);}
     intro.innerHTML='<div class="wanted-reveal-card"><span class="wanted-reveal-kicker">'+t("SE BUSCA","WANTED")+'</span><div class="wanted-reveal-portrait"><img draggable="false" src="img/animals/'+target.id+'.svg"></div><strong>'+name(target)+'</strong><small>'+(first?t("¡MEMORIZA SU CARA!","MEMORIZE THIS FACE!"):t("¡NUEVO OBJETIVO!","NEW TARGET!"))+'</small><b>'+t("PREPÁRATE","GET READY")+'</b></div>';
     intro.classList.remove("is-leaving");
-    revealTimer=setTimeout(()=>{if(disposed||ended)return;intro.classList.add("is-leaving");setTimeout(()=>{intro.remove();if(level>1&&level%5===0){beginMerge();}else{phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");}},220);},first?2200:1050);
+    revealTimer=setTimeout(()=>{if(disposed||ended)return;intro.classList.add("is-leaving");setTimeout(()=>{intro.remove();phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");},220);},first?2200:1050);
   }
   function newRound(){
     if(disposed||ended)return;
     target=roster[Math.floor(Math.random()*roster.length)];
     const n=countForLevel(level),others=roster.filter(a=>a!==target);
-    const speed=level<3?0:Math.min(1.25,0.16+level*.055);
+    const pattern=chooseStagePattern(level);
     const r=Math.max(17,Math.min(35,Math.sqrt((W*H)/(n*5.2))));
-    faces=[];
+    const positions=pattern==="grid"?makeGridPositions(n):[];
+    const anchors=[
+      {x:W*.25,y:H*.30},{x:W*.72,y:H*.28},
+      {x:W*.32,y:H*.72},{x:W*.73,y:H*.70},
+      {x:W*.50,y:H*.48}
+    ];
     const wantedIndex=Math.floor(Math.random()*n);
-    // Each round gets several loose crowd clusters. A portion of the faces
-    // are placed close together so they can obscure one another from the start.
-    const clusterCount=Math.max(2,Math.min(5,Math.ceil(n/10)));
-    const clusters=Array.from({length:clusterCount},()=>({x:rand(W*.18,W*.82),y:rand(H*.18,H*.82)}));
-    const moveChance=level<3?0:Math.min(.78,.22+(level-3)*.045);
+    faces=[];
+    const moveRatio=pattern==="drift"?.42:pattern==="mixed"?.30:pattern==="stacked"?.16:0;
+    const clusterRatio=pattern==="clusters"?.72:pattern==="stacked"?.90:pattern==="mixed"?.62:0;
+    const movingCount=Math.round(n*moveRatio);
+    const movingSlots=new Set(Array.from({length:n},(_,i)=>i).sort(()=>Math.random()-.5).slice(0,movingCount));
     for(let i=0;i<n;i++){
       const animal=i===wantedIndex?target:others[Math.floor(Math.random()*others.length)];
-      const clustered=Math.random()<(n<12?.22:.42);
-      const cluster=clusters[Math.floor(Math.random()*clusters.length)];
-      const spread=clustered?r*rand(.12,1.05):0;
-      let x=clustered?cluster.x+rand(-spread,spread):rand(r,W-r);
-      let y=clustered?cluster.y+rand(-spread,spread):rand(r,H-r);
-      x=Math.max(-r*.35,Math.min(W+r*.35,x));
-      y=Math.max(-r*.35,Math.min(H+r*.35,y));
-      const moving=speed>0&&Math.random()<moveChance;
-      const angle=rand(0,Math.PI*2),v=moving?rand(speed*.55,speed*1.5):0;
-      faces.push({animal,x,y,r,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,moving,phase:rand(0,7),wanted:i===wantedIndex,depth:Math.random()});
+      let x,y;
+      if(pattern==="grid"){
+        ({x,y}=positions[i]);
+      }else if(pattern==="still"||pattern==="drift"){
+        x=rand(r,W-r);y=rand(r,H-r);
+      }else{
+        const clustered=Math.random()<clusterRatio;
+        const anchor=anchors[Math.floor(Math.random()*anchors.length)];
+        const spread=pattern==="stacked"?r*rand(.08,.62):r*rand(.25,2.1);
+        x=clustered?anchor.x+rand(-spread,spread):rand(r,W-r);
+        y=clustered?anchor.y+rand(-spread,spread):rand(r,H-r);
+      }
+      const moving=movingSlots.has(i);
+      const angle=rand(0,Math.PI*2);
+      const baseSpeed=Math.min(1.35,.22+level*.045);
+      const v=moving?rand(baseSpeed*.45,baseSpeed*1.15):0;
+      faces.push({animal,x,y,r,vx:Math.cos(angle)*v,vy:Math.sin(angle)*v,moving,phase:rand(0,7),wanted:i===wantedIndex,pattern});
     }
     $("#wTarget").src="img/animals/"+target.id+".svg";
     $("#wTargetName").textContent=name(target);
@@ -87,16 +115,6 @@ export function wanted(app, content) {
     showReveal(level===1&&score===0);
   }
 
-  function beginMerge(){
-    phase="merge";mergeStart=performance.now();
-    const cx=W/2,cy=H/2,step=Math.max(9,faces[0]?.r*.62||16);
-    faces.forEach((f,i)=>{
-      const angle=i*2.399963,ring=Math.floor(Math.sqrt(i));
-      f.mergeX=cx+Math.cos(angle)*ring*step;
-      f.mergeY=cy+Math.sin(angle)*ring*step*.72;
-    });
-    $("#wMessage").textContent=t("¡LA MULTITUD SE AGRUPA!","THE CROWD IS MERGING!");
-  }
   function drawFace(f){
     const img=load(f.animal);
     ctx.save();
@@ -120,10 +138,6 @@ export function wanted(app, content) {
     ctx.globalAlpha=1;
     for(const f of faces){
       f.phase+=dt*.001;
-      if(phase==="merge"){
-        const p=Math.min(1,(ts-mergeStart)/720),ease=1-Math.pow(1-p,3);
-        f.x+=(f.mergeX-f.x)*ease*.22;f.y+=(f.mergeY-f.y)*ease*.22;
-      }
       if(f.moving){
         // Only selected portraits move. Each travels beyond the boundary
         // and re-enters from the opposite side without bouncing.
@@ -139,7 +153,6 @@ export function wanted(app, content) {
     }
     // Draw in changing depth order so faces pass in front of / behind others.
     faces.slice().sort((a,b)=>a.y-b.y).forEach(drawFace);
-    if(phase==="merge"&&ts-mergeStart>=720){phase="hunt";$("#wMessage").textContent=t("¡Encuéntralo!","Find him!");}
     raf=requestAnimationFrame(frame);
   }
   function finish(){
