@@ -221,6 +221,7 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname.startsWith("/api/update/")) {
     if (!authorized(req)) return sendJson(res, 401, { error: "Este dispositivo no está autorizado. Empareja primero en Para papá." });
+    if (pathname === "/api/update/session" && req.method === "GET") return sendJson(res, 200, { paired: true });
     if (pathname === "/api/update/status" && req.method === "GET") {
       try {
         const status = await updateStatus();
