@@ -120,12 +120,12 @@ export function wanted(app, content) {
     ctx.save();
     ctx.translate(f.x,f.y);
     ctx.rotate(Math.sin(f.phase)*.035);
-    // DS-like compact circular portrait tokens; overlap is intentional.
-    ctx.beginPath();ctx.arc(0,0,f.r,0,Math.PI*2);ctx.fillStyle="#f7e8c6";ctx.fill();
-    ctx.lineWidth=Math.max(2,f.r*.09);ctx.strokeStyle="#473a30";ctx.stroke();
-    ctx.save();ctx.beginPath();ctx.arc(0,0,f.r*.88,0,Math.PI*2);ctx.clip();
-    if(img.complete&&img.naturalWidth)ctx.drawImage(img,-f.r*.9,-f.r*.9,f.r*1.8,f.r*1.8);
-    ctx.restore();ctx.restore();
+    // Show the Casita animal artwork directly, without portrait circles,
+    // badges, borders, or clipping masks. Overlap comes from the crowd itself.
+    if(img.complete&&img.naturalWidth){
+      ctx.drawImage(img,-f.r*1.12,-f.r*1.12,f.r*2.24,f.r*2.24);
+    }
+    ctx.restore();
   }
   function frame(ts){
     if(disposed||ended)return;
