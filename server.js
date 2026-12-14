@@ -92,7 +92,7 @@ function safeEqualHex(a, b) {
 
 function updateCookie(token) {
   return "casita_update_session=" + token +
-    "; Path=/api/update; HttpOnly; SameSite=Strict; Max-Age=28800";
+    "; Path=/api/update; HttpOnly; SameSite=Strict; Max-Age=31536000";
 }
 
 function sendJson(res, status, data) {
