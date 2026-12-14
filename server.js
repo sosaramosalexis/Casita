@@ -112,7 +112,7 @@ async function updateStatus() {
     run("git", ["rev-parse", "HEAD"]),
     run("git", ["ls-remote", UPDATE_REMOTE, "refs/heads/" + UPDATE_BRANCH]),
   ]);
-  const remoteSha = remote.trim().split(/\\s+/)[0] || "";
+  const remoteSha = remote.trim().split(/\s+/)[0] || "";
   if (!/^[a-f0-9]{40}$/i.test(remoteSha)) throw new Error("GitHub no devolvió un commit válido.");
   const result = { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: current !== remoteSha, commits: [] };
   if (result.available) {
@@ -124,7 +124,7 @@ async function updateStatus() {
       const comparison = await response.json();
       result.commits = (comparison.commits || []).slice(0, 12).map(item => ({
         sha: item.sha.slice(0, 7),
-        message: String(item.commit.message || "").split("\\n")[0].slice(0, 180)
+        message: String(item.commit.message || "").split("\n")[0].slice(0, 180)
       }));
     }
   }
