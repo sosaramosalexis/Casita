@@ -81,7 +81,6 @@ export function memoryMatch(app, content) {
       </div>
       <div class="memory-board" id="mBoard" aria-label="${t("Tablero de cartas","Card board")}"></div>
       <div class="memory-message" id="mMessage" aria-live="polite">${t("Encuentra las parejas iguales.","Find the matching pairs.")}</div>
-      <div class="memory-actions"><button class="memory-btn" id="mRestart" type="button">${t("↻ Reiniciar","↻ Restart")}</button></div>
       <div id="mOverlay"></div>
     </div>`;
   app.appendChild(root);
@@ -237,16 +236,10 @@ export function memoryMatch(app, content) {
     const button = e.target.closest(".memory-card");
     if (button) choose(button);
   }
-  function restart() {
-    stopTimers(); overlay.innerHTML = ""; stars = 0; bank = 3; coins = 3; misses = 0;
-    updateHud(); deal();
-  }
   board.addEventListener("click", onBoardClick);
-  $("#mRestart").addEventListener("click", restart);
   updateHud(); deal();
   return { cleanup() {
     disposed = true; stopTimers();
     board.removeEventListener("click", onBoardClick);
-    $("#mRestart").removeEventListener("click", restart);
   }};
 }
