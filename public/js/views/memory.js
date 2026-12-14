@@ -6,7 +6,7 @@ import { t, shuffle } from "../content.js";
 
 export function memoryMatch(app, content) {
   const animals = (content.animals || []).filter(a => a && a.id && a.es && a.en);
-  let stars = 0, bank = 0, coins = 3, misses = 0, first = null, locked = true;
+  let stars = 0, bank = 3, coins = 3, misses = 0, first = null, locked = true;
   let cards = [], disposed = false, dealTimer = null, flipTimer = null, best = 0;
   const root = document.createElement("section");
   root.className = "view memory-arcade";
@@ -69,7 +69,7 @@ export function memoryMatch(app, content) {
     </style>
     <header class="memory-hud">
       <div class="memory-stat"><small>${t("ESTRELLAS","STARS")}</small><strong id="mStars">0</strong></div>
-      <div class="memory-stat"><small>${t("MONEDAS","COINS")}</small><strong id="mCoins">3</strong></div>
+      <div class="memory-stat"><small>${t("APUESTA / BANCO","BET / BANK")}</small><strong id="mCoins">3 / 3</strong></div>
       <div class="memory-stat"><small>${t("ERRORES","MISSES")}</small><strong id="mMisses">0 / 3</strong></div>
       <div class="memory-stat"><small>${t("RÉCORD","BEST")}</small><strong id="mBest">0</strong></div>
     </header>
@@ -91,7 +91,7 @@ export function memoryMatch(app, content) {
   try { best = Number(localStorage.getItem("casita-memory-best") || 0) || 0; } catch (e) {}
   function updateHud() {
     $("#mStars").textContent = stars;
-    $("#mCoins").textContent = coins + (bank ? " +" + bank : "");
+    $("#mCoins").textContent = coins + " / " + bank;
     $("#mMisses").textContent = misses + " / 3";
     $("#mBest").textContent = best;
   }
@@ -101,7 +101,7 @@ export function memoryMatch(app, content) {
     dealTimer = flipTimer = null;
   }
   function makeDeck() {
-    const pairCount = stars >= 5 ? 6 : 4;
+    const pairCount = stars >= 10 ? 6 : stars >= 5 ? 5 : 4;
     const chosen = shuffle(animals).slice(0, pairCount);
     const deck = shuffle(chosen.flatMap(animal => [
       { id:animal.id, animal, key:animal.id + "-a" },
@@ -111,6 +111,8 @@ export function memoryMatch(app, content) {
   }
   function deal() {
     if (disposed) return;
+    if (bank < 3) { gameOver(); return; }
+    bank -= 3;
     locked = true; first = null; misses = 0; coins = 3;
     cards = makeDeck();
     updateHud();
@@ -175,12 +177,12 @@ export function memoryMatch(app, content) {
     locked = true;
     overlay.innerHTML = `<div class="memory-overlay"><div class="memory-dialog">
       <h2>${t("¡Se acabaron las monedas!","Out of coins!")}</h2>
-      <p>${t("Las estrellas conseguidas","Stars collected")}</p><strong>${stars}</strong>
-      <p>${t("Monedas acumuladas: ","Coins collected: ")}${bank}</p>
+      <p>${t("Estrellas conseguidas","Stars earned")}</p><strong>${stars}</strong>
+      <p>${t("Banco: ","Bank: ")}${bank} ${t("monedas","coins")}</p>
       <button class="memory-btn" id="mPlayAgain" type="button">${t("JUGAR OTRA VEZ","PLAY AGAIN")}</button>
     </div></div>`;
     $("#mPlayAgain").addEventListener("click", () => {
-      stars = 0; bank = 0; overlay.innerHTML = ""; deal();
+      stars = 0; bank = 3; overlay.innerHTML = ""; deal();
     }, { once:true });
   }
   function boardCleared() {
@@ -233,8 +235,23 @@ export function memoryMatch(app, content) {
         first.button.setAttribute("aria-label", t("Carta boca abajo","Face-down card"));
         second.button.setAttribute("aria-label", t("Carta boca abajo","Face-down card"));
         first = null;
-        if (coins <= 0) gameOver();
-        else locked = false;
+        if (coins <= 0) {
+          // In the DS game, losing all three wager coins costs a Star.
+          // The run continues if the player can afford another three-coin bet.
+          stars = Math.max(0, stars - 1);
+          updateHud();
+          if (bank >= 3) {
+            overlay.innerHTML = `<div class="memory-overlay"><div class="memory-dialog">
+              <h2>${t("¡Luigi gana esta ronda!","Luigi wins this round!")}</h2>
+              <p>${t("Perdiste una estrella. Puedes volver a intentarlo.","You lost a Star. You can try again.")}</p><strong>★ ${stars}</strong>
+              <p>${t("Banco: ","Bank: ")}${bank} ${t("monedas","coins")}</p>
+              <button class="memory-btn" id="mTryAgain" type="button">${t("OTRA RONDA","TRY AGAIN")}</button>
+            </div></div>`;
+            $("#mTryAgain").addEventListener("click", () => { overlay.innerHTML = ""; deal(); }, { once:true });
+          } else {
+            gameOver();
+          }
+        } else locked = false;
       }, 850);
     }
   }
@@ -243,7 +260,7 @@ export function memoryMatch(app, content) {
     if (button) choose(button);
   }
   function restart() {
-    stopTimers(); overlay.innerHTML = ""; stars = 0; bank = 0; coins = 3; misses = 0;
+    stopTimers(); overlay.innerHTML = ""; stars = 0; bank = 3; coins = 3; misses = 0;
     updateHud(); deal();
   }
   board.addEventListener("click", onBoardClick);
