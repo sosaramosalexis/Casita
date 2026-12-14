@@ -12,6 +12,7 @@ install -d -o root -g root -m 0755 /usr/local/sbin
 install -o root -g root -m 0755 "$ROOT/scripts/casita-updater" /usr/local/sbin/casita-updater
 install -d -o root -g casita -m 0750 /etc/casita-updater
 install -d -o casita -g casita -m 0700 /var/lib/casita-updater
+install -d -o root -g root -m 0700 /var/backups/casita
 
 if [[ ! -s /etc/casita-updater/pair.sha256 ]]; then
   code="$(openssl rand -hex 6)"
