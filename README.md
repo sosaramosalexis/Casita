@@ -278,8 +278,28 @@ These came out of long conversations and are the heart of the thing:
 4. **Errorless.** No buzzers, no "wrong", no losing. Taps invite more exploring.
 5. **No fail states, no timers, no streaks, no locked content.** Rewards are
    decorative.
-6. **Ten-foot first.** Big targets, high contrast, calm motion, nothing depends
-   on tiny text. Minimum effective target ~3rem.
+6. **TV first — not mobile first.** The primary experience is a television
+   viewed from the couch, controlled with the LG Magic Remote. The reference
+   device is a **75-inch LG 4K TV**. Design and test the main experience for the
+   TV first; PC and mobile are secondary compatibility targets, not the design
+   baseline. Big targets, high contrast, calm motion, and nothing depends on
+   tiny text. Minimum effective target ~3rem.
+7. **Design at 1080p, render beautifully at 4K.** Use **1920×1080 as the
+   logical layout reference**, then let the interface scale cleanly to
+   **3840×2160**. Do not simply double CSS dimensions because the TV is 4K.
+   Use proportional sizing and responsive space so 4K gains sharper artwork
+   and detail while the layout remains balanced and readable from the couch.
+8. **Gameplay owns the screen.** Activities and minigames should use the
+   available TV screen generously. Avoid narrow mobile-style columns, tiny
+   controls, and unnecessary empty space. Keep instructions, scores, and
+   interactive targets comfortably visible at couch distance.
+9. **Remote-first interaction.** Every essential action must be easy to point
+   at and select with the Magic Remote. Use large hit areas and clear visual
+   feedback; never rely on hover-only behavior, keyboard input, or precise
+   small taps.
+10. **Responsive means adapting down, not designing up from mobile.** Preserve
+    the TV composition on large screens. On laptops and phones, rearrange or
+    scale elements only as needed to keep the experience usable.
 7. **Sound before letters.** Animal calls and musical tones provide feedback;
    names appear as labels.
 8. **Spanish is home, English rides on known concepts.** He already knows
@@ -324,9 +344,20 @@ These came out of long conversations and are the heart of the thing:
   new view must read language at render time (use `t()` / `animalName()`).
 - **Route contract:** each view is `function(app, content)` and returns
   `{ cleanup() }` or a cleanup function. Timers must be cleared in cleanup.
-- **TV layout:** all sizes are proportional (`vmin` + a root font-size of
-  `1.5vmin`). Avoid fixed `px` max-widths/max-heights, or the 4K TV will shrink
-  everything. Test at 3840×2160.
+- **TV-first is a product requirement:** the reference display is a 75-inch LG
+  4K TV, viewed from the couch with the Magic Remote. Do not redesign the app
+  around smartphones. Mobile and PC are secondary adaptations.
+- **TV layout:** use 1920×1080 as the logical design reference and scale cleanly
+  to 3840×2160. All sizes should be proportional (`vmin` + a root font-size of
+  `1.5vmin`); avoid fixed `px` max-widths/max-heights that constrain the game
+  area on a large TV. Use the extra 4K resolution for sharper artwork and detail,
+  not blindly doubled interface dimensions. Test at both 1920×1080 and 3840×2160.
+- **Gameplay sizing:** activities and arcade minigames should occupy the
+  available TV screen generously. Keep text, scores, instructions, and hit areas
+  readable from couch distance. Do not let mobile-sized containers or narrow
+  max-widths unnecessarily constrain TV gameplay.
+- **Magic Remote:** essential controls must have large, obvious pointer targets
+  and clear selection feedback. Never make a required action hover-only.
 - **TV performance:** the crayon SVGs use an expensive
   `feTurbulence`/`feDisplacementMap` filter. `node tools/render-art.js` bakes them
   into 640px PNGs; the app requests extensionless paths (`img/animals/vaca`) and
