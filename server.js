@@ -54,7 +54,7 @@ async function updateStatus() {
     run("git", ["rev-parse", "HEAD"]),
     run("git", ["ls-remote", "origin", "refs/heads/" + UPDATE_BRANCH]),
   ]);
-  const remoteSha = remote.split(/\\s+/)[0] || "";
+  const remoteSha = remote.trim().slice(0, 40);
   return { branch, current: current.slice(0, 7), remote: remoteSha.slice(0, 7), available: !!remoteSha && current !== remoteSha };
 }
 
@@ -175,7 +175,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method !== "GET" && req.method !== "HEAD") {
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { Allow: "GET, HEAD" });
     return res.end("Method not allowed");
