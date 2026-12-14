@@ -119,11 +119,14 @@ export function wanted(app, content) {
         f.x+=(f.mergeX-f.x)*ease*.22;f.y+=(f.mergeY-f.y)*ease*.22;
       }
       if(motion){
-        // Each portrait wanders independently; edge rebounds and slight drift
-        // create the moving crowd seen in later stages of the DS minigame.
+        // Portraits travel completely beyond an edge, then re-enter from
+        // the opposite side. The crowd wraps around the playfield; it never
+        // bounces or reverses direction at the screen boundary.
         f.x+=f.vx*dt;f.y+=f.vy*dt;
-        if(f.x<f.r||f.x>W-f.r){f.vx*=-1;f.x=Math.max(f.r,Math.min(W-f.r,f.x));}
-        if(f.y<f.r||f.y>H-f.r){f.vy*=-1;f.y=Math.max(f.r,Math.min(H-f.r,f.y));}
+        if(f.x < -f.r) f.x = W + f.r;
+        else if(f.x > W + f.r) f.x = -f.r;
+        if(f.y < -f.r) f.y = H + f.r;
+        else if(f.y > H + f.r) f.y = -f.r;
         f.vx+=rand(-.00022,.00022)*dt;f.vy+=rand(-.00022,.00022)*dt;
         const max=.18+level*.045,mag=Math.hypot(f.vx,f.vy);
         if(mag>max){f.vx=f.vx/mag*max;f.vy=f.vy/mag*max;}
