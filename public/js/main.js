@@ -4,6 +4,9 @@ import { loadContent, confetti } from "./content.js";
 import { store } from "./store.js";
 import * as audio from "./audio.js";
 import * as assets from "./asset-manager.js";
+import { activityManager } from "./activity-manager.js";
+import { memoryManager } from "./memory-manager.js";
+import { transitionManager } from "./transition-manager.js";
 
 import { home } from "./views/home.js";
 import { piano } from "./views/piano.js";
@@ -66,10 +69,15 @@ function updateStickers() {
 }
 
 function render() {
+  transitionManager.run(renderNow, location.hash);
+}
+
+function renderNow() {
   if (!content) return;
   document.body.classList.toggle("painting-active", location.hash === "#/pintar");
   const hashParts = location.hash.split("?");
   const route = routes[hashParts[0]] || routes[""];
+  activityManager.enter(hashParts[0]);
   const params = new URLSearchParams(hashParts[1] || "");
 
   if (cleanup) { try { cleanup(); } catch (e) { /* ignore */ } cleanup = null; }
@@ -125,6 +133,7 @@ function mountDiscoveryDock(root, hash) {
   dock.innerHTML='<div class="discovery-dock-title">'+(store.lang()==="en"?"Try another":"Prueba también")+'</div>'+choices.map(c=>'<button class="discovery-dock-item" data-discovery-go="'+c[0]+'"><span>'+c[1]+'</span><small>'+(store.lang()==="en"?c[2][1]:c[2][0])+'</small></button>').join("")+'<button class="discovery-dock-world" data-discovery-go="">🏡 '+(store.lang()==="en"?"Explore worlds":"Explorar mundos")+'</button>';
   dock.addEventListener("click",e=>{const b=e.target.closest("[data-discovery-go]");if(b)location.hash=b.dataset.discoveryGo});
   activeDiscoveryDock = dock;
+  activityManager.setRecommendations(choices.map(function (choice) { return choice[0]; }));
   root.appendChild(dock);
 }
 
@@ -218,6 +227,10 @@ dadLink.addEventListener("click", function (e) {
 
 syncLang();
 updateStickers();
+
+// Select a safe resource budget before background preparation begins.
+const memoryProfile = memoryManager.start();
+assets.setBudget(memoryProfile.mode);
 
 const isTV = /web0s|webos|smart-tv|netcast|hbbtv/i.test(navigator.userAgent) ||
   /^\/tv\/?$/.test(location.pathname) ||
