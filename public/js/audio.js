@@ -66,7 +66,7 @@ export async function preload(animalIds, onProgress) {
 
   await new Promise((resolve) => {
     function next() {
-      while (active < 8 && idx < total) {
+      while (active < 3 && idx < total) {
         const job = jobs[idx++];
         active++;
         (async () => {
