@@ -205,9 +205,12 @@ bounded to 240 entries; the cache version is changed when cache behavior or
 asset handling needs a clean refresh.
 
 The cache is an optimization, not a requirement: if the browser does not support
-service workers, Casita continues to run normally from the local server. Updates
-to the app shell are checked against the server, while cached media remains
-available for repeat visits and temporary network interruptions.
+service workers, Casita continues to run normally from the local server. Browser
+security rules generally require HTTPS (or localhost) for service workers; when
+Casita is opened through a plain HTTP LAN address, the service-worker cache may
+not activate. In that case, the image preloader and the browser's normal HTTP
+cache still help repeat visits. Updates to the app shell are checked against the
+server when the service worker is available.
 
 ## Technical overview
 
