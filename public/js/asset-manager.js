@@ -13,7 +13,7 @@ function idle(callback) {
 
 function decodeImage(id) {
   const key = "img/animals/" + encodeURIComponent(id);
-  if (decodedImages.has(key)) return decodedImages.get(key);
+  if (decodedImages.has(key)) return decodedImages.get(key).promise;
   const image = new Image();
   image.decoding = "async";
   image.loading = "eager";
@@ -28,7 +28,9 @@ function decodeImage(id) {
       });
     }
   });
-  decodedImages.set(key, task);
+  // Retain the decoded Image object for the lifetime of the page. This keeps
+  // prepared artwork available instead of only retaining its completion promise.
+  decodedImages.set(key, { image: image, promise: task });
   return task;
 }
 
