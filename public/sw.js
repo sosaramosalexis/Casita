@@ -1,5 +1,5 @@
 /* Casita offline asset cache. Bump CACHE_VERSION when changing cache policy. */
-const CACHE_VERSION = "casita-v2";
+const CACHE_VERSION = "casita-v3";
 const SHELL_CACHE = CACHE_VERSION + "-shell";
 const MEDIA_CACHE = CACHE_VERSION + "-media";
 const SHELL_FILES = [
@@ -11,6 +11,9 @@ const SHELL_FILES = [
   "/js/store.js",
   "/js/audio.js",
   "/js/asset-manager.js",
+  "/js/activity-manager.js",
+  "/js/memory-manager.js",
+  "/js/transition-manager.js",
   "/animals.json"
 ];
 const MAX_MEDIA_ENTRIES = 240;
