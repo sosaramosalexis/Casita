@@ -191,6 +191,24 @@ The root stylesheet uses viewport-based sizing. Avoid fixed pixel caps that unin
 
 ---
 
+## TV performance and offline cache
+
+Casita prepares frequently used animal artwork after the first screen appears. The
+asset manager decodes a small first batch, then prepares the remaining animal
+images during idle time. Audio decoding starts afterward and is limited to three
+simultaneous files to avoid flooding older TV browsers.
+
+A service worker keeps the app shell current from the local server and stores
+downloaded images, fonts, and audio in Cache Storage. Repeat visits can reuse
+those local resources instead of requesting them again. The media cache is
+bounded to 240 entries; the cache version is changed when cache behavior or
+asset handling needs a clean refresh.
+
+The cache is an optimization, not a requirement: if the browser does not support
+service workers, Casita continues to run normally from the local server. Updates
+to the app shell are checked against the server, while cached media remains
+available for repeat visits and temporary network interruptions.
+
 ## Technical overview
 
 Casita is intentionally simple:
@@ -257,6 +275,8 @@ casita/
 | `public/js/main.js` | App startup, route table, language refresh, and shared navigation. |
 | `public/js/content.js` | Content loading and shared helpers. |
 | `public/js/audio.js` | Local audio and musical feedback. |
+| `public/js/asset-manager.js` | TV-friendly image preparation and background preloading. |
+| `public/sw.js` | Persistent app-shell and media cache for repeat visits. |
 | `public/js/store.js` | Language, volume, stickers, and other small local preferences. |
 | `public/css/style.css` | Shared visual system and responsive layouts. |
 | `public/js/views/memory.js` | Memory Match arcade implementation. |
