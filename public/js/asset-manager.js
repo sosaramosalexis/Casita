@@ -1,7 +1,7 @@
 /* Casita Asset Manager — prepare TV artwork without blocking the interface. */
 const decodedImages = new Map();
-const MAX_IMAGE_LOADS = 3;
-const FIRST_WAVE = 8;
+let MAX_IMAGE_LOADS = 3;
+let FIRST_WAVE = 8;
 
 function idle(callback) {
   if (typeof window.requestIdleCallback === "function") {
@@ -65,6 +65,28 @@ export async function preloadAnimalImages(animals) {
   }
 }
 
+export function setBudget(mode) {
+  if (mode === "conservative") {
+    MAX_IMAGE_LOADS = 2;
+    FIRST_WAVE = 4;
+  } else if (mode === "aggressive") {
+    MAX_IMAGE_LOADS = 4;
+    FIRST_WAVE = 12;
+  } else {
+    MAX_IMAGE_LOADS = 3;
+    FIRST_WAVE = 8;
+  }
+}
+
+export function releasePreparedImages(keep) {
+  const limit = Math.max(0, Number(keep) || 0);
+  if (decodedImages.size <= limit) return decodedImages.size;
+  const entries = Array.from(decodedImages.entries());
+  const removeCount = entries.length - limit;
+  for (let i = 0; i < removeCount; i++) decodedImages.delete(entries[i][0]);
+  return decodedImages.size;
+}
+
 export function imageStatus() {
-  return { prepared: decodedImages.size };
+  return { prepared: decodedImages.size, maxConcurrentLoads: MAX_IMAGE_LOADS, firstWave: FIRST_WAVE };
 }
