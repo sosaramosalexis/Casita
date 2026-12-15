@@ -9,7 +9,7 @@ function detectProfile() {
   const nav = navigator;
   const memory = Number(nav.deviceMemory) || 0;
   const cores = Number(nav.hardwareConcurrency) || 0;
-  const tv = /web0s|webos|smart-tv|netcast|hbbtv/i.test(nav.userAgent || "");
+  const tv = /web0s|webos|smart-tv|netcast|hbbtv/i.test(nav.userAgent || "") || /^\/tv\/?$/.test(location.pathname) || /(?:^|[?&])mode=tv(?:&|$)/.test(location.search) || /(?:^|[?&])tv=1(?:&|$)/.test(location.search);
   const constrained = Boolean(nav.connection && nav.connection.saveData) ||
     (memory > 0 && memory <= 2) || (cores > 0 && cores <= 4) || tv;
 
@@ -61,7 +61,7 @@ export const memoryManager = {
     if (!profile) profile = detectProfile();
     return Object.assign({}, profile, {
       preparedImages: assets.imageStatus().prepared,
-      performanceMemory: (performance && performance.memory) ? {
+      performanceMemory: (typeof performance !== "undefined" && performance.memory) ? {
         usedJSHeapSize: performance.memory.usedJSHeapSize,
         totalJSHeapSize: performance.memory.totalJSHeapSize,
         jsHeapSizeLimit: performance.memory.jsHeapSizeLimit
