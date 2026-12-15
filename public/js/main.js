@@ -232,6 +232,19 @@ updateStickers();
 const memoryProfile = memoryManager.start();
 assets.setBudget(memoryProfile.mode);
 
+// Read-only diagnostics for local TV testing; no data is sent off-device.
+window.casitaRuntime = Object.freeze({
+  snapshot: function () {
+    return {
+      activity: activityManager.snapshot(),
+      memory: memoryManager.snapshot(),
+      assets: assets.imageStatus(),
+      transition: transitionManager.snapshot()
+    };
+  },
+  cleanup: function () { memoryManager.cleanup("manual"); }
+});
+
 const isTV = /web0s|webos|smart-tv|netcast|hbbtv/i.test(navigator.userAgent) ||
   /^\/tv\/?$/.test(location.pathname) ||
   /(?:^|[?&])mode=tv(?:&|$)/.test(location.search) ||
