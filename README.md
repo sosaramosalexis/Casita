@@ -278,7 +278,10 @@ casita/
 | `public/js/main.js` | App startup, route table, language refresh, and shared navigation. |
 | `public/js/content.js` | Content loading and shared helpers. |
 | `public/js/audio.js` | Local audio and musical feedback. |
-| `public/js/asset-manager.js` | TV-friendly image preparation and background preloading. |
+| `public/js/asset-manager.js` | TV-friendly image preparation and adaptive background preloading. |
+| `public/js/activity-manager.js` | Current activity, recent route history, and recommended next activities. |
+| `public/js/memory-manager.js` | Device profile and optional resource cleanup. |
+| `public/js/transition-manager.js` | Non-blocking activity transition coordination and timing events. |
 | `public/sw.js` | Persistent app-shell and media cache for repeat visits. |
 | `public/js/store.js` | Language, volume, stickers, and other small local preferences. |
 | `public/css/style.css` | Shared visual system and responsive layouts. |
