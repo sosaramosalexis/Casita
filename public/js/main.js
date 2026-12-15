@@ -3,6 +3,7 @@
 import { loadContent, confetti } from "./content.js";
 import { store } from "./store.js";
 import * as audio from "./audio.js";
+import * as assets from "./asset-manager.js";
 
 import { home } from "./views/home.js";
 import { piano } from "./views/piano.js";
@@ -224,6 +225,15 @@ const isTV = /web0s|webos|smart-tv|netcast|hbbtv/i.test(navigator.userAgent) ||
   /(?:^|[?&])tv=1(?:&|$)/.test(location.search);
 if (isTV) document.body.classList.add("tv");
 
+// Keep the app shell current while caching large local media for repeat visits.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function (error) {
+      console.warn("Casita offline cache unavailable:", error);
+    });
+  }, { once: true });
+}
+
 function bundledAudioIds(data) {
   return fetch("api/audio-manifest", { cache: "no-cache" })
     .then(function (res) { return res.ok ? res.json() : { files: [] }; })
@@ -271,12 +281,16 @@ function startApp() {
     .then(function (data) {
       content = data;
       render();
-      // Audio decode can stall on older TV browsers. Load it after entering.
-      bundledAudioIds(data).then(function (ids) {
-        return audio.preload(ids, function (p) {
-          loaderText.textContent = "Cargando… " + Math.round(p * 100) + "%";
-        });
-      }).catch(function (e) { console.warn("audio preload failed", e); });
+      // Give the first animal images priority; audio follows with a lower
+      // concurrency limit so an older TV browser is not flooded at once.
+      assets.preloadAnimalImages(data.animals)
+        .then(function () { return bundledAudioIds(data); })
+        .then(function (ids) {
+          return audio.preload(ids, function (p) {
+            loaderText.textContent = "Cargando… " + Math.round(p * 100) + "%";
+          });
+        })
+        .catch(function (e) { console.warn("Casita background preload failed", e); });
     })
     .catch(function (e) {
       console.error("content load failed", e);
