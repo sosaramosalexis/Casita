@@ -2559,3 +2559,59 @@ button:focus-visible, a:focus-visible {
 
 /* One consistent back control lives in the global top bar. */
 .home-category-back,.adventure-back{display:none!important}
+
+
+.scene-cover:disabled { cursor:default; opacity:1; filter:none; }
+.scene-cover:disabled:hover,.scene-cover:disabled:focus-visible { transform:translate(-50%,-50%); outline:none; }
+
+.isla-completion-overlay {
+  position:fixed;
+  z-index:1100;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:clamp(12px,3vmin,28px);
+  background:rgba(35,48,67,.62);
+  backdrop-filter:blur(4px);
+  animation:hide-overlay-in .22s ease both;
+}
+.isla-completion-card {
+  width:min(560px,94vw);
+  max-height:min(88vh,760px);
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:clamp(8px,1.8vmin,16px);
+  padding:clamp(20px,4vmin,36px);
+  border:5px solid #344b7b;
+  border-radius:30px 24px 32px 22px;
+  background:#fff4d6;
+  color:var(--ink);
+  box-shadow:0 9px 0 #344b7b55,0 20px 50px #10192344;
+  text-align:center;
+}
+.isla-completion-art { font-size:clamp(2.5rem,7vmin,4.5rem); line-height:1; }
+.isla-completion-card h2 { margin:0; font:clamp(1.8rem,4.8vmin,3rem) var(--title); }
+.isla-completion-card p { max-width:38em; margin:0; font-size:clamp(1rem,2vmin,1.25rem); line-height:1.45; }
+.isla-completion-actions { width:100%; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:8px; }
+.isla-completion-action {
+  min-height:clamp(54px,9vmin,76px);
+  flex:1 1 190px;
+  padding:12px 18px;
+  border:3px solid #344b7b;
+  border-radius:18px;
+  background:#fffdf5;
+  color:#344b7b;
+  box-shadow:0 5px 0 #344b7b44;
+  font:clamp(1rem,2.4vmin,1.35rem) var(--title);
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.isla-completion-action.primary { background:#d9edbf; }
+.isla-completion-action:active { transform:translateY(3px); box-shadow:0 2px 0 #344b7b44; }
+@media(max-width:520px) {
+  .isla-completion-card { border-width:4px; padding:20px 15px; }
+  .isla-completion-actions { flex-direction:column; }
+  .isla-completion-action { flex:auto; width:100%; min-height:58px; }
+}
