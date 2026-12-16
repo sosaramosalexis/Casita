@@ -26,7 +26,6 @@ export function painting(app, content, options) {
         '<button class="paint-tool on" data-tool="crayon" aria-label="' + t("Crayón", "Crayon") + '" title="' + t("Crayón", "Crayon") + '"><span aria-hidden="true">🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
         '<button class="paint-tool" data-tool="brush" aria-label="' + t("Pincel", "Brush") + '" title="' + t("Pincel", "Brush") + '"><span aria-hidden="true">🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
         '<button class="paint-tool" data-tool="bucket" aria-label="' + t("Balde de pintura", "Paint bucket") + '" title="' + t("Balde de pintura", "Paint bucket") + '"><span aria-hidden="true">🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
-      '<button class="paint-tool" data-tool="stamp" aria-label="' + t("Stickers", "Stickers") + '" title="' + t("Stickers", "Stickers") + '"><span aria-hidden="true">🐾</span><small>' + t("Stickers", "Stickers") + '</small></button>' +
       '</div></div></details>' +
       '<details class="paint-menu-group"><summary>🎨 <span>' + t("Colores", "Colors") + '</span></summary><div class="paint-menu-panel"><div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
         COLORS.map(function (c, i) {
