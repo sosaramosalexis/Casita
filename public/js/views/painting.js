@@ -217,6 +217,8 @@ export function painting(app, content, options) {
     const toolButton = e.target.closest("[data-tool]");
     if (toolButton) {
       tool = toolButton.dataset.tool;
+      el.classList.toggle("stamps-open", tool === "stamp");
+      el.querySelectorAll(".paint-stamp").forEach(function (button) { button.classList.remove("on"); });
       el.querySelectorAll(".paint-tool").forEach(function (button) {
         button.classList.toggle("on", button === toolButton);
       });
@@ -228,6 +230,7 @@ export function painting(app, content, options) {
       const animals = Array.isArray(content && content.animals) ? content.animals : [];
       selectedAnimal = animals.find(function (animal) { return animal.id === stampButton.dataset.stamp; }) || null;
       tool = "stamp";
+      el.classList.add("stamps-open");
       el.querySelectorAll(".paint-tool").forEach(function (button) { button.classList.toggle("on", button.dataset.tool === "stamp"); });
       el.querySelectorAll(".paint-stamp").forEach(function (button) { button.classList.toggle("on", button === stampButton); });
       setStatus(t("Toca el lienzo para poner el sticker", "Tap the canvas to place the sticker"));
