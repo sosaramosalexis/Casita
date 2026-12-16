@@ -100,8 +100,8 @@ export function isla(app, content, options) {
   let caughtCount = 0;
   let misses = 0;
   let gameOver = false;
-  let difficulty = "easy";
   let progression = readProgress();
+  let difficulty = progression.unlocked;
   let runTimer = null;
   const timers = new Set();
   const spots = [[14, 48], [35, 30], [57, 48], [79, 36], [88, 58], [28, 59]];
@@ -364,7 +364,10 @@ export function isla(app, content, options) {
       showProgressionOverlay(
         t("¡Completaste todos los biomas!", "You completed every biome!"),
         t("Terminaste todos los lugares en " + levelName[difficulty] + ". ¿Listo para el siguiente nivel?", "You finished every biome on " + levelName[difficulty] + ". Ready for the next level?"),
-        [{ label: t("Continuar en " + levelName[nextDifficulty], "Continue on " + levelName[nextDifficulty]), run: function () { difficulty = nextDifficulty; selected = HABITATS[0]; paint(); } }]
+        [
+          { label: t("Continuar en " + levelName[nextDifficulty], "Continue on " + levelName[nextDifficulty]), run: function () { difficulty = nextDifficulty; selected = HABITATS[0]; paint(); } },
+          { label: t("Probar otro minijuego", "Try another mini-game"), run: function () { location.hash = "#/rebanio?habitat=granja"; } }
+        ]
       );
       return;
     }
