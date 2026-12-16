@@ -95,13 +95,19 @@ function saveProgress(progress) {
 
 export function isla(app, content, options) {
   const requestedHabitat = options && options.habitat;
+  let progression = readProgress();
+  let difficulty = progression.unlocked;
   let selected = HABITATS.find(function (h) { return h.id === requestedHabitat; }) || HABITATS[0];
+  if (!requestedHabitat) {
+    const nextPending = HABITATS.find(function (habitat) {
+      return progression.completed[difficulty].indexOf(habitat.id) === -1;
+    });
+    if (nextPending) selected = nextPending;
+  }
   let disposed = false;
   let caughtCount = 0;
   let misses = 0;
   let gameOver = false;
-  let progression = readProgress();
-  let difficulty = progression.unlocked;
   let runTimer = null;
   const timers = new Set();
   const spots = [[14, 48], [35, 30], [57, 48], [79, 36], [88, 58], [28, 59]];
