@@ -3345,3 +3345,67 @@ body.painting-active .discovery-dock[hidden] { display:none !important; }
   .animal-profile-art { flex:0 0 auto; min-height:190px; }
   .animal-profile-art img { width:180px; height:180px; }
 }
+
+
+/* Animal World portrait/info split: the illustration is the main event. */
+.animal-world-profile {
+  display:flex;
+  flex-direction:column;
+  gap:clamp(8px,1.2vmin,16px);
+  min-height:0;
+}
+.animal-profile-art {
+  box-sizing:border-box;
+  flex:1 1 60%;
+  min-height:clamp(220px,34vh,420px);
+  max-height:none;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.animal-profile-art img {
+  display:block;
+  width:clamp(220px,34vmin,420px);
+  height:clamp(220px,34vmin,420px);
+  max-width:94%;
+  max-height:94%;
+  object-fit:contain;
+}
+.animal-profile-copy {
+  flex:0 0 auto;
+  min-height:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(6px,.9vmin,12px);
+}
+.animal-profile-copy h3 {
+  font-size:clamp(1.4rem,2.6vmin,2.3rem);
+}
+.animal-profile-fact,.animal-profile-home {
+  padding:clamp(5px,.7vmin,9px) clamp(7px,.9vmin,12px);
+}
+.animal-profile-fact p,.animal-profile-home p {
+  font-size:clamp(.78rem,1.2vmin,1rem);
+  line-height:1.16;
+}
+@media (max-width:760px) {
+  .animal-world-layout {
+    display:flex;
+    flex-direction:column;
+    flex:0 0 auto;
+  }
+  .animal-world-profile {
+    flex:0 0 auto;
+    max-height:none;
+    overflow:visible;
+  }
+  .animal-profile-art {
+    flex:0 0 auto;
+    min-height:clamp(220px,38vh,340px);
+  }
+  .animal-profile-art img {
+    width:clamp(220px,38vmin,320px);
+    height:clamp(220px,38vmin,320px);
+  }
+}
