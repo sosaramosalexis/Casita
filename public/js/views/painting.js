@@ -22,31 +22,33 @@ export function painting(app, content, options) {
   if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
     '<div class="paint-toolbar" role="toolbar" aria-label="' + t("Herramientas de pintura", "Painting tools") + '">' +
-      '<div class="paint-tools">' +
+      '<details class="paint-menu-group"><summary>🖍️ <span>' + t("Herramientas", "Tools") + '</span></summary><div class="paint-menu-panel"><div class="paint-tools">'
         '<button class="paint-tool on" data-tool="crayon" aria-label="' + t("Crayón", "Crayon") + '" title="' + t("Crayón", "Crayon") + '"><span aria-hidden="true">🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
         '<button class="paint-tool" data-tool="brush" aria-label="' + t("Pincel", "Brush") + '" title="' + t("Pincel", "Brush") + '"><span aria-hidden="true">🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
         '<button class="paint-tool" data-tool="bucket" aria-label="' + t("Balde de pintura", "Paint bucket") + '" title="' + t("Balde de pintura", "Paint bucket") + '"><span aria-hidden="true">🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
       '<button class="paint-tool" data-tool="stamp" aria-label="' + t("Stickers", "Stickers") + '" title="' + t("Stickers", "Stickers") + '"><span aria-hidden="true">🐾</span><small>' + t("Stickers", "Stickers") + '</small></button>' +
-      '</div>' +
-      '<div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
+      '</div></div></details>' +
+      '<details class="paint-menu-group"><summary>🎨 <span>' + t("Colores", "Colors") + '</span></summary><div class="paint-menu-panel"><div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
         COLORS.map(function (c, i) {
           return '<button class="paint-color' + (i === 0 ? " on" : "") + '" data-color="' + c + '" style="--swatch:' + c + '" aria-label="' + t("Color", "Color") + " " + (i + 1) + '" aria-pressed="' + (i === 0) + '"></button>';
         }).join("") +
-      '</div>' +
+      '</div></div></details>' +
       '<div class="paint-actions">' +
-        '<button class="paint-action paint-back" data-action="back" aria-label="' + t("Volver", "Back") + '" title="' + t("Volver", "Back") + '">← <span>' + t("Volver", "Back") + '</span></button>' +
         '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶ <span>' + t("Deshacer", "Undo") + '</span></button>' +
         '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫ <span>' + t("Limpiar", "Clear") + '</span></button>' +
       '</div>' +
-      '<div class="paint-stamps" role="group" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
+      '<details class="paint-menu-group paint-sticker-menu"><summary>🐾 <span>' + t("Stickers", "Stickers") + '</span></summary><div class="paint-menu-panel"><div class="paint-stamps" role="group" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
         (Array.isArray(content && content.animals) ? content.animals : []).map(function (animal) {
           return '<button class="paint-stamp" type="button" data-stamp="' + animal.id + '" aria-label="' + (animal.es || animal.id) + '" title="' + (animal.es || animal.id) + '"><img src="img/animals/' + animal.id + '" alt="" loading="lazy" decoding="async"></button>';
         }).join("") +
-      '</div>' +
-      '<div class="paint-status" id="paintStatus">' + t("¡A pintar!", "Let’s paint!") + '</div>' +
+      '</div></div></details>' +
+      '<div class="paint-status" id="paintStatus" aria-live="polite"></div>' +
     '</div>' +
     '<div class="paint-paper" id="paintPaper"><canvas id="paintCanvas" aria-label="' + t("Lienzo para dibujar", "Drawing canvas") + '"></canvas></div>';
   app.appendChild(el);
+  const topbar = document.getElementById("topbar");
+  const toolbar = el.querySelector(".paint-toolbar");
+  if (topbar && toolbar) topbar.appendChild(toolbar);
 
   const canvas = el.querySelector("#paintCanvas");
   const paper = el.querySelector("#paintPaper");
@@ -249,12 +251,6 @@ export function painting(app, content, options) {
     }
     const action = e.target.closest("[data-action]");
     if (!action) return;
-    if (action.dataset.action === "back") {
-      const back = document.getElementById("backBtn");
-      if (back) back.click();
-      else location.hash = "";
-      return;
-    }
     if (action.dataset.action === "undo") {
       const previous = history.pop();
       if (previous) ctx.putImageData(previous, 0, 0);
@@ -303,6 +299,7 @@ export function painting(app, content, options) {
       if (clearTimer) clearTimeout(clearTimer);
       if (resizeObserver) resizeObserver.disconnect();
       else window.removeEventListener("resize", resizeCanvas);
+      if (toolbar && toolbar.parentNode) toolbar.remove();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
