@@ -17,6 +17,8 @@ export function painting(app, content, options) {
   const history = [];
   const historyLimit = 5;
 
+  const topbar = document.getElementById("topbar");
+  if (topbar) topbar.querySelectorAll(".paint-toolbar").forEach(function (oldToolbar) { oldToolbar.remove(); });
   const el = document.createElement("section");
   el.className = "view painting-view";
   if (options && options.world === "garden") el.classList.add("world-garden-active");
@@ -45,7 +47,6 @@ export function painting(app, content, options) {
     '</div>' +
     '<div class="paint-paper" id="paintPaper"><canvas id="paintCanvas" aria-label="' + t("Lienzo para dibujar", "Drawing canvas") + '"></canvas></div>';
   app.appendChild(el);
-  const topbar = document.getElementById("topbar");
   const toolbar = el.querySelector(".paint-toolbar");
   if (topbar && toolbar) topbar.appendChild(toolbar);
 
@@ -285,7 +286,7 @@ export function painting(app, content, options) {
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("pointercancel", onPointerUp);
-  el.querySelector(".paint-toolbar").addEventListener("click", onToolbarClick);
+  toolbar.addEventListener("click", onToolbarClick);
   resizeCanvas();
   if ("ResizeObserver" in window) {
     resizeObserver = new ResizeObserver(resizeCanvas);
@@ -303,7 +304,7 @@ export function painting(app, content, options) {
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
-      el.querySelector(".paint-toolbar").removeEventListener("click", onToolbarClick);
+      toolbar.removeEventListener("click", onToolbarClick);
     },
   };
 }
