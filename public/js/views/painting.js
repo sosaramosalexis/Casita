@@ -22,7 +22,7 @@ export function painting(app, content, options) {
   if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
     '<div class="paint-toolbar" role="toolbar" aria-label="' + t("Herramientas de pintura", "Painting tools") + '">' +
-      '<details class="paint-menu-group"><summary>🖍️ <span>' + t("Herramientas", "Tools") + '</span></summary><div class="paint-menu-panel"><div class="paint-tools">'
+      '<details class="paint-menu-group"><summary>🖍️ <span>' + t("Herramientas", "Tools") + '</span></summary><div class="paint-menu-panel"><div class="paint-tools">' +
         '<button class="paint-tool on" data-tool="crayon" aria-label="' + t("Crayón", "Crayon") + '" title="' + t("Crayón", "Crayon") + '"><span aria-hidden="true">🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
         '<button class="paint-tool" data-tool="brush" aria-label="' + t("Pincel", "Brush") + '" title="' + t("Pincel", "Brush") + '"><span aria-hidden="true">🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
         '<button class="paint-tool" data-tool="bucket" aria-label="' + t("Balde de pintura", "Paint bucket") + '" title="' + t("Balde de pintura", "Paint bucket") + '"><span aria-hidden="true">🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
