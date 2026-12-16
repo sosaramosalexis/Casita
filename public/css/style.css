@@ -2555,3 +2555,7 @@ button:focus-visible, a:focus-visible {
 .wanted-reveal-card>small{font:800 .72rem system-ui;letter-spacing:.13em;color:#66563c}
 .wanted-reveal-card>b{margin-top:4px;padding:6px 14px;background:#293c2c;color:#f5edcf;font:900 .78rem system-ui;letter-spacing:.18em}
 @keyframes wanted-reveal-pop{from{opacity:0;transform:translateY(20px) scale(.75) rotate(5deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(-1deg)}}
+
+
+/* One consistent back control lives in the global top bar. */
+.home-category-back,.adventure-back{display:none!important}
