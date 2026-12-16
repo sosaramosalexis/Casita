@@ -106,7 +106,7 @@ function renderNow() {
     app.innerHTML = '<div class="card" style="margin:auto">No se pudo abrir esta pantalla. Revisa la consola.<br><small>' + (e && e.message) + "</small></div>";
   }
 
-  if (location.hash && !["#/album","#/padre"].includes(location.hash.split("?")[0])) mountDiscoveryDock(app, location.hash);
+  if (location.hash && !["#/album","#/padre","#/pintar"].includes(location.hash.split("?")[0])) mountDiscoveryDock(app, location.hash);
   syncLang();
   updateStickers();
 }
