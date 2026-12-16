@@ -3226,3 +3226,34 @@ body.painting-active .discovery-dock[hidden] { display:none !important; }
   .home-play-card { min-height:clamp(118px,24vmin,170px); }
   .home-playground-cloud { display:none; }
 }
+
+/* Casita open-world home: replace menu cards with a calm, spacious landscape. */
+.home-playground { width:min(100%,1440px); height:100%; min-height:0; margin:0 auto; display:flex; flex-direction:column; gap:clamp(4px,1vh,12px); }
+.home-playground-heading { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; text-align:center; padding:0 8px; color:var(--ink); }
+.home-playground-heading h2 { margin:0; font:clamp(1.25rem,2.8vmin,2.2rem) var(--title); }
+.home-playground-heading p { margin:0; font-size:clamp(.68rem,1.2vmin,.9rem); opacity:.68; }
+.home-playground-map { position:relative; isolation:isolate; overflow:hidden; flex:1 1 auto; min-height:300px; width:100%; border:0; border-radius:28px; background:linear-gradient(180deg,#bfe7f4 0%,#dff2ee 48%,#c9e3b2 49%,#a9d18e 100%); }
+.home-playground-map:before { content:""; position:absolute; z-index:-1; left:-8%; right:-8%; bottom:-34%; height:72%; border-radius:50% 50% 0 0; background:#9fce85; box-shadow:0 -18px 0 #b8d99b; }
+.home-playground-map:after { content:""; position:absolute; z-index:0; left:22%; top:48%; width:58%; height:36%; border:clamp(15px,3.2vmin,42px) solid #e9d9a8; border-top-color:transparent; border-left-color:transparent; border-radius:0 0 55% 45%; transform:rotate(-9deg); opacity:.9; pointer-events:none; }
+.home-scenery { position:absolute; pointer-events:none; user-select:none; }
+.home-hill-one { left:-8%; bottom:23%; width:48%; height:34%; border-radius:50%; background:#8fc47e; opacity:.8; }
+.home-hill-two { right:-9%; bottom:18%; width:48%; height:39%; border-radius:50%; background:#80b977; opacity:.8; }
+.home-house { left:46%; top:48%; font-size:clamp(3.2rem,9vmin,7rem); filter:drop-shadow(0 5px 1px #52745a55); transform:translate(-50%,-50%); }
+.home-tree { font-size:clamp(2.4rem,6.5vmin,5rem); filter:drop-shadow(0 4px 1px #52745a55); }
+.home-tree-one { left:4%; bottom:10%; }
+.home-tree-two { right:4%; bottom:10%; }
+.home-pond { right:23%; bottom:7%; width:15%; height:10%; border-radius:50%; background:#75c6db; border:4px solid #e7f4dc; color:transparent; box-shadow:inset 0 4px 8px #fff8; }
+.home-cloud-one { left:12%; top:8%; font-size:clamp(1.8rem,4vmin,3.2rem); opacity:.8; }
+.home-cloud-two { right:16%; top:12%; font-size:clamp(1.6rem,3.5vmin,2.8rem); opacity:.75; }
+.home-world-activity { position:absolute; z-index:2; left:var(--spot-x); top:var(--spot-y); transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:clamp(54px,8vmin,92px); padding:3px 5px; border:0; border-radius:14px; background:transparent; color:#29415e; box-shadow:none; cursor:pointer; transition:transform .16s ease,filter .16s ease; }
+.home-world-activity:hover,.home-world-activity:focus-visible { transform:translate(-50%,-55%) scale(1.12); filter:drop-shadow(0 3px 2px #36516a55); outline:2px dashed #42658b; outline-offset:2px; }
+.home-world-art { display:grid; place-items:center; width:clamp(34px,5.6vmin,62px); aspect-ratio:1; border-radius:50%; background:#fff9e8; border:2px solid #6b8e9a; box-shadow:0 3px 0 #5b7d7966; font-size:clamp(1.35rem,3.2vmin,2.5rem); }
+.home-world-label { max-width:110px; padding:2px 6px; border-radius:8px; background:#fff9e8e8; font:clamp(.62rem,1.15vmin,.86rem) var(--title); line-height:1.05; text-align:center; white-space:nowrap; box-shadow:0 1px 2px #405b4933; }
+@media(max-width:700px) {
+ .home-playground-map { min-height:360px; }
+ .home-world-activity { min-width:48px; }
+ .home-world-art { width:clamp(30px,8vmin,48px); }
+ .home-world-label { font-size:clamp(.56rem,2.1vmin,.75rem); }
+ .home-house { left:50%; top:48%; }
+}
+@media(prefers-reduced-motion:reduce) { .home-world-activity { transition:none; } }
