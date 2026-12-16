@@ -2561,7 +2561,7 @@ button:focus-visible, a:focus-visible {
 .home-category-back,.adventure-back{display:none!important}
 
 
-.scene-cover:disabled { cursor:default; opacity:1; filter:none; }
+.scene-cover:disabled { cursor:default; opacity:1; filter:none; pointer-events:none; }
 .scene-cover:disabled:hover,.scene-cover:disabled:focus-visible { transform:translate(-50%,-50%); outline:none; }
 
 .isla-completion-overlay {
