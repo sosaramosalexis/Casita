@@ -73,6 +73,26 @@ export const HABITATS = [
   ] },
 ];
 
+const PROGRESS_KEY = "casita-hide-and-seek-progress-v1";
+const DIFFICULTIES = ["easy", "medium", "hard"];
+
+function readProgress() {
+  const empty = { unlocked: "easy", completed: { easy: [], medium: [], hard: [] } };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "null");
+    if (!saved || !saved.completed) return empty;
+    DIFFICULTIES.forEach(function (level) {
+      if (!Array.isArray(saved.completed[level])) saved.completed[level] = [];
+    });
+    if (!DIFFICULTIES.includes(saved.unlocked)) saved.unlocked = "easy";
+    return saved;
+  } catch (error) { return empty; }
+}
+
+function saveProgress(progress) {
+  try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (error) { /* Progress remains available for this session. */ }
+}
+
 export function isla(app, content, options) {
   const requestedHabitat = options && options.habitat;
   let selected = HABITATS.find(function (h) { return h.id === requestedHabitat; }) || HABITATS[0];
@@ -81,6 +101,7 @@ export function isla(app, content, options) {
   let misses = 0;
   let gameOver = false;
   let difficulty = "easy";
+  let progression = readProgress();
   let runTimer = null;
   const timers = new Set();
   const spots = [[14, 48], [35, 30], [57, 48], [79, 36], [88, 58], [28, 59]];
@@ -131,6 +152,7 @@ export function isla(app, content, options) {
     gameOver = false;
     misses = 0;
     scene.querySelector(".isla-gameover")?.remove();
+    el.querySelector(".isla-completion-overlay")?.remove();
     scene.dataset.habitat = selected.id;
     caughtCount = 0;
     updateCatchCount();
@@ -149,8 +171,15 @@ export function isla(app, content, options) {
       return '<button class="isla-animal" data-id="' + id + '" data-spot="' + i + '" aria-label="' + name + '" style="--x:' + p[0] + '%;--y:' + p[1] + '%;--tilt:' + (i % 2 ? "4deg" : "-4deg") + '">' +
         '<img src="img/animals/' + id + '" alt="" draggable="false" decoding="async"><span>' + name + '</span><b class="catch-pop" aria-hidden="true"></b></button>';
     }).join("");
+    coversEl.querySelectorAll(".scene-cover").forEach(function (cover) {
+      cover.disabled = difficulty === "easy";
+      cover.setAttribute("aria-hidden", difficulty === "easy" ? "true" : "false");
+    });
     tabs.forEach(function (b) { b.classList.toggle("on", b.dataset.habitat === selected.id); });
     difficultyButtons.forEach(function (b) { b.classList.toggle("on", b.dataset.difficulty === difficulty); });
+    caption.textContent = difficulty === "easy"
+      ? t("Fácil: los animales siempre están a la vista. ¡Tócalos para capturarlos!", "Easy: animals stay in sight. Tap them to catch them!")
+      : t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
     scheduleRun();
   }
 
@@ -169,7 +198,7 @@ export function isla(app, content, options) {
   }
 
   function scheduleRun() {
-    if (runTimer || disposed || gameOver) return;
+    if (difficulty === "easy" || runTimer || disposed || gameOver) return;
     runTimer = later(function () {
       runTimer = null;
       const hiddenCount = Array.prototype.filter.call(animalLayer.children, function (animal) {
@@ -263,6 +292,88 @@ export function isla(app, content, options) {
     }, 900);
   }
 
+
+  function nextUncompletedBiome() {
+    const completed = new Set(progression.completed[difficulty]);
+    for (let offset = 1; offset <= HABITATS.length; offset++) {
+      const candidate = HABITATS[(HABITATS.indexOf(selected) + offset) % HABITATS.length];
+      if (!completed.has(candidate.id)) return candidate;
+    }
+    return null;
+  }
+
+  function showProgressionOverlay(title, message, actions) {
+    gameOver = true;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    runTimer = null;
+    const overlay = document.createElement("section");
+    overlay.className = "isla-completion-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.innerHTML =
+      '<div class="isla-completion-card"><div class="isla-completion-art">🐾</div><h2>' + title + '</h2><p>' + message + '</p><div class="isla-completion-actions">' +
+      actions.map(function (action, index) {
+        return '<button type="button" class="isla-completion-action ' + (index === 0 ? "primary" : "") + '" data-isla-action="' + index + '">' + action.label + '</button>';
+      }).join("") +
+      '</div></div>';
+    overlay.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-isla-action]");
+      if (!button) return;
+      const action = actions[Number(button.dataset.islaAction)];
+      if (!action) return;
+      overlay.remove();
+      if (action.run) action.run();
+    });
+    el.appendChild(overlay);
+    const first = overlay.querySelector("button");
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function completeBiome() {
+    gameOver = true;
+    timers.forEach(clearTimeout);
+    timers.clear();
+    runTimer = null;
+    const completed = progression.completed[difficulty];
+    if (completed.indexOf(selected.id) === -1) completed.push(selected.id);
+    saveProgress(progression);
+    confetti();
+
+    const nextBiome = nextUncompletedBiome();
+    if (nextBiome) {
+      showProgressionOverlay(
+        t("¡Capturaste a todos!", "You caught them all!"),
+        t("Terminaste " + selected.es + ". El próximo lugar es " + nextBiome.es + ".", "You finished " + selected.en + ". Next stop: " + nextBiome.en + "."),
+        [{ label: t("Siguiente bioma: " + nextBiome.es, "Next biome: " + nextBiome.en), run: function () { selected = nextBiome; paint(); } }]
+      );
+      return;
+    }
+
+    const levelIndex = DIFFICULTIES.indexOf(difficulty);
+    const nextDifficulty = DIFFICULTIES[levelIndex + 1];
+    if (nextDifficulty) {
+      progression.unlocked = nextDifficulty;
+      saveProgress(progression);
+      const levelName = { easy: t("Fácil", "Easy"), medium: t("Medio", "Medium"), hard: t("Difícil", "Hard") };
+      showProgressionOverlay(
+        t("¡Completaste todos los biomas!", "You completed every biome!"),
+        t("Terminaste todos los lugares en " + levelName[difficulty] + ". ¿Listo para el siguiente nivel?", "You finished every biome on " + levelName[difficulty] + ". Ready for the next level?"),
+        [{ label: t("Continuar en " + levelName[nextDifficulty], "Continue on " + levelName[nextDifficulty]), run: function () { difficulty = nextDifficulty; selected = HABITATS[0]; paint(); } }]
+      );
+      return;
+    }
+
+    showProgressionOverlay(
+      t("¡Completaste Fácil, Medio y Difícil!", "You completed Easy, Medium and Hard!"),
+      t("¡Encontraste todos los animales en todos los biomas! ¿Qué quieres hacer ahora?", "You found every animal in every biome! What would you like to do next?"),
+      [
+        { label: t("Probar otro minijuego", "Try another mini-game"), run: function () { location.hash = "#/rebanio?habitat=granja"; } },
+        { label: t("Jugar otra vez en Difícil", "Play Hard again"), run: function () { selected = HABITATS[0]; paint(); } }
+      ]
+    );
+  }
+
   function onClick(e) {
     const retry = e.target.closest("[data-retry]");
     if (retry) { paint(); return; }
@@ -270,17 +381,17 @@ export function isla(app, content, options) {
     if (difficultyButton) {
       difficulty = difficultyButton.dataset.difficulty;
       audio.silence();
-      caption.textContent = t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
+      caption.textContent = difficulty === "easy" ? t("Fácil: los animales siempre están a la vista.", "Easy: animals stay in sight.") : t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
       paint();
       return;
     }
     const cover = e.target.closest(".scene-cover");
-    if (cover) { revealCover(cover); return; }
+    if (cover) { if (difficulty !== "easy") revealCover(cover); return; }
     const tab = e.target.closest(".habitat-tab");
     if (tab) {
       selected = HABITATS.find(function (h) { return h.id === tab.dataset.habitat; }) || selected;
       audio.silence();
-      caption.textContent = t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
+      caption.textContent = difficulty === "easy" ? t("Fácil: los animales siempre están a la vista.", "Easy: animals stay in sight.") : t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
       paint();
       return;
     }
@@ -300,12 +411,7 @@ export function isla(app, content, options) {
     caption.textContent = store.lang() === "en" ? a.en + "! " + a.factEn : a.es + "! " + a.factEs;
     if (!audio.playAnimalSound(a.id)) audio.playMissingSound();
     if (caughtCount === selected.animals.length) {
-      window.dispatchEvent(new CustomEvent("casita:activity-complete"));
-      confetti();
-      later(function () {
-        caption.textContent = t("¡Los encontraste todos!", "You found them all!");
-        later(paint, 1700);
-      }, 900);
+      completeBiome();
     } else scheduleRun();
   }
 
