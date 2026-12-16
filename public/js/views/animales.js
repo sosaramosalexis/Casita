@@ -71,7 +71,7 @@ export function animales(app, content) {
     const factText = isBoth ? animal.factEs + " · " + animal.factEn : fact;
     const soundText = isBoth ? animal.soundEs + " · " + animal.soundEn : sound;
     profile.innerHTML =
-      '<div class="animal-profile-art' + (animal.id === "vaca" ? ' animal-profile-art--vaca' : '') + '" style="--animal-paper:' + animal.color + '"><img src="img/animals/' + animal.id + '" alt="' + nameLine + '" draggable="false"></div>' +
+      '<div class="animal-profile-art" style="--animal-paper:' + animal.color + '"><img src="img/animals/' + animal.id + '" alt="' + nameLine + '" draggable="false"></div>' +
       '<div class="animal-profile-copy"><h3>' + nameLine + '</h3>' +
       '<div class="animal-profile-sound"><span class="animal-profile-label">' + t("Así suena", "Listen to its sound") + '</span>' +
       '<button class="animal-sound-button" type="button" data-play-sound="' + animal.id + '"><span aria-hidden="true">🔊</span><strong>' + soundText + '</strong><small>' + t("Toca para escuchar", "Tap to hear") + '</small></button></div>' +
