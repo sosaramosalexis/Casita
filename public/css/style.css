@@ -2665,3 +2665,122 @@ button:focus-visible, a:focus-visible {
 .painting-view .paint-toolbar { max-height:38vh; overflow-y:auto; }
 .painting-view .paint-paper { z-index:0; }
 .painting-view .paint-toolbar { z-index:3; }
+
+
+/* Paint workspace: shared top navigation, compact dropdown tools, bounded canvas. */
+.painting-active #topbar,
+.painting-active .dad-link { display:flex !important; }
+.painting-active #topbar {
+  flex:0 0 auto;
+  flex-wrap:wrap;
+  gap:.45rem;
+  min-width:0;
+  padding:.35rem .8rem;
+  margin:.25rem .45rem 0;
+  align-items:center;
+}
+.painting-active #viewTitle { font-size:clamp(1.15rem,2.5vmin,2rem); }
+.painting-active #viewSub { display:none; }
+.painting-active .titles { flex:0 1 auto; }
+.painting-active .top-actions { flex:0 0 auto; margin-left:auto; }
+.painting-active #app { padding:0 .5rem .45rem; min-width:0; width:100%; overflow:hidden; }
+.painting-active .painting-view {
+  position:relative;
+  inset:auto;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.painting-active #shell { min-width:0; overflow:hidden; }
+.painting-active .paint-toolbar {
+  position:static;
+  inset:auto;
+  z-index:5;
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:.35rem;
+  width:auto;
+  max-width:min(100%,780px);
+  max-height:none;
+  overflow:visible;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.painting-active .paint-menu-group { position:relative; flex:0 0 auto; }
+.painting-active .paint-menu-group > summary {
+  list-style:none;
+  display:flex;
+  align-items:center;
+  gap:.25rem;
+  min-height:2.55rem;
+  padding:.35rem .65rem;
+  border:2px solid #344b7b;
+  border-radius:12px 15px 11px 14px;
+  background:#fff4d9;
+  box-shadow:0 3px 0 #344b7b35;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.painting-active .paint-menu-group > summary::-webkit-details-marker { display:none; }
+.painting-active .paint-menu-group[open] > summary { background:#f6c344; }
+.painting-active .paint-menu-panel {
+  position:absolute;
+  top:calc(100% + .35rem);
+  left:0;
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  gap:.45rem;
+  min-width:max-content;
+  max-width:min(88vw,560px);
+  max-height:55vh;
+  overflow:auto;
+  padding:.55rem;
+  border:2px solid #344b7b;
+  border-radius:14px;
+  background:#fffaf0;
+  box-shadow:0 5px 0 #344b7b35;
+}
+.painting-active .paint-tools,
+.painting-active .paint-colors { display:flex; flex-wrap:wrap; gap:.35rem; }
+.painting-active .paint-tool { min-width:3.4rem; min-height:3.2rem; padding:.25rem .45rem; }
+.painting-active .paint-tool span { font-size:1.35rem; }
+.painting-active .paint-tool small { font-size:.72rem; }
+.painting-active .paint-color { width:2rem; height:2rem; }
+.painting-active .paint-actions { display:flex; gap:.3rem; }
+.painting-active .paint-action { min-width:2.6rem; min-height:2.5rem; padding:.25rem .5rem; font-size:1.05rem; }
+.painting-active .paint-stamps { display:flex; flex-wrap:wrap; max-height:48vh; overflow:auto; }
+.painting-active .paint-status { flex:1 1 100%; min-height:0; height:0; overflow:hidden; font-size:0; }
+.painting-active .paint-paper {
+  position:relative;
+  inset:auto;
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:auto;
+  overflow:hidden;
+  border:3px solid #344b7b;
+  border-radius:16px;
+  box-shadow:0 4px 0 #344b7b35;
+  z-index:0;
+}
+.painting-active .paint-paper canvas { width:100%; max-width:100%; height:100%; display:block; }
+@media(max-width:700px) {
+  .painting-active #topbar { gap:.25rem; padding:.3rem; }
+  .painting-active #viewTitle { font-size:1.1rem; }
+  .painting-active .paint-toolbar { width:100%; }
+  .painting-active .paint-menu-group > summary { min-height:2.2rem; padding:.25rem .45rem; }
+  .painting-active .paint-actions { margin-left:auto; }
+}
