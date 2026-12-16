@@ -21,14 +21,6 @@ export function painting(app, content, options) {
   el.className = "view painting-view";
   if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
-    '<div class="paint-studio-header">' +
-      '<button class="paint-back" data-action="back" aria-label="' + t("Volver", "Back") + '">←</button>' +
-      '<div class="paint-studio-title"><strong>🎨 Paint Studio</strong><small>' + t("¡Vamos a crear!", "Let’s create!") + '</small></div>' +
-      '<div class="paint-actions">' +
-        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶</button>' +
-        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫</button>' +
-      '</div>' +
-    '</div>' +
     '<div class="paint-toolbar" role="toolbar" aria-label="' + t("Herramientas de pintura", "Painting tools") + '">' +
       '<div class="paint-tools" role="group" aria-label="' + t("Herramientas", "Tools") + '">' +
         '<button class="paint-tool on" data-tool="crayon"><span>🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
@@ -40,6 +32,10 @@ export function painting(app, content, options) {
         COLORS.map(function (c, i) {
           return '<button class="paint-color' + (i === 0 ? " on" : "") + '" data-color="' + c + '" style="--swatch:' + c + '" aria-label="' + t("Color", "Color") + " " + (i + 1) + '" aria-pressed="' + (i === 0) + '"></button>';
         }).join("") +
+      '</div>' +
+      '<div class="paint-actions">' +
+        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶</button>' +
+        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫</button>' +
       '</div>' +
       '<div class="paint-sticker-panel" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
         (Array.isArray(content && content.animals) ? content.animals : []).map(function (animal) {
