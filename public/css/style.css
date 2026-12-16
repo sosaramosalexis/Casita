@@ -2654,3 +2654,14 @@ button:focus-visible, a:focus-visible {
   .paint-stamps { max-height:64px; }
   .paint-stamp { width:48px;height:48px;border-width:2px; }
 }
+
+
+/* Keep the Paint workspace focused on the drawing canvas. */
+.paint-stamps { display:none; }
+.painting-view.stamps-open .paint-stamps { display:flex; }
+.painting-active .discovery-dock,
+.painting-active .discovery-suggestions,
+.painting-active .dad-link { display:none !important; }
+.painting-view .paint-toolbar { max-height:38vh; overflow-y:auto; }
+.painting-view .paint-paper { z-index:0; }
+.painting-view .paint-toolbar { z-index:3; }
