@@ -2615,3 +2615,5 @@ button:focus-visible, a:focus-visible {
   .isla-completion-actions { flex-direction:column; }
   .isla-completion-action { flex:auto; width:100%; min-height:58px; }
 }
+
+.difficulty-btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
