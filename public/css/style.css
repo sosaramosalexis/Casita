@@ -3324,16 +3324,24 @@ body.painting-active .discovery-dock[hidden] { display:none !important; }
  .casita-world *, .casita-world *:before, .casita-world *:after { animation:none !important; transition:none !important; }
 }
 
-/* Give the cow a more generous portrait when selected in Animal World. */
-.animal-profile-art--vaca {
-  min-height:clamp(150px,21vmin,220px);
-  max-height:26vh;
+
+/* Animal World: every selected animal gets a large, prominent portrait. */
+.animal-world-profile { gap:clamp(8px,1.2vmin,16px); }
+.animal-profile-art {
+  flex:1 1 52%;
+  min-height:clamp(190px,30vh,330px);
+  max-height:none;
+  width:100%;
 }
-.animal-profile-art--vaca img {
-  width:clamp(145px,20vmin,210px);
-  height:clamp(145px,20vmin,210px);
+.animal-profile-art img {
+  width:clamp(180px,27vmin,300px);
+  height:clamp(180px,27vmin,300px);
+  max-width:90%;
+  max-height:90%;
+  object-fit:contain;
 }
+.animal-profile-copy { flex:0 1 auto; }
 @media (max-width:760px) {
-  .animal-profile-art--vaca { min-height:150px; max-height:none; }
-  .animal-profile-art--vaca img { width:145px; height:145px; }
+  .animal-profile-art { flex:0 0 auto; min-height:190px; }
+  .animal-profile-art img { width:180px; height:180px; }
 }
