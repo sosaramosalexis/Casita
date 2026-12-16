@@ -4,10 +4,12 @@ import { t } from "../content.js";
 
 const COLORS = ["#e64b3c", "#f28c28", "#f5c542", "#51a85a", "#3186c8", "#7655ad", "#e477a1", "#302b28"];
 
-export function painting(app, options) {
+export function painting(app, content, options) {
   let disposed = false;
   let tool = "crayon";
   let color = COLORS[0];
+  let selectedAnimal = null;
+  const stampImages = new Map();
   let drawing = false;
   let last = null;
   let resizeObserver = null;
@@ -24,6 +26,7 @@ export function painting(app, options) {
         '<button class="paint-tool on" data-tool="crayon" aria-label="' + t("Crayón", "Crayon") + '" title="' + t("Crayón", "Crayon") + '"><span aria-hidden="true">🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
         '<button class="paint-tool" data-tool="brush" aria-label="' + t("Pincel", "Brush") + '" title="' + t("Pincel", "Brush") + '"><span aria-hidden="true">🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
         '<button class="paint-tool" data-tool="bucket" aria-label="' + t("Balde de pintura", "Paint bucket") + '" title="' + t("Balde de pintura", "Paint bucket") + '"><span aria-hidden="true">🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
+      '<button class="paint-tool" data-tool="stamp" aria-label="' + t("Stickers", "Stickers") + '" title="' + t("Stickers", "Stickers") + '"><span aria-hidden="true">🐾</span><small>' + t("Stickers", "Stickers") + '</small></button>' +
       '</div>' +
       '<div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
         COLORS.map(function (c, i) {
@@ -31,8 +34,14 @@ export function painting(app, options) {
         }).join("") +
       '</div>' +
       '<div class="paint-actions">' +
+        '<button class="paint-action paint-back" data-action="back" aria-label="' + t("Volver", "Back") + '" title="' + t("Volver", "Back") + '">← <span>' + t("Volver", "Back") + '</span></button>' +
         '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶ <span>' + t("Deshacer", "Undo") + '</span></button>' +
         '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫ <span>' + t("Limpiar", "Clear") + '</span></button>' +
+      '</div>' +
+      '<div class="paint-stamps" role="group" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
+        (Array.isArray(content && content.animals) ? content.animals : []).map(function (animal) {
+          return '<button class="paint-stamp" type="button" data-stamp="' + animal.id + '" aria-label="' + (animal.es || animal.id) + '" title="' + (animal.es || animal.id) + '"><img src="img/animals/' + animal.id + '" alt="" loading="lazy" decoding="async"></button>';
+        }).join("") +
       '</div>' +
       '<div class="paint-status" id="paintStatus">' + t("¡A pintar!", "Let’s paint!") + '</div>' +
     '</div>' +
@@ -78,6 +87,27 @@ export function painting(app, options) {
       y: (e.clientY - rect.top) * canvas.height / rect.height,
       scale: canvas.width / rect.width,
     };
+  }
+
+  function drawStamp(point) {
+    if (!selectedAnimal) return;
+    let img = stampImages.get(selectedAnimal.id);
+    if (!img) {
+      img = new Image();
+      img.src = "img/animals/" + selectedAnimal.id;
+      stampImages.set(selectedAnimal.id, img);
+    }
+    if (!img.complete || !img.naturalWidth) {
+      img.onload = function () { if (!disposed && tool === "stamp") drawStamp(point); };
+      setStatus(t("Preparando sticker…", "Loading sticker…"));
+      return;
+    }
+    const size = Math.min(canvas.width, canvas.height) * 0.19;
+    const ratio = img.naturalWidth / img.naturalHeight || 1;
+    const width = ratio >= 1 ? size : size * ratio;
+    const height = ratio >= 1 ? size / ratio : size;
+    ctx.drawImage(img, point.x - width / 2, point.y - height / 2, width, height);
+    setStatus(t("¡Sticker añadido!", "Sticker added!"));
   }
 
   function drawSegment(from, to) {
@@ -159,6 +189,10 @@ export function painting(app, options) {
     e.preventDefault();
     const point = pointFromEvent(e);
     saveUndo();
+    if (tool === "stamp") {
+      drawStamp(point);
+      return;
+    }
     if (tool === "bucket") {
       fillAt(point);
       setStatus(t("¡Qué bonito!", "Nice and colorful!"));
@@ -186,7 +220,17 @@ export function painting(app, options) {
       el.querySelectorAll(".paint-tool").forEach(function (button) {
         button.classList.toggle("on", button === toolButton);
       });
-      setStatus(tool === "bucket" ? t("Toca un espacio para rellenarlo", "Tap an area to fill it") : t("¡A pintar!", "Let’s paint!"));
+      setStatus(tool === "bucket" ? t("Toca un espacio para rellenarlo", "Tap an area to fill it") : tool === "stamp" ? t("Elige un animal y toca el lienzo", "Choose an animal and tap the canvas") : t("¡A pintar!", "Let’s paint!"));
+      return;
+    }
+    const stampButton = e.target.closest("[data-stamp]");
+    if (stampButton) {
+      const animals = Array.isArray(content && content.animals) ? content.animals : [];
+      selectedAnimal = animals.find(function (animal) { return animal.id === stampButton.dataset.stamp; }) || null;
+      tool = "stamp";
+      el.querySelectorAll(".paint-tool").forEach(function (button) { button.classList.toggle("on", button.dataset.tool === "stamp"); });
+      el.querySelectorAll(".paint-stamp").forEach(function (button) { button.classList.toggle("on", button === stampButton); });
+      setStatus(t("Toca el lienzo para poner el sticker", "Tap the canvas to place the sticker"));
       return;
     }
     const colorButton = e.target.closest("[data-color]");
@@ -202,8 +246,10 @@ export function painting(app, options) {
     }
     const action = e.target.closest("[data-action]");
     if (!action) return;
-    if (action.dataset.action === "home") {
-      location.hash = "";
+    if (action.dataset.action === "back") {
+      const back = document.getElementById("backBtn");
+      if (back) back.click();
+      else location.hash = "";
       return;
     }
     if (action.dataset.action === "undo") {
