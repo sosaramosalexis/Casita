@@ -1,17 +1,17 @@
-/* Casita Home — one playful place, every activity appears once. */
+/* Casita Home — an open play world, not a menu of cards. */
 import { t } from "../content.js";
 
 const ACTIVITIES = [
-  { id:"animals", art:"🐾", es:"Mundo Animal", en:"Animal World", noteEs:"Conoce y escucha", noteEn:"Meet and listen", route:"#/animales", color:"animal" },
-  { id:"hide", art:"🙈", es:"¡Te encontré!", en:"Hide and Seek", noteEs:"¿Dónde se escondieron?", noteEn:"Where are they hiding?", route:"#/isla", color:"hide" },
-  { id:"herd", art:"🐑", es:"Reúne a la familia", en:"Gather the Herd", noteEs:"Ayúdalos a volver", noteEn:"Help them get home", route:"#/rebanio", color:"herd" },
-  { id:"wanted", art:"🔎", es:"¡Se busca!", en:"Wanted!", noteEs:"Encuentra al animal", noteEn:"Find the animal", route:"#/wanted", color:"wanted" },
-  { id:"memory", art:"🃏", es:"Memorión", en:"Memory Match", noteEs:"Encuentra las parejas", noteEn:"Find the matching pairs", route:"#/memory", color:"memory" },
-  { id:"count", art:"🔢", es:"Contar", en:"Count", noteEs:"Del 1 al 10", noteEn:"From 1 to 10", route:"#/contar", color:"count" },
-  { id:"shapes", art:"⭐", es:"Formas", en:"Shapes", noteEs:"Descubre las formas", noteEn:"Discover shapes", route:"#/formas", color:"shapes" },
-  { id:"colors", art:"🧺", es:"Canasta de colores", en:"Color Basket", noteEs:"¡A ordenar colores!", noteEn:"Sort the colors!", route:"#/colores", color:"colors" },
-  { id:"paint", art:"🎨", es:"¡A pintar!", en:"Let's Paint!", noteEs:"Dibuja y crea", noteEn:"Draw and create", route:"#/pintar", color:"paint" },
-  { id:"piano", art:"🎹", es:"El piano", en:"The Piano", noteEs:"Toca y escucha", noteEn:"Play and listen", route:"#/piano", color:"piano" }
+  { id:"animals", art:"🐾", es:"Animales", en:"Animals", route:"#/animales", x:12, y:32 },
+  { id:"hide", art:"🙈", es:"Escondite", en:"Hide & Seek", route:"#/isla", x:31, y:20 },
+  { id:"herd", art:"🐑", es:"Rebaño", en:"Gather the Herd", route:"#/rebanio", x:51, y:31 },
+  { id:"wanted", art:"🔎", es:"Se busca", en:"Wanted", route:"#/wanted", x:75, y:22 },
+  { id:"memory", art:"🃏", es:"Memoria", en:"Memory", route:"#/memory", x:89, y:43 },
+  { id:"count", art:"🔢", es:"Contar", en:"Count", route:"#/contar", x:19, y:75 },
+  { id:"shapes", art:"⭐", es:"Formas", en:"Shapes", route:"#/formas", x:39, y:82 },
+  { id:"colors", art:"🧺", es:"Colores", en:"Colors", route:"#/colores", x:61, y:75 },
+  { id:"paint", art:"🎨", es:"Pintar", en:"Paint", route:"#/pintar", x:79, y:82 },
+  { id:"piano", art:"🎹", es:"Piano", en:"Piano", route:"#/piano", x:94, y:72 }
 ];
 
 export function home(app) {
@@ -20,15 +20,17 @@ export function home(app) {
   function render() {
     window.dispatchEvent(new CustomEvent("casita:navigation-state", { detail: { canGoBack: false } }));
     el.innerHTML =
-      '<header class="home-playground-heading"><span class="home-playground-sun" aria-hidden="true">☀️</span><div><h2>' + t("¿A qué jugamos?", "What shall we play?") + '</h2><p>' + t("Toca algo y comienza la aventura.", "Tap something and start an adventure.") + '</p></div><span class="home-playground-cloud" aria-hidden="true">☁️</span></header>' +
-      '<div class="home-playground-map" aria-label="' + t("Juegos de Casita", "Casita games") + '">' +
-      ACTIVITIES.map(function (activity, index) {
-        return '<button type="button" class="home-play-card ' + activity.color + '" data-go="' + activity.route + '" style="--play-order:' + index + '">' +
-          '<span class="home-play-art" aria-hidden="true">' + activity.art + '</span>' +
-          '<strong>' + t(activity.es, activity.en) + '</strong>' +
-          '<small>' + t(activity.noteEs, activity.noteEn) + '</small>' +
-          '<span class="home-play-go" aria-hidden="true">↗</span></button>';
-      }).join("") + '</div>';
+      '<header class="home-playground-heading"><h2>' + t("¡Bienvenido a Casita!", "Welcome to Casita!") + '</h2><p>' + t("¿Qué quieres descubrir hoy?", "What would you like to discover today?") + '</p></header>' +
+      '<div class="home-playground-map" aria-label="' + t("Explora Casita y toca una actividad", "Explore Casita and tap an activity") + '">' +
+        '<div class="home-scenery home-hill-one" aria-hidden="true"></div><div class="home-scenery home-hill-two" aria-hidden="true"></div>' +
+        '<div class="home-scenery home-house" aria-hidden="true"><span>🏡</span></div>' +
+        '<div class="home-scenery home-tree home-tree-one" aria-hidden="true">🌳</div><div class="home-scenery home-tree home-tree-two" aria-hidden="true">🌲</div>' +
+        '<div class="home-scenery home-pond" aria-hidden="true">💧</div><div class="home-scenery home-cloud-one" aria-hidden="true">☁️</div><div class="home-scenery home-cloud-two" aria-hidden="true">☁️</div>' +
+        ACTIVITIES.map(function (activity) {
+          return '<button type="button" class="home-world-activity" data-go="' + activity.route + '" style="--spot-x:' + activity.x + '%;--spot-y:' + activity.y + '%" aria-label="' + t(activity.es, activity.en) + '">' +
+            '<span class="home-world-art" aria-hidden="true">' + activity.art + '</span><span class="home-world-label">' + t(activity.es, activity.en) + '</span></button>';
+        }).join("") +
+      '</div>';
   }
   function click(event) {
     const button = event.target.closest("[data-go]");
