@@ -37,6 +37,10 @@ const langBtns = Array.prototype.slice.call(document.querySelectorAll("#langSwit
 let content = null;
 let cleanup = null;
 let activeDiscoveryDock = null;
+let nestedCanGoBack = false;
+let routeHistory = [];
+let lastRoute = location.hash;
+let skipRouteHistory = false;
 
 const routes = {
   "": { view: home, title: ["La Casita", "La Casita"], sub: ["jugar · aprender · en dos idiomas", "play · learn · in two languages"] },
@@ -89,6 +93,7 @@ function renderNow() {
   titleEl.textContent = label(route.title);
   subEl.textContent = label(route.sub);
   const isHome = !location.hash;
+  nestedCanGoBack = false;
   backBtn.hidden = isHome;
   albumBtn.style.visibility = location.hash === "#/album" ? "hidden" : "visible";
 
@@ -181,7 +186,20 @@ window.addEventListener("casita:activity-complete", function () {
   const replay = overlay.querySelector('[data-completion-action="again"]');
   if (replay) replay.focus({ preventScroll: true });
 });
-window.addEventListener("hashchange", render);
+window.addEventListener("casita:navigation-state", function (event) {
+  nestedCanGoBack = Boolean(event.detail && event.detail.canGoBack);
+  if (!location.hash) backBtn.hidden = !nestedCanGoBack;
+});
+window.addEventListener("hashchange", function () {
+  const nextRoute = location.hash;
+  if (!skipRouteHistory && nextRoute !== lastRoute) {
+    if (lastRoute) routeHistory.push(lastRoute);
+    if (routeHistory.length > 30) routeHistory.shift();
+  }
+  skipRouteHistory = false;
+  lastRoute = nextRoute;
+  render();
+});
 window.addEventListener("casita:lang", function () { syncLang(); render(); });
 window.addEventListener("casita:stickers", updateStickers);
 window.addEventListener("casita:confetti", confetti);
@@ -194,7 +212,14 @@ langBtns.forEach(function (b) {
   });
 });
 
-backBtn.addEventListener("click", function () { location.hash = ""; });
+backBtn.addEventListener("click", function () {
+  const detail = { handled: false };
+  window.dispatchEvent(new CustomEvent("casita:navigate-back", { detail }));
+  if (detail.handled) return;
+  const previous = routeHistory.pop();
+  skipRouteHistory = true;
+  location.hash = previous || "";
+});
 albumBtn.addEventListener("click", function () {
   location.hash = location.hash === "#/album" ? "" : "#/album";
 });
