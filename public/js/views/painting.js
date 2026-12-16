@@ -33,8 +33,8 @@ export function painting(app, content) {
         }).join("") +
       '</div>' +
       '<div class="paint-actions">' +
-        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶</button>' +
-        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫</button>' +
+        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '"><span aria-hidden="true">↩️</span><small>' + t("Deshacer", "Undo") + '</small></button>' +
+        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '"><span aria-hidden="true">🗑️</span><small>' + t("Limpiar", "Clear") + '</small></button>' +
       '</div>' +
       '<div class="paint-sticker-panel" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
         (Array.isArray(content && content.animals) ? content.animals : []).map(function (animal) {
