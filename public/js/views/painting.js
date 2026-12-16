@@ -4,7 +4,7 @@ import { t } from "../content.js";
 
 const COLORS = ["#e64b3c", "#f28c28", "#f5c542", "#51a85a", "#3186c8", "#7655ad", "#e477a1", "#302b28"];
 
-export function painting(app, content, options) {
+export function painting(app, content) {
   let disposed = false;
   let tool = "crayon";
   let color = COLORS[0];
@@ -19,7 +19,6 @@ export function painting(app, content, options) {
 
   const el = document.createElement("section");
   el.className = "view painting-view";
-  if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
     '<div class="paint-toolbar" role="toolbar" aria-label="' + t("Herramientas de pintura", "Painting tools") + '">' +
       '<div class="paint-tools" role="group" aria-label="' + t("Herramientas", "Tools") + '">' +
