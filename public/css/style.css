@@ -3010,3 +3010,180 @@ body.painting-active .paint-paper canvas { width:100%; max-width:100%; height:10
   body.painting-active .paint-toolbar { flex-wrap:wrap !important; overflow:visible !important; }
   body.painting-active .paint-colors { flex:1 1 100%; justify-content:center; }
 }
+
+
+/* Paint Studio layout v2: fit every control and reserve real space for navigation. */
+body.painting-active,
+body.painting-active #shell {
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-height:100%;
+  overflow:hidden;
+}
+body.painting-active #shell {
+  display:flex;
+  flex-direction:column;
+}
+body.painting-active #topbar {
+  flex:0 0 auto;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+body.painting-active #app {
+  box-sizing:border-box;
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  height:0;
+  padding:0 clamp(5px, .7vw, 10px) !important;
+  gap:clamp(5px, .7vh, 9px);
+  overflow:hidden;
+}
+body.painting-active .painting-view {
+  box-sizing:border-box;
+  position:relative;
+  display:flex;
+  flex:1 1 0;
+  flex-direction:column;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  min-height:0;
+  height:0;
+  gap:clamp(5px, .7vh, 9px);
+  overflow:hidden;
+}
+body.painting-active .paint-toolbar {
+  box-sizing:border-box !important;
+  position:relative !important;
+  inset:auto !important;
+  display:flex !important;
+  flex:0 0 auto !important;
+  flex-direction:row;
+  flex-wrap:wrap !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(5px, .65vw, 9px);
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  max-height:30vh;
+  padding:clamp(5px, .65vmin, 9px);
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  white-space:normal !important;
+}
+body.painting-active .paint-tools {
+  box-sizing:border-box;
+  display:flex;
+  flex:0 1 auto !important;
+  flex-wrap:wrap !important;
+  min-width:0;
+  gap:clamp(4px, .55vw, 8px);
+}
+body.painting-active .paint-tool {
+  box-sizing:border-box;
+  flex:0 1 auto;
+  min-width:clamp(43px, 5.4vmin, 62px);
+  min-height:clamp(42px, 5.5vmin, 58px);
+}
+body.painting-active .paint-colors {
+  box-sizing:border-box;
+  display:flex;
+  flex:1 1 190px !important;
+  flex-wrap:wrap !important;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  gap:clamp(4px, .55vw, 8px);
+}
+body.painting-active .paint-color {
+  flex:0 0 auto;
+  width:clamp(20px, 2.9vmin, 30px);
+  height:clamp(20px, 2.9vmin, 30px);
+}
+body.painting-active .paint-actions {
+  box-sizing:border-box;
+  display:flex;
+  flex:0 0 auto !important;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:5px;
+}
+body.painting-active .paint-action {
+  box-sizing:border-box;
+  flex:0 0 auto;
+  min-width:clamp(38px, 4.5vmin, 48px);
+  min-height:clamp(38px, 4.5vmin, 48px);
+}
+body.painting-active .paint-sticker-panel {
+  box-sizing:border-box;
+  flex:1 1 100%;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  max-height:20vh;
+  overflow:auto;
+}
+body.painting-active .paint-paper {
+  box-sizing:border-box;
+  position:relative !important;
+  inset:auto !important;
+  display:block;
+  flex:1 1 0 !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  height:0 !important;
+  overflow:hidden;
+  border:3px solid var(--ink);
+  border-radius:clamp(10px, 1.5vmin, 18px);
+  background:#fffdf7;
+}
+body.painting-active .paint-paper canvas {
+  box-sizing:border-box;
+  display:block;
+  width:100% !important;
+  max-width:100% !important;
+  height:100% !important;
+  max-height:100%;
+  touch-action:none;
+}
+body.painting-active .discovery-dock {
+  box-sizing:border-box;
+  position:relative !important;
+  inset:auto !important;
+  transform:none !important;
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-self:center;
+  width:min(100%, 760px) !important;
+  max-width:100% !important;
+  min-width:0;
+  margin:0 auto clamp(3px, .5vh, 7px) !important;
+  z-index:30;
+}
+body.painting-active .discovery-dock[hidden] { display:none !important; }
+@media (max-width:700px) {
+  body.painting-active #app { gap:4px; }
+  body.painting-active .paint-toolbar { justify-content:center; }
+  body.painting-active .paint-tools { flex:1 1 100% !important; justify-content:center; }
+  body.painting-active .paint-colors { flex:1 1 100% !important; }
+  body.painting-active .paint-actions { flex:0 0 auto !important; }
+}
+@media (max-height:560px) {
+  body.painting-active #topbar { padding-top:.25rem; padding-bottom:.2rem; }
+  body.painting-active .paint-toolbar { max-height:25vh; }
+  body.painting-active .paint-tool { min-height:36px; }
+  body.painting-active .paint-tool span { font-size:18px; }
+  body.painting-active .paint-tool small { font-size:9px; }
+  body.painting-active .paint-color { width:19px; height:19px; }
+  body.painting-active .discovery-dock-item,
+  body.painting-active .discovery-dock-world { min-height:34px; }
+}
