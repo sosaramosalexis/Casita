@@ -3257,3 +3257,69 @@ body.painting-active .discovery-dock[hidden] { display:none !important; }
  .home-house { left:50%; top:48%; }
 }
 @media(prefers-reduced-motion:reduce) { .home-world-activity { transition:none; } }
+
+/* Casita living world: activities are places in the landscape, not shortcut tiles. */
+.home-playground { width:min(100%,1500px); height:100%; min-height:0; display:flex; flex-direction:column; gap:clamp(3px,.7vh,9px); margin:0 auto; }
+.home-playground-heading { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 8px; color:var(--ink); }
+.home-playground-heading h2 { margin:0; font:clamp(1.15rem,2.5vmin,2rem) var(--title); }
+.home-playground-heading p { margin:0; font-size:clamp(.65rem,1.1vmin,.85rem); opacity:.72; }
+.casita-world { position:relative; isolation:isolate; flex:1 1 auto; min-height:320px; width:100%; overflow:hidden; border-radius:24px; background:linear-gradient(#8bd2f3 0%,#c9eafa 37%,#d9efc1 38%,#a9d88e 100%); }
+.world-sky { position:absolute; inset:0 0 53%; z-index:-1; overflow:hidden; }
+.world-cloud { position:absolute; font-size:clamp(2rem,5vmin,4.5rem); opacity:.9; animation:casita-cloud-drift 25s ease-in-out infinite alternate; }
+.cloud-a { left:12%; top:8%; }.cloud-b { right:16%; top:17%; animation-delay:-12s; }
+.world-sun { position:absolute; right:7%; top:5%; font-size:clamp(2rem,5vmin,4rem); animation:casita-sun-glow 4s ease-in-out infinite; }
+.world-far-hills { position:absolute; z-index:-1; left:-8%; right:-8%; top:27%; height:38%; background:#9bcf91; border-radius:50% 50% 0 0 / 32% 32% 0 0; box-shadow:36vw 18px 0 #8fc783,-36vw 25px 0 #b1d99a; }
+.world-meadow { position:absolute; z-index:-1; inset:48% -5% -20%; background:linear-gradient(160deg,#b7df8d,#83c36f 70%); border-radius:48% 52% 0 0 / 12% 15% 0 0; }
+.world-path { position:absolute; z-index:0; left:5%; top:55%; width:88%; height:42%; border:clamp(18px,3.2vmin,42px) solid #e9d49a; border-top:0; border-left-color:transparent; border-right-color:transparent; border-radius:0 0 48% 52%; transform:rotate(-4deg); opacity:.95; pointer-events:none; }
+.world-pond { position:absolute; z-index:1; left:42%; bottom:2%; width:13%; height:13%; display:grid; place-items:center; border-radius:50%; background:#70c8e2; border:5px solid #e8e5bd; box-shadow:inset 0 5px 9px #fff8; font-size:clamp(1.1rem,3vmin,2.4rem); animation:casita-water 3.5s ease-in-out infinite; }
+.world-decoration { position:absolute; z-index:1; pointer-events:none; user-select:none; filter:drop-shadow(0 3px 1px #476b4b55); }
+.decor-tree { font-size:clamp(2.8rem,7vmin,6rem); transform-origin:bottom center; animation:casita-tree-sway 5s ease-in-out infinite; }
+.tree-a { left:1%; bottom:12%; }.tree-b { right:1%; bottom:15%; animation-delay:-2s; }
+.decor-flower { font-size:clamp(1.2rem,3vmin,2.5rem); animation:casita-flower-sway 3s ease-in-out infinite; }
+.flower-a { left:29%; bottom:5%; }.flower-b { right:27%; bottom:9%; animation-delay:-1s; }.flower-c { left:5%; top:63%; animation-delay:-2s; }
+.decor-bird { font-size:clamp(1.2rem,2.8vmin,2.2rem); animation:casita-bird-hop 3.8s ease-in-out infinite; }
+.bird-a { left:25%; top:49%; }.bird-b { right:33%; top:56%; animation-delay:-1.9s; }
+.world-butterfly { position:absolute; font-size:clamp(1.2rem,2.5vmin,2rem); animation:casita-butterfly 7s ease-in-out infinite; }
+.butterfly-a { left:47%; top:17%; }.butterfly-b { right:31%; top:39%; animation-delay:-3s; }
+.world-welcome { position:absolute; z-index:3; left:50%; top:5%; transform:translateX(-50%); padding:3px 12px; border-radius:20px; background:#fff8dccc; color:#385b4a; font:clamp(.65rem,1.1vmin,.85rem) var(--title); pointer-events:none; }
+.world-place { position:absolute; z-index:4; left:var(--place-x); top:var(--place-y); transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:clamp(72px,10vmin,126px); padding:2px 3px; border:0; background:transparent; color:#24435a; cursor:pointer; text-shadow:0 1px 0 #fff9; transition:filter .2s ease,transform .2s ease; }
+.place-scene { position:relative; display:flex; align-items:center; justify-content:center; min-width:clamp(66px,9vmin,112px); min-height:clamp(55px,8vmin,94px); font-size:clamp(2rem,5.2vmin,4.2rem); filter:drop-shadow(0 4px 1px #365c3b55); }
+.place-main { display:block; transform-origin:bottom center; animation:casita-place-bob 3.8s ease-in-out infinite; }
+.place-extra { position:absolute; font-size:clamp(1rem,2.8vmin,2.2rem); filter:drop-shadow(0 2px 1px #365c3b55); animation:casita-place-bob 3s ease-in-out infinite; }
+.extra-0 { left:-8%; bottom:0; }.extra-1 { right:-7%; bottom:3%; animation-delay:-1s; }.extra-2 { left:38%; top:-5%; animation-delay:-2s; }
+.place-name { padding:2px 7px; border-radius:9px; background:#fff4d9e8; font:clamp(.62rem,1.15vmin,.9rem) var(--title); line-height:1.05; white-space:nowrap; box-shadow:0 2px 2px #47654a33; }
+.place-game { max-width:130px; padding:1px 5px; border-radius:7px; background:#eff9e8e8; font-size:clamp(.52rem,.9vmin,.72rem); line-height:1.05; text-align:center; }
+.world-place:hover,.world-place:focus-visible { z-index:8; transform:translate(-50%,-55%) scale(1.13); filter:drop-shadow(0 4px 4px #31553d66); outline:2px dashed #fff2b7; outline-offset:1px; }
+.world-place:active,.world-place.place-tapped { animation:casita-tap-wiggle .42s ease; }
+.place-farm .place-scene { min-width:clamp(88px,13vmin,150px); min-height:clamp(68px,10vmin,112px); }
+.place-herd .place-scene { min-width:clamp(100px,14vmin,160px); min-height:clamp(64px,9vmin,100px); border:5px solid #b98750; border-bottom-width:8px; border-radius:12px; background:repeating-linear-gradient(90deg,transparent 0 17px,#bd8c56 18px 22px),linear-gradient(#d5edb5 0 65%,#b7dc8e 65%); box-shadow:0 3px 0 #8a633f; }
+.place-herd .place-extra { font-size:clamp(1.2rem,3vmin,2.5rem); }
+.place-forest .place-scene { min-width:clamp(90px,13vmin,150px); min-height:clamp(72px,10vmin,116px); }
+.place-forest .extra-0 { left:4%; bottom:-2%; }.place-forest .extra-1 { right:2%; bottom:-1%; }
+.place-wanted .place-scene,.place-memory .place-scene,.place-count .place-scene,.place-shapes .place-scene,.place-colors .place-scene,.place-paint .place-scene,.place-piano .place-scene { min-height:clamp(54px,7.5vmin,88px); }
+.place-wanted .place-scene { border-radius:12px; background:#e8c78a; border:4px solid #9a7045; }
+.place-memory .place-scene { border-radius:50%; background:#d5e8a7; border:4px solid #77a56c; }
+.place-count .place-scene { border-radius:18px; background:#dfc995; border:3px solid #ad9466; }
+.place-shapes .place-scene { border-radius:50%; background:#f5e7a7; border:3px solid #c4a65e; }
+.place-colors .place-scene,.place-paint .place-scene { border-radius:15px; background:#f4d9a0; border:3px solid #ae8352; }
+.place-piano .place-scene { border-radius:15px 15px 7px 7px; background:#e9c58d; border:4px solid #966b42; }
+@keyframes casita-cloud-drift { from{transform:translateX(-8px)}to{transform:translateX(16px)} }
+@keyframes casita-sun-glow { 0%,100%{transform:scale(1);filter:drop-shadow(0 0 0 #fff0)}50%{transform:scale(1.08);filter:drop-shadow(0 0 9px #fff9)} }
+@keyframes casita-water { 0%,100%{transform:scale(1)}50%{transform:scale(1.035)} }
+@keyframes casita-tree-sway { 0%,100%{rotate:-1deg}50%{rotate:1.5deg} }
+@keyframes casita-flower-sway { 0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)} }
+@keyframes casita-bird-hop { 0%,75%,100%{transform:translateY(0)}82%{transform:translateY(-9px)}89%{transform:translateY(0)} }
+@keyframes casita-butterfly { 0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(18px,-12px) rotate(12deg)} }
+@keyframes casita-place-bob { 0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-3px) rotate(1deg)} }
+@keyframes casita-tap-wiggle { 0%,100%{rotate:0deg}25%{rotate:-7deg}75%{rotate:7deg} }
+@media(max-width:700px) {
+ .casita-world { min-height:360px; }
+ .world-place { min-width:56px; }
+ .place-scene { min-width:52px; min-height:48px; }
+ .place-name { font-size:clamp(.52rem,2vmin,.72rem); }
+ .place-game { display:none; }
+ .world-welcome { top:2%; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .casita-world *, .casita-world *:before, .casita-world *:after { animation:none !important; transition:none !important; }
+}
