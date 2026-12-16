@@ -97,6 +97,10 @@ export function isla(app, content, options) {
   const requestedHabitat = options && options.habitat;
   let progression = readProgress();
   let difficulty = progression.unlocked;
+  if (progression.completed[difficulty].length >= HABITATS.length) {
+    progression.completed[difficulty] = [];
+    saveProgress(progression);
+  }
   let selected = HABITATS.find(function (h) { return h.id === requestedHabitat; }) || HABITATS[0];
   if (!requestedHabitat) {
     const nextPending = HABITATS.find(function (habitat) {
@@ -383,7 +387,7 @@ export function isla(app, content, options) {
       t("¡Encontraste todos los animales en todos los biomas! ¿Qué quieres hacer ahora?", "You found every animal in every biome! What would you like to do next?"),
       [
         { label: t("Probar otro minijuego", "Try another mini-game"), run: function () { location.hash = "#/rebanio?habitat=granja"; } },
-        { label: t("Jugar otra vez en Difícil", "Play Hard again"), run: function () { selected = HABITATS[0]; paint(); } }
+        { label: t("Jugar otra vez en Difícil", "Play Hard again"), run: function () { progression.completed.hard = []; saveProgress(progression); selected = HABITATS[0]; paint(); } }
       ]
     );
   }
@@ -393,7 +397,12 @@ export function isla(app, content, options) {
     if (retry) { paint(); return; }
     const difficultyButton = e.target.closest(".difficulty-btn");
     if (difficultyButton) {
-      difficulty = difficultyButton.dataset.difficulty;
+      const nextLevel = difficultyButton.dataset.difficulty;
+      if (nextLevel !== difficulty && progression.completed[nextLevel].length >= HABITATS.length) {
+        progression.completed[nextLevel] = [];
+        saveProgress(progression);
+      }
+      difficulty = nextLevel;
       audio.silence();
       caption.textContent = difficulty === "easy" ? t("Fácil: los animales siempre están a la vista.", "Easy: animals stay in sight.") : t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
       paint();
