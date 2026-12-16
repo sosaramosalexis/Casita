@@ -2617,3 +2617,40 @@ button:focus-visible, a:focus-visible {
 }
 
 .difficulty-btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+
+
+/* Paint: a consistent in-canvas back control and animal sticker tray. */
+.paint-back { background:#f5d84b; }
+.paint-stamps {
+  display:flex;
+  flex:1 1 100%;
+  align-items:center;
+  gap:clamp(6px,1vmin,12px);
+  max-width:100%;
+  max-height:clamp(58px,9vmin,94px);
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:5px 3px 9px;
+  scrollbar-width:thin;
+}
+.paint-stamp {
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  width:clamp(48px,7vmin,76px);
+  height:clamp(48px,7vmin,76px);
+  padding:4px;
+  border:3px solid #344b7b;
+  border-radius:14px 18px 13px 17px;
+  background:#fffdf5;
+  box-shadow:0 3px 0 #344b7b44;
+  cursor:pointer;
+}
+.paint-stamp img { width:100%;height:100%;object-fit:contain;pointer-events:none; }
+.paint-stamp.on { background:#f5d84b;outline:3px solid #fffdf5;outline-offset:1px;transform:translateY(-2px); }
+.paint-tool[data-tool="stamp"].on { background:#f5d84b; }
+@media(max-width:700px) {
+  .painting-view .paint-toolbar { gap:5px; }
+  .paint-stamps { max-height:64px; }
+  .paint-stamp { width:48px;height:48px;border-width:2px; }
+}
