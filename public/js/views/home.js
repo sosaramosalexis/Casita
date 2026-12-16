@@ -10,7 +10,7 @@ const ACTIVITIES = [
 {id:"shapes",art:"⭐",es:"Formas",en:"Shapes",route:"#/formas",x:39,y:82},
 {id:"colors",art:"🧺",es:"Colores",en:"Colors",route:"#/colores",x:61,y:75},
 {id:"paint",art:"🎨",es:"Pintar",en:"Paint",route:"#/pintar",x:79,y:82},
-{id:"piano",art:"🎹",es:"Piano",en:"Piano",route:"#/piano",x:94,y:72}
+{id:"piano",art:"🎹",es:"Piano",en:"Piano",route:"#/piano",x:89,y:72}
 ];
 export function home(app) {
  const el=document.createElement("section");
