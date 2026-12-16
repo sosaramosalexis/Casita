@@ -2971,3 +2971,42 @@ body.painting-active .paint-paper canvas {
   .paint-tools { flex:1 1 auto; justify-content:center; }
   .paint-colors { flex:1 1 100%; justify-content:center; }
 }
+
+
+/* Paint correction: preserve Casita's shared header and bottom discovery navigation. */
+body.painting-active #topbar { display:flex !important; }
+body.painting-active #topbar .titles { display:flex; }
+body.painting-active #topbar #viewTitle { display:block; }
+body.painting-active .dad-link { display:none !important; }
+body.painting-active #app { padding:0 .5rem 76px !important; }
+body.painting-active .discovery-dock { display:flex !important; z-index:20; }
+body.painting-active .painting-view { min-width:0; width:100%; overflow:hidden; }
+body.painting-active .paint-studio-header { display:none !important; }
+body.painting-active .paint-toolbar {
+  position:relative !important;
+  inset:auto !important;
+  display:flex !important;
+  flex:0 0 auto;
+  flex-wrap:nowrap !important;
+  justify-content:flex-start;
+  align-items:center;
+  gap:clamp(5px,.8vw,10px);
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0;
+  max-height:30vh;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  white-space:nowrap;
+}
+body.painting-active .paint-tools,
+body.painting-active .paint-colors,
+body.painting-active .paint-actions { display:flex; flex:0 0 auto; align-items:center; flex-wrap:nowrap; gap:5px; }
+body.painting-active .paint-sticker-panel { flex:0 0 100%; width:100%; }
+body.painting-active .paint-paper { position:relative !important; inset:auto !important; flex:1 1 auto; width:100%; max-width:100%; min-width:0; min-height:100px; overflow:hidden; }
+body.painting-active .paint-paper canvas { width:100%; max-width:100%; height:100%; }
+@media(max-width:700px) {
+  body.painting-active #app { padding-bottom:70px !important; }
+  body.painting-active .paint-toolbar { flex-wrap:wrap !important; overflow:visible !important; }
+  body.painting-active .paint-colors { flex:1 1 100%; justify-content:center; }
+}
