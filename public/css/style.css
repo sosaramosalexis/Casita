@@ -2132,8 +2132,7 @@ button:focus-visible, a:focus-visible {
     repeating-linear-gradient(82deg,transparent 0 9%,#4f965b30 9.2% 9.8%,transparent 10% 17%);
   opacity:.78;
 }
-.world-garden-active .shapes-view,
-.world-garden-active .paint-toolbar { position:relative; }
+.world-garden-active .shapes-view { position:relative; }
 
 
 /* Quiet animal room — a no-pressure place to look, listen and learn. */
