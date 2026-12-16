@@ -57,6 +57,7 @@ export function aventuras(app) {
   }).join("");
 
   function showWorld(id) {
+    window.dispatchEvent(new CustomEvent('casita:navigation-state', { detail: { canGoBack: true } }));
     const world = WORLDS.find(function (item) { return item.id === id; });
     if (!world) return;
     worldsEl.hidden = true;
@@ -76,6 +77,7 @@ export function aventuras(app) {
   }
 
   function showMap() {
+    window.dispatchEvent(new CustomEvent('casita:navigation-state', { detail: { canGoBack: false } }));
     activitiesEl.hidden = true;
     activitiesEl.innerHTML = "";
     worldsEl.hidden = false;
@@ -97,6 +99,17 @@ export function aventuras(app) {
     if (backButton && activitiesEl.contains(backButton)) showMap();
   }
 
+  function navigateBack(event) {
+    if (!activitiesEl.hidden) {
+      showMap();
+      event.detail.handled = true;
+    }
+  }
   el.addEventListener("click", handleClick);
-  return { cleanup: function () { el.removeEventListener("click", handleClick); } };
+  window.addEventListener("casita:navigate-back", navigateBack);
+  return { cleanup: function () {
+    el.removeEventListener("click", handleClick);
+    window.removeEventListener("casita:navigate-back", navigateBack);
+    window.dispatchEvent(new CustomEvent('casita:navigation-state', { detail: { canGoBack: false } }));
+  } };
 }
