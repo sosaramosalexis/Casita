@@ -33,6 +33,7 @@ const DETAILS = {
 export function animales(app, content) {
   const animals = Array.isArray(content && content.animals) ? content.animals.slice() : [];
   let selected = null;
+  let playingAnimal = null;
   const el = document.createElement("section");
   el.className = "view animal-world";
   el.innerHTML =
@@ -89,22 +90,48 @@ export function animales(app, content) {
     const card = event.target.closest("[data-animal]");
     if (!card) return;
     const animal = animals.find(function (item) { return item.id === card.dataset.animal; });
-    if (animal) showAnimal(animal);
+    if (animal) {
+      showAnimal(animal);
+      playAnimal(animal.id, card);
+    }
   }
-  async function onProfileClick(event) {
-    const button = event.target.closest("[data-play-sound]");
-    if (!button || !selected || button.disabled) return;
-    const id = button.dataset.playSound;
-    button.disabled = true;
-    button.classList.add("is-playing");
-    const small = button.querySelector("small");
-    small.textContent = t("Cargando sonido…", "Loading sound…");
+  async function playAnimal(id, card) {
+    if (playingAnimal) return;
+    playingAnimal = id;
+    const button = profile.querySelector('[data-play-sound="' + id + '"]');
+    const small = button && button.querySelector("small");
+    if (button) {
+      button.disabled = true;
+      button.classList.add("is-playing");
+    }
+    if (small) small.textContent = t("Cargando sonido…", "Loading sound…");
+    if (card) {
+      card.classList.remove("wiggle");
+      void card.offsetWidth;
+      card.classList.add("wiggle");
+    }
+    const art = profile.querySelector(".animal-profile-art img");
+    if (art) {
+      art.classList.remove("wiggle");
+      void art.offsetWidth;
+      art.classList.add("wiggle");
+    }
     audio.unlock();
     const played = await audio.playAnimalSoundAsync(id);
-    if (!button.isConnected) return;
-    button.disabled = false;
-    button.classList.remove("is-playing");
-    small.textContent = played ? t("¡Escuchar otra vez!", "Play again!") : t("Grabación no disponible", "Recording unavailable");
+    if (playingAnimal !== id) return;
+    playingAnimal = null;
+    if (button && button.isConnected) {
+      button.disabled = false;
+      button.classList.remove("is-playing");
+    }
+    if (small && small.isConnected) {
+      small.textContent = played ? t("¡Escuchar otra vez!", "Play again!") : t("Grabación no disponible", "Recording unavailable");
+    }
+  }
+  function onProfileClick(event) {
+    const button = event.target.closest("[data-play-sound]");
+    if (!button || !selected || button.disabled) return;
+    playAnimal(button.dataset.playSound, grid.querySelector('[data-animal="' + button.dataset.playSound + '"]'));
   }
   grid.addEventListener("click", onGridClick);
   profile.addEventListener("click", onProfileClick);
