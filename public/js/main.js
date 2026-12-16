@@ -54,7 +54,7 @@ const routes = {
   "#/formas": { view: function (node, data, params) { return formas(node, data, { world: params.get("world") }); }, title: ["Formas", "Shapes"], sub: ["círculos, estrellas y más", "circles, stars and more"] },
   "#/colores": { view: function (node, data, params) { return colores(node, data, { world: params.get("world") }); }, title: ["La canasta de colores", "Color Basket"], sub: ["¡cada cosa en su color!", "everything in its color!"] },
   "#/aventuras": { view: aventuras, title: ["Aventuras", "Adventures"], sub: ["¡elige tu próximo destino!", "choose your next destination!"] },
-  "#/pintar": { view: function (node, data, params) { return painting(node, data, { world: params.get("world") }); }, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
+  "#/pintar": { view: painting, title: ["¡A pintar!", "Let’s Paint!"], sub: ["colores para crear", "colors to create"] },
   "#/album": { view: album, title: ["Mi álbum", "My album"], sub: ["los animales que conoces", "the animals you know"] },
   "#/padre": { view: padre, title: ["Para papá", "For dad"], sub: ["ajustes y contenido", "settings and content"] },
 };
@@ -79,8 +79,13 @@ function render() {
 
 function renderNow() {
   if (!content) return;
-  document.body.classList.toggle("painting-active", location.hash.split("?")[0] === "#/pintar");
-  const hashParts = location.hash.split("?");
+  let currentHash = location.hash;
+  if (currentHash.split("?")[0] === "#/pintar" && currentHash.includes("?")) {
+    history.replaceState(history.state, "", location.pathname + location.search + "#/pintar");
+    currentHash = "#/pintar";
+  }
+  document.body.classList.toggle("painting-active", currentHash === "#/pintar");
+  const hashParts = currentHash.split("?");
   const route = routes[hashParts[0]] || routes[""];
   activityManager.enter(hashParts[0]);
   const params = new URLSearchParams(hashParts[1] || "");
@@ -132,7 +137,7 @@ function mountDiscoveryDock(root, hash) {
   const choices=(map[route]||[["#/animales","🐾",["Mundo Animal","Animal World"]],["#/formas","⭐",["Formas","Shapes"]],["#/piano","🎹",["El piano","The Piano"]]]).map(function(choice){
     let destination=choice[0];
     if(habitat && /^#\/(animales|isla|rebanio)$/.test(destination)) destination += "?habitat="+encodeURIComponent(habitat);
-    else if(world && /^#\/(piano|contar|formas|colores|pintar)$/.test(destination)) destination += "?world="+encodeURIComponent(world);
+    else if(world && /^#\/(piano|contar|formas|colores)$/.test(destination)) destination += "?world="+encodeURIComponent(world);
     return [destination,choice[1],choice[2]];
   });
   const dock=document.createElement("aside");dock.className="discovery-dock";
