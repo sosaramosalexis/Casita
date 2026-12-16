@@ -17,38 +17,40 @@ export function painting(app, content, options) {
   const history = [];
   const historyLimit = 5;
 
-  const topbar = document.getElementById("topbar");
-  if (topbar) topbar.querySelectorAll(".paint-toolbar").forEach(function (oldToolbar) { oldToolbar.remove(); });
   const el = document.createElement("section");
   el.className = "view painting-view";
   if (options && options.world === "garden") el.classList.add("world-garden-active");
   el.innerHTML =
+    '<div class="paint-studio-header">' +
+      '<button class="paint-back" data-action="back" aria-label="' + t("Volver", "Back") + '">←</button>' +
+      '<div class="paint-studio-title"><strong>🎨 Paint Studio</strong><small>' + t("¡Vamos a crear!", "Let’s create!") + '</small></div>' +
+      '<div class="paint-actions">' +
+        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶</button>' +
+        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫</button>' +
+      '</div>' +
+    '</div>' +
     '<div class="paint-toolbar" role="toolbar" aria-label="' + t("Herramientas de pintura", "Painting tools") + '">' +
-      '<details class="paint-menu-group"><summary>🖍️ <span>' + t("Herramientas", "Tools") + '</span></summary><div class="paint-menu-panel"><div class="paint-tools">' +
-        '<button class="paint-tool on" data-tool="crayon" aria-label="' + t("Crayón", "Crayon") + '" title="' + t("Crayón", "Crayon") + '"><span aria-hidden="true">🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
-        '<button class="paint-tool" data-tool="brush" aria-label="' + t("Pincel", "Brush") + '" title="' + t("Pincel", "Brush") + '"><span aria-hidden="true">🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
-        '<button class="paint-tool" data-tool="bucket" aria-label="' + t("Balde de pintura", "Paint bucket") + '" title="' + t("Balde de pintura", "Paint bucket") + '"><span aria-hidden="true">🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
-      '</div></div></details>' +
-      '<details class="paint-menu-group"><summary>🎨 <span>' + t("Colores", "Colors") + '</span></summary><div class="paint-menu-panel"><div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
+      '<div class="paint-tools" role="group" aria-label="' + t("Herramientas", "Tools") + '">' +
+        '<button class="paint-tool on" data-tool="crayon"><span>🖍️</span><small>' + t("Crayón", "Crayon") + '</small></button>' +
+        '<button class="paint-tool" data-tool="brush"><span>🖌️</span><small>' + t("Pincel", "Brush") + '</small></button>' +
+        '<button class="paint-tool" data-tool="bucket"><span>🪣</span><small>' + t("Rellenar", "Fill") + '</small></button>' +
+        '<button class="paint-tool" data-tool="stamp"><span>🐾</span><small>' + t("Stickers", "Stickers") + '</small></button>' +
+      '</div>' +
+      '<div class="paint-colors" role="group" aria-label="' + t("Colores", "Colors") + '">' +
         COLORS.map(function (c, i) {
           return '<button class="paint-color' + (i === 0 ? " on" : "") + '" data-color="' + c + '" style="--swatch:' + c + '" aria-label="' + t("Color", "Color") + " " + (i + 1) + '" aria-pressed="' + (i === 0) + '"></button>';
         }).join("") +
-      '</div></div></details>' +
-      '<div class="paint-actions">' +
-        '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶ <span>' + t("Deshacer", "Undo") + '</span></button>' +
-        '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫ <span>' + t("Limpiar", "Clear") + '</span></button>' +
       '</div>' +
-      '<details class="paint-menu-group paint-sticker-menu"><summary>🐾 <span>' + t("Stickers", "Stickers") + '</span></summary><div class="paint-menu-panel"><div class="paint-stamps" role="group" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
+      '<div class="paint-sticker-panel" aria-label="' + t("Stickers de animales", "Animal stickers") + '">' +
         (Array.isArray(content && content.animals) ? content.animals : []).map(function (animal) {
           return '<button class="paint-stamp" type="button" data-stamp="' + animal.id + '" aria-label="' + (animal.es || animal.id) + '" title="' + (animal.es || animal.id) + '"><img src="img/animals/' + animal.id + '" alt="" loading="lazy" decoding="async"></button>';
         }).join("") +
-      '</div></div></details>' +
+      '</div>' +
       '<div class="paint-status" id="paintStatus" aria-live="polite"></div>' +
     '</div>' +
     '<div class="paint-paper" id="paintPaper"><canvas id="paintCanvas" aria-label="' + t("Lienzo para dibujar", "Drawing canvas") + '"></canvas></div>';
   app.appendChild(el);
   const toolbar = el.querySelector(".paint-toolbar");
-  if (topbar && toolbar) topbar.appendChild(toolbar);
 
   const canvas = el.querySelector("#paintCanvas");
   const paper = el.querySelector("#paintPaper");
@@ -216,6 +218,13 @@ export function painting(app, content, options) {
   function onPointerUp() { drawing = false; last = null; }
 
   function onToolbarClick(e) {
+    const backButton = e.target.closest('[data-action="back"]');
+    if (backButton) {
+      const back = document.getElementById("backBtn");
+      if (back) back.click();
+      else location.hash = "";
+      return;
+    }
     const toolButton = e.target.closest("[data-tool]");
     if (toolButton) {
       tool = toolButton.dataset.tool;
@@ -299,7 +308,6 @@ export function painting(app, content, options) {
       if (clearTimer) clearTimeout(clearTimer);
       if (resizeObserver) resizeObserver.disconnect();
       else window.removeEventListener("resize", resizeCanvas);
-      if (toolbar && toolbar.parentNode) toolbar.remove();
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
