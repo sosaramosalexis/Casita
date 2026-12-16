@@ -31,7 +31,6 @@ export function painting(app, options) {
         }).join("") +
       '</div>' +
       '<div class="paint-actions">' +
-        '<button class="paint-action" data-action="home" aria-label="' + t("Volver", "Back") + '" title="' + t("Volver", "Back") + '">← <span>' + t("Volver", "Back") + '</span></button>' +
         '<button class="paint-action" data-action="undo" aria-label="' + t("Deshacer", "Undo") + '" title="' + t("Deshacer", "Undo") + '">↶ <span>' + t("Deshacer", "Undo") + '</span></button>' +
         '<button class="paint-action clear" data-action="clear" aria-label="' + t("Limpiar dibujo", "Clear drawing") + '" title="' + t("Limpiar dibujo", "Clear drawing") + '">⌫ <span>' + t("Limpiar", "Clear") + '</span></button>' +
       '</div>' +
