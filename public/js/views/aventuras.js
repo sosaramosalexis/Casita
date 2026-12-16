@@ -25,13 +25,7 @@ const WORLDS = [
     { route:"#/formas?world=garden", es:"La casita de las formas", en:"Shape House", descEs:"Encuentra dónde va cada forma", descEn:"Find where each shape belongs", icon:"⭐" },
     { route:"#/pintar?world=garden", es:"¡A pintar!", en:"Let's Paint!", descEs:"Dibuja y colorea", descEn:"Draw and color", icon:"🎨" }
   ]},
-  { id:"music", es:"La pradera musical", en:"Musical Meadow", noteEs:"Un lugar donde la música despierta a todos", noteEn:"A place where music wakes everyone up", art:"music", activities:[
-    { route:"#/animales?habitat=pradera", es:"Conocer los animales", en:"Meet the animals", descEs:"Escucha a los animalitos de la pradera", descEn:"Listen to the meadow animals", icon:"🐦" },
-    { route:"#/isla?habitat=pradera", es:"¡Te encontré!", en:"Hide and Seek", descEs:"Busca los animalitos escondidos", descEn:"Find the little animals hiding", icon:"🙈" },
-    { route:"#/rebanio?habitat=pradera", es:"Reúne a la familia", en:"Gather the Herd", descEs:"Reúne a los animalitos cantores", descEn:"Bring the singing animals together", icon:"🐸" },
-    { route:"#/piano?world=music", es:"El piano", en:"The Piano", descEs:"Los animales cantan", descEn:"The animals sing", icon:"🎹" },
-    { route:"#/contar?world=music", es:"Contar", en:"Count", descEs:"Cuenta del 1 al 10", descEn:"Count from 1 to 10", icon:"🔢" }
-  ]}
+
 ];
 
 export function aventuras(app) {
