@@ -1,5 +1,5 @@
 /* Casita offline asset cache. Bump CACHE_VERSION when changing cache policy. */
-const CACHE_VERSION = "casita-v3";
+const CACHE_VERSION = "casita-v4";
 const SHELL_CACHE = CACHE_VERSION + "-shell";
 const MEDIA_CACHE = CACHE_VERSION + "-media";
 const SHELL_FILES = [
