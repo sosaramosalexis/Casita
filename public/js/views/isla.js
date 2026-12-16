@@ -176,7 +176,12 @@ export function isla(app, content, options) {
       cover.setAttribute("aria-hidden", difficulty === "easy" ? "true" : "false");
     });
     tabs.forEach(function (b) { b.classList.toggle("on", b.dataset.habitat === selected.id); });
-    difficultyButtons.forEach(function (b) { b.classList.toggle("on", b.dataset.difficulty === difficulty); });
+    const unlockedIndex = DIFFICULTIES.indexOf(progression.unlocked);
+    difficultyButtons.forEach(function (b) {
+      b.classList.toggle("on", b.dataset.difficulty === difficulty);
+      b.disabled = DIFFICULTIES.indexOf(b.dataset.difficulty) > unlockedIndex;
+      b.setAttribute("aria-disabled", String(b.disabled));
+    });
     caption.textContent = difficulty === "easy"
       ? t("Fácil: los animales siempre están a la vista. ¡Tócalos para capturarlos!", "Easy: animals stay in sight. Tap them to catch them!")
       : t("Busca dónde se esconden y atrápalos", "Find their hiding spots and catch them");
