@@ -2115,8 +2115,7 @@ button:focus-visible, a:focus-visible {
   font:clamp(1.4rem,3.2vmin,2.3rem) var(--title);opacity:.7;pointer-events:none;
 }
 .world-garden-active .color-play-area,
-.world-garden-active .shape-stage,
-.world-garden-active .paint-canvas-wrap {
+.world-garden-active .shape-stage {
   background-image:
     radial-gradient(ellipse at 12% 18%,#f4c9d1 0 3%,transparent 3.5%),
     radial-gradient(ellipse at 88% 22%,#f4d77f 0 3%,transparent 3.5%),
