@@ -79,7 +79,7 @@ function render() {
 
 function renderNow() {
   if (!content) return;
-  document.body.classList.toggle("painting-active", location.hash === "#/pintar");
+  document.body.classList.toggle("painting-active", location.hash.split("?")[0] === "#/pintar");
   const hashParts = location.hash.split("?");
   const route = routes[hashParts[0]] || routes[""];
   activityManager.enter(hashParts[0]);
