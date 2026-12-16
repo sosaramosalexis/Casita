@@ -65,6 +65,7 @@ function label(pair) {
 
 function syncLang() {
   const lang = store.lang();
+  backBtn.setAttribute("aria-label", lang === "en" ? "Back" : "Volver");
   langBtns.forEach(function (b) { b.classList.toggle("on", b.dataset.lang === lang); });
 }
 
