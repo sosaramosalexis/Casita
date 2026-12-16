@@ -105,6 +105,7 @@ export function aventuras(app) {
       event.detail.handled = true;
     }
   }
+  window.dispatchEvent(new CustomEvent("casita:navigation-state", { detail: { canGoBack: false } }));
   el.addEventListener("click", handleClick);
   window.addEventListener("casita:navigate-back", navigateBack);
   return { cleanup: function () {
