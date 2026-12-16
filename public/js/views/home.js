@@ -1,33 +1,44 @@
-/* Casita home: explore a little world; categories remain an optional shortcut. */
+/* Casita Home — one playful place, every activity appears once. */
 import { t } from "../content.js";
-const WORLDS=[
-{id:"farm",art:"🐮",cls:"farm",name:["La granja","The Farm"],note:["animales y familias","animals and families"],activities:[["🐾",["Mundo Animal","Animal World"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=granja"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=granja"],["🐑",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=granja"]]},
-{id:"forest",art:"🦊",cls:"forest",name:["El bosque","The Forest"],note:["sorpresas entre los árboles","surprises among the trees"],activities:[["🐾",["Mundo Animal","Animal World"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=bosque"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=bosque"],["🐺",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=bosque"]]},
-{id:"ocean",art:"🐬",cls:"ocean",name:["El océano","The Ocean"],note:["aventuras bajo las olas","adventures under the waves"],activities:[["🐾",["Mundo Animal","Animal World"],["mira y escucha","look and listen"],"#/animales?habitat=oceano"],["🙈",["¡Te encontré!","Hide and Seek"],["busca quién se esconde","find who's hiding"],"#/isla?habitat=oceano"],["🐳",["Reúne a la familia","Gather the Herd"],["ayuda a reunirlos","help them reunite"],"#/rebanio?habitat=oceano"]]},
-{id:"garden",art:"🌻",cls:"garden",name:["El jardín","The Garden"],note:["colores, formas y creatividad","colors, shapes and creativity"],activities:[["🧺",["La canasta de colores","Color Basket"],["ordena por color","sort by color"],"#/colores?world=garden"],["⭐",["Formas","Shapes"],["encuentra cada espacio","find each shape's place"],"#/formas?world=garden"],["🎨",["¡A pintar!","Let's Paint!"],["dibuja y colorea","draw and color"],"#/pintar"],["🐦",["Mundo Animal","Animal World"],["un encuentro tranquilo","a quiet visit"],"#/animales?habitat=jardin"]]},
+
+const ACTIVITIES = [
+  { id:"animals", art:"🐾", es:"Mundo Animal", en:"Animal World", noteEs:"Conoce y escucha", noteEn:"Meet and listen", route:"#/animales", color:"animal" },
+  { id:"hide", art:"🙈", es:"¡Te encontré!", en:"Hide and Seek", noteEs:"¿Dónde se escondieron?", noteEn:"Where are they hiding?", route:"#/isla", color:"hide" },
+  { id:"herd", art:"🐑", es:"Reúne a la familia", en:"Gather the Herd", noteEs:"Ayúdalos a volver", noteEn:"Help them get home", route:"#/rebanio", color:"herd" },
+  { id:"wanted", art:"🔎", es:"¡Se busca!", en:"Wanted!", noteEs:"Encuentra al animal", noteEn:"Find the animal", route:"#/wanted", color:"wanted" },
+  { id:"memory", art:"🃏", es:"Memorión", en:"Memory Match", noteEs:"Encuentra las parejas", noteEn:"Find the matching pairs", route:"#/memory", color:"memory" },
+  { id:"count", art:"🔢", es:"Contar", en:"Count", noteEs:"Del 1 al 10", noteEn:"From 1 to 10", route:"#/contar", color:"count" },
+  { id:"shapes", art:"⭐", es:"Formas", en:"Shapes", noteEs:"Descubre las formas", noteEn:"Discover shapes", route:"#/formas", color:"shapes" },
+  { id:"colors", art:"🧺", es:"Canasta de colores", en:"Color Basket", noteEs:"¡A ordenar colores!", noteEn:"Sort the colors!", route:"#/colores", color:"colors" },
+  { id:"paint", art:"🎨", es:"¡A pintar!", en:"Let's Paint!", noteEs:"Dibuja y crea", noteEn:"Draw and create", route:"#/pintar", color:"paint" },
+  { id:"piano", art:"🎹", es:"El piano", en:"The Piano", noteEs:"Toca y escucha", noteEn:"Play and listen", route:"#/piano", color:"piano" }
 ];
-const CATEGORIES=[
-{id:"learning",art:"🔤",name:["Aprender","Learning"],note:["números, formas y colores","numbers, shapes and colors"],items:[["🔢",["Contar","Count"],["del 1 al 10","from 1 to 10"],"#/contar"],["⭐",["Formas","Shapes"],["círculos, estrellas y más","circles, stars and more"],"#/formas"],["🧺",["La canasta de colores","Color Basket"],["ordena por color","sort by color"],"#/colores"]]},
-{id:"games",art:"🐾",name:["Jugar","Games"],note:["explora y juega con animales","explore and play with animals"],items:[["🐾",["Mundo Animal","Animal World"],["míralos y escucha sus sonidos","look and listen"],"#/animales"],["🏝️",["¡Te encontré!","Hide and Seek"],["busca animalitos","find the animals"],"#/isla"],["🐑",["¡Reúne al rebaño!","Gather the Herd"],["devuelve cada animal a su familia","bring animals back"],"#/rebanio"],["🔎",["¡Se busca!","Wanted!"],["encuentra al animal","find the animal"],"#/wanted"],["🃏",["Memorión","Memory Match"],["encuentra las parejas","find the matching pairs"],"#/memory"]]},
-{id:"creativity",art:"🎨",name:["Crear","Creativity"],note:["dibuja y colorea","draw and color"],items:[["🖍️",["Pintar","Paint"],["colores para crear","colors to create"],"#/pintar"]]},
-{id:"music",art:"🎹",name:["Música","Music"],note:["ritmo y sonidos","rhythm and sounds"],items:[["🎹",["El piano","The Piano"],["los animales cantan","the animals sing"],"#/piano"]]}
-];
-export function home(app){
-const el=document.createElement("section");el.className="view home";let worldId=null,catId=null,categories=false;
-function activities(items){return '<div class="home-activities">'+items.map(a=>'<button class="home-activity" data-go="'+a[3]+'"><span class="home-activity-art">'+a[0]+'</span><span class="home-activity-copy"><strong>'+t(a[1][0],a[1][1])+'</strong><small>'+t(a[2][0],a[2][1])+'</small></span><span class="home-activity-arrow">→</span></button>').join("")+'</div>'}
-function navigationState(canGoBack){window.dispatchEvent(new CustomEvent('casita:navigation-state',{detail:{canGoBack}}))}
-function render(){
-navigationState(false);
-if(worldId){const w=WORLDS.find(x=>x.id===worldId);el.innerHTML='<div class="home-world-detail"><button class="home-category-back" data-back-world>← '+t("Volver al mundo","Back to the world")+'</button><header class="home-world-heading"><span>'+w.art+'</span><div><h2>'+t(w.name[0],w.name[1])+'</h2><p>'+t(w.note[0],w.note[1])+'</p></div></header>'+activities(w.activities)+'</div>';navigationState(true);return}
-if(catId){const c=CATEGORIES.find(x=>x.id===catId);el.innerHTML='<div class="home-category-detail"><button class="home-category-back" data-back-cat>← '+t("Volver","Back")+'</button><header class="home-category-heading"><span>'+c.art+'</span><div><h2>'+t(c.name[0],c.name[1])+'</h2><p>'+t(c.note[0],c.note[1])+'</p></div></header>'+activities(c.items)+'</div>';navigationState(true);return}
-if(categories){el.innerHTML='<div class="home-secondary-nav"><button class="home-category-back" data-back-cats>← '+t("Volver al mundo","Back to the world")+'</button><h2>'+t("Explorar por categorías","Explore by category")+'</h2><div class="home-category-grid">'+CATEGORIES.map(c=>'<button class="home-category '+c.id+'" data-cat="'+c.id+'"><span class="home-category-art">'+c.art+'</span><strong>'+t(c.name[0],c.name[1])+'</strong><small>'+t(c.note[0],c.note[1])+'</small><span class="home-category-open">'+t("¡Vamos!","Let’s go!")+' →</span></button>').join("")+'</div></div>';navigationState(true);return}
-el.innerHTML='<div class="home-world-intro"><h2>'+t("¡Vamos a explorar!","Let’s explore!")+'</h2><p>'+t("Toca un lugar para descubrir qué hay allí.","Tap a place to see what’s there.")+'</p></div><div class="home-world-map">'+WORLDS.map(w=>'<button class="home-world-door '+w.cls+'" data-world="'+w.id+'"><span class="home-world-art">'+w.art+'</span><strong>'+t(w.name[0],w.name[1])+'</strong><small>'+t(w.note[0],w.note[1])+'</small><span class="home-world-go">'+t("¡Vamos!","Let’s go!")+' →</span></button>').join("")+'</div><div class="home-world-bottom"><button class="home-categories-link" data-categories>'+t("Ver categorías","Browse by category")+' ↗</button></div>';
-}
-function click(e){let b=e.target.closest("[data-go]");if(b){location.hash=b.dataset.go;return}b=e.target.closest("[data-world]");if(b){worldId=b.dataset.world;render();return}if(e.target.closest("[data-back-world]")){worldId=null;render();return}b=e.target.closest("[data-cat]");if(b){catId=b.dataset.cat;render();return}if(e.target.closest("[data-back-cat]")){catId=null;render();return}if(e.target.closest("[data-categories]")){categories=true;render();return}if(e.target.closest("[data-back-cats]")){categories=false;render()}}
-function navigateBack(event){
-if(worldId){worldId=null;event.detail.handled=true;render();return}
-if(catId){catId=null;event.detail.handled=true;render();return}
-if(categories){categories=false;event.detail.handled=true;render()}
-}
-render();el.addEventListener("click",click);window.addEventListener("casita:navigate-back",navigateBack);app.appendChild(el);return{cleanup:()=>{el.removeEventListener("click",click);window.removeEventListener("casita:navigate-back",navigateBack);navigationState(false)}};
+
+export function home(app) {
+  const el = document.createElement("section");
+  el.className = "view home home-playground";
+  function render() {
+    window.dispatchEvent(new CustomEvent("casita:navigation-state", { detail: { canGoBack: false } }));
+    el.innerHTML =
+      '<header class="home-playground-heading"><span class="home-playground-sun" aria-hidden="true">☀️</span><div><h2>' + t("¿A qué jugamos?", "What shall we play?") + '</h2><p>' + t("Toca algo y comienza la aventura.", "Tap something and start an adventure.") + '</p></div><span class="home-playground-cloud" aria-hidden="true">☁️</span></header>' +
+      '<div class="home-playground-map" aria-label="' + t("Juegos de Casita", "Casita games") + '">' +
+      ACTIVITIES.map(function (activity, index) {
+        return '<button type="button" class="home-play-card ' + activity.color + '" data-go="' + activity.route + '" style="--play-order:' + index + '">' +
+          '<span class="home-play-art" aria-hidden="true">' + activity.art + '</span>' +
+          '<strong>' + t(activity.es, activity.en) + '</strong>' +
+          '<small>' + t(activity.noteEs, activity.noteEn) + '</small>' +
+          '<span class="home-play-go" aria-hidden="true">↗</span></button>';
+      }).join("") + '</div>';
+  }
+  function click(event) {
+    const button = event.target.closest("[data-go]");
+    if (button && el.contains(button)) location.hash = button.dataset.go;
+  }
+  render();
+  el.addEventListener("click", click);
+  app.appendChild(el);
+  return { cleanup: function () {
+    el.removeEventListener("click", click);
+    window.dispatchEvent(new CustomEvent("casita:navigation-state", { detail: { canGoBack: false } }));
+  } };
 }
