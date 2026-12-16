@@ -35,6 +35,8 @@ The home screen is an illustrated world with five places:
 
 Activities can also be browsed by category.
 
+**Hide and Seek progression:** Easy keeps every animal visible and removes the hiding mechanic. Medium and Hard enable hiding and their miss limits. Players complete the habitats in sequence; each completed habitat recommends the next one. Finishing every habitat unlocks the next difficulty, with a centered choice to continue or try another minigame. Difficulty unlocks and completed habitats are stored in the browser locally.
+
 ### Learning and discovery activities
 
 | Route | Activity | What it does |
@@ -185,6 +187,7 @@ The root stylesheet uses viewport-based sizing. Avoid fixed pixel caps that unin
 
 - Keep the hand-drawn crayon / paper aesthetic.
 - Keep existing animal artwork consistent across the piano, activities, album, and games.
+- Use the single global top-bar Back control for route and nested-menu navigation; avoid duplicate in-view back buttons.
 - Do not introduce tiny controls or hover-only requirements.
 - Support reduced-motion preferences.
 - Keep important text and controls legible at TV viewing distance.
